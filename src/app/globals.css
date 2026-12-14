@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-nepali: var(--font-devanagari), serif;
+
+  --color-parchment: #f5f2eb;
+  --color-parchment-deep: #eae5d9;
+  --color-paper: #faf8f3;
+  --color-canopy: #0b1912;
+  --color-canopy-mid: #132a1f;
+  --color-forest: #1e4733;
+  --color-ochre: #c87d32;
+  --color-ochre-light: #e09b52;
+  --color-crimson: #9e3b2b;
+  --color-ink: #131a16;
+  --color-mist: #58655e;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: #f5f2eb;
+  --foreground: #131a16;
+  --card: #faf8f3;
+  --card-foreground: #131a16;
+  --popover: #faf8f3;
+  --popover-foreground: #131a16;
+  --primary: #1e4733;
+  --primary-foreground: #faf8f3;
+  --secondary: #eae5d9;
+  --secondary-foreground: #131a16;
+  --muted: #eae5d9;
+  --muted-foreground: #58655e;
+  --accent: #c87d32;
+  --accent-foreground: #faf8f3;
+  --destructive: #9e3b2b;
+  --border: rgba(19, 26, 22, 0.12);
+  --input: rgba(19, 26, 22, 0.16);
+  --ring: #c87d32;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-ochre/20 selection:text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ochre);
+    outline-offset: 2px;
+  }
+
+  :target,
+  :focus {
+    scroll-margin-top: 96px;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Lenis recommended base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-bird-preloader] {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

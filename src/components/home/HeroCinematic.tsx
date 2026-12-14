@@ -1,0 +1,366 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ArrowRight } from "lucide-react";
+import {
+  isPreloaderActive,
+  PRELOADER_REVEAL_EVENT,
+} from "@/components/home/BirdPreloader";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const PARTNER_LOGOS = [
+  {
+    name: "BirdLife International",
+    src: "/images/partners/birdlife.svg",
+    className: "h-12 sm:h-14 w-auto brightness-0 invert",
+  },
+  {
+    name: "ZEISS",
+    src: "/images/partners/zeiss.svg",
+    className: "h-12 sm:h-14 w-auto",
+  },
+] as const;
+
+export function HeroCinematic() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const bgLayerRef = useRef<HTMLDivElement>(null);
+  const fgLayerRef = useRef<HTMLDivElement>(null);
+  const solidTitleRef = useRef<HTMLDivElement>(null);
+  const invertedTitleRef = useRef<HTMLDivElement>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const waitingForPreloader = isPreloaderActive();
+        const tl = gsap.timeline({
+          paused: waitingForPreloader,
+          defaults: { ease: "power4.out" },
+        });
+
+        if (waitingForPreloader) {
+          // Gentle depth momentum as the center bird zooms into the hero photo
+          tl.fromTo(
+            [bgLayerRef.current, fgLayerRef.current],
+            { scale: 1.08 },
+            { scale: 1, duration: 1.35, ease: "power3.out" },
+            0
+          );
+        } else {
+          tl.fromTo(
+            curtainRef.current,
+            { opacity: 0.72 },
+            { opacity: 0, duration: 1.35, ease: "power2.out" },
+            0
+          );
+        }
+
+        tl.from(
+          "[data-hero-eyebrow]",
+          {
+            y: 16,
+            opacity: 0,
+            duration: 1.0,
+            ease: "power3.out",
+          },
+          waitingForPreloader ? 0.15 : 0.2
+        )
+          .from(
+            "[data-hero-line]",
+            {
+              yPercent: 108,
+              opacity: 0,
+              duration: 1.2,
+              stagger: 0.14,
+              ease: "power4.out",
+            },
+            waitingForPreloader ? 0.25 : 0.3
+          )
+          .from(
+            "[data-hero-hud]",
+            {
+              y: 20,
+              opacity: 0,
+              duration: 0.9,
+              stagger: 0.1,
+              ease: "power3.out",
+            },
+            waitingForPreloader ? 0.55 : 0.7
+          );
+
+        let fallbackTimer: number | undefined;
+        const onPreloaderReveal = () => {
+          tl.play();
+          if (fallbackTimer !== undefined) {
+            window.clearTimeout(fallbackTimer);
+          }
+        };
+
+        if (waitingForPreloader) {
+          window.addEventListener(PRELOADER_REVEAL_EVENT, onPreloaderReveal, {
+            once: true,
+          });
+          fallbackTimer = window.setTimeout(onPreloaderReveal, 3800);
+        }
+
+        // Scroll-linked multi-plane parallax (both title layers move identically)
+        gsap.to([bgLayerRef.current, fgLayerRef.current], {
+          yPercent: 7,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+
+        gsap.to([solidTitleRef.current, invertedTitleRef.current], {
+          yPercent: 22,
+          opacity: 0.2,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.9,
+          },
+        });
+
+        // Subtle pointer camera drift — typography stays anchored while Danphe glides
+        if (window.matchMedia("(pointer: fine)").matches) {
+          const photoTargets = [bgLayerRef.current, fgLayerRef.current];
+          const movePhotoX = gsap.quickTo(photoTargets, "x", {
+            duration: 1.0,
+            ease: "power3.out",
+          });
+          const movePhotoY = gsap.quickTo(photoTargets, "y", {
+            duration: 1.0,
+            ease: "power3.out",
+          });
+
+          const onPointerMove = (e: PointerEvent) => {
+            const dx = (e.clientX / window.innerWidth - 0.5) * -14;
+            const dy = (e.clientY / window.innerHeight - 0.5) * -8;
+            movePhotoX(dx);
+            movePhotoY(dy);
+          };
+
+          const sectionEl = sectionRef.current;
+          sectionEl?.addEventListener("pointermove", onPointerMove);
+
+          return () => {
+            sectionEl?.removeEventListener("pointermove", onPointerMove);
+            window.removeEventListener(
+              PRELOADER_REVEAL_EVENT,
+              onPreloaderReveal
+            );
+            if (fallbackTimer !== undefined) {
+              window.clearTimeout(fallbackTimer);
+            }
+          };
+        }
+
+        return () => {
+          window.removeEventListener(
+            PRELOADER_REVEAL_EVENT,
+            onPreloaderReveal
+          );
+          if (fallbackTimer !== undefined) {
+            window.clearTimeout(fallbackTimer);
+          }
+        };
+      });
+    },
+    { scope: sectionRef }
+  );
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="BirdLife Nepal — Protecting the Voices of the Wild"
+      className="relative h-svh min-h-[680px] max-h-[1100px] w-full overflow-hidden bg-canopy text-white select-none"
+    >
+      {/* LAYER 1 (z-0): Full-bleed Danphe & Himalayan Peaks Photograph */}
+      <div
+        ref={bgLayerRef}
+        className="absolute -inset-4 z-0 will-change-transform"
+      >
+        <Image
+          src="/images/hero/dafhe.png"
+          alt="Himalayan Monal (Danphe) perched on a mossy alpine ridge before sunlit Himalayan peaks in Nepal"
+          fill
+          priority
+          quality={94}
+          sizes="100vw"
+          className="object-cover object-[62%_center] md:object-[54%_center]"
+        />
+      </div>
+
+      {/* LAYER 2 (z-10): Top Edge Scrim */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-44 z-10 bg-gradient-to-b from-black/55 via-black/20 to-transparent"
+      />
+
+      {/* LAYER 3 (z-20): Solid White Eyebrow + "VOICES" & "THE" */}
+      <div
+        ref={solidTitleRef}
+        className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 sm:px-10 -translate-y-[8%] md:-translate-y-[7%] text-center will-change-transform"
+      >
+        <p
+          data-hero-eyebrow
+          className="mb-3 sm:mb-4 text-sm sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] text-white/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]"
+        >
+          Protecting Nepal&apos;s Birds &amp; Biodiversity
+        </p>
+
+        <h1 className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(3.25rem,9.2vw,8.75rem)] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.38)]">
+          <span className="block overflow-hidden py-0.5">
+            <span data-hero-line className="block will-change-transform">
+              <span>VOICES </span>
+              <span className="opacity-0" aria-hidden="true">
+                OF
+              </span>
+            </span>
+          </span>
+          <span className="block overflow-hidden py-0.5">
+            <span data-hero-line className="block will-change-transform">
+              <span>THE </span>
+              <span className="opacity-0" aria-hidden="true">
+                WILD
+              </span>
+            </span>
+          </span>
+        </h1>
+      </div>
+
+      {/* LAYER 4 (z-30): Pixel-Exact Foreground Danphe Cutout */}
+      <div
+        ref={fgLayerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-4 z-30 will-change-transform"
+      >
+        <Image
+          src="/images/hero/dafhe-foreground.png"
+          alt=""
+          fill
+          priority
+          quality={95}
+          sizes="100vw"
+          className="object-cover object-[62%_center] md:object-[54%_center]"
+        />
+      </div>
+
+      {/* LAYER 4B (z-32): Color-Inverted "OF" and "WILD" Only (100% Pixel-Aligned) */}
+      <div
+        ref={invertedTitleRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[32] flex flex-col items-center justify-center px-6 sm:px-10 -translate-y-[8%] md:-translate-y-[7%] text-center mix-blend-difference"
+      >
+        <p className="mb-3 sm:mb-4 text-sm sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] opacity-0">
+          Protecting Nepal&apos;s Birds &amp; Biodiversity
+        </p>
+
+        <div className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(3.25rem,9.2vw,8.75rem)] text-white">
+          <span className="block overflow-hidden py-0.5">
+            <span data-hero-line className="block will-change-transform">
+              <span className="opacity-0">VOICES </span>
+              <span>OF</span>
+            </span>
+          </span>
+          <span className="block overflow-hidden py-0.5">
+            <span data-hero-line className="block will-change-transform">
+              <span className="opacity-0">THE </span>
+              <span>WILD</span>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      {/* Strong Bottom Legibility Scrim (z-35) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-68 z-[35] bg-gradient-to-t from-black/92 via-black/64 to-transparent"
+      />
+
+      {/* LAYER 5 (z-40): Clean, High-Contrast Documentary Bottom Bar */}
+      <div className="absolute inset-x-0 bottom-0 z-40 mx-auto max-w-[1440px] px-6 sm:px-8 xl:px-12 pb-16 sm:pb-20 lg:pb-24">
+        <div className="grid grid-cols-1 md:grid-cols-[1.2fr_auto_1fr] items-end gap-7 md:gap-8">
+          {/* Bottom Left: Partner Identity + Merged Neighbourhood Bird Count & Conservation Description */}
+          <div data-hero-hud className="max-w-sm space-y-2">
+            <p className="relative whitespace-nowrap text-xs sm:text-[13px] font-semibold uppercase tracking-[0.18em] [word-spacing:0.22em] text-white/80">
+              <span
+                className="hidden sm:block absolute -left-7 top-1/2 -translate-y-1/2 h-px w-5 bg-white/60"
+                aria-hidden="true"
+              />
+              <span>BirdLife International Partner in Nepal</span>
+            </p>
+            <p className="text-base sm:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]">
+              Join the nationwide neighbourhood bird count. We work to conserve
+              birds, their habitats and the wider biodiversity of Nepal
+              alongside the people who live with them.
+            </p>
+          </div>
+
+          {/* Bottom Centre: Equal-Width Ghost Rounded Button + Link with Arrow Icon */}
+          <div
+            data-hero-hud
+            className="flex flex-wrap items-center justify-start md:justify-center gap-5"
+          >
+            <Link
+              href="/birds/chhimeki-chara"
+              className="inline-flex min-w-[205px] items-center justify-center rounded-full border border-white/75 bg-transparent px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-all duration-300 hover:bg-white hover:border-white hover:text-canopy"
+            >
+              Join The Count
+            </Link>
+
+            <Link
+              href="/birds"
+              className="group inline-flex min-w-[205px] items-center justify-center gap-2 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/92 hover:text-white transition-colors"
+            >
+              <span className="relative">
+                Explore Nepal&apos;s Birds
+                <span className="pointer-events-none absolute inset-x-0 -bottom-1 h-px bg-white/55 group-hover:bg-white transition-colors" />
+              </span>
+              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          {/* Bottom Right: 2 Real Partner Logos (BirdLife International & ZEISS) */}
+          <div
+            data-hero-hud
+            aria-label="Conservation Partners"
+            className="hidden md:flex items-center justify-end gap-8"
+          >
+            {PARTNER_LOGOS.map((partner) => (
+              <Image
+                key={partner.name}
+                src={partner.src}
+                alt={partner.name}
+                width={150}
+                height={56}
+                className={`${partner.className} object-contain opacity-95 hover:opacity-100 transition-opacity`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Opening Cinema Curtain Veil */}
+      <div
+        ref={curtainRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[45] bg-canopy opacity-0"
+      />
+    </section>
+  );
+}

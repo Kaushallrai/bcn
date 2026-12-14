@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import {
+  Cormorant_Garamond,
+  JetBrains_Mono,
+  Noto_Serif_Devanagari,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import "./globals.css";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+const devanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "600"],
+  variable: "--font-devanagari",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "BirdLife Nepal (BCN) — Bird Conservation Nepal",
+    template: "%s | BirdLife Nepal (BCN)",
+  },
+  description:
+    "Bird Conservation Nepal (BCN), the BirdLife International Partner in Nepal since 1982. Working to protect Nepal's birds, biodiversity and the ecosystems that sustain life.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable} ${devanagari.variable}`}
+    >
+      <body>
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+      </body>
+    </html>
+  );
+}

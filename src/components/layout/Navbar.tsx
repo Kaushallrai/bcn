@@ -1,0 +1,241 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Menu, ShoppingBag, ArrowUpRight } from "lucide-react";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
+const LEFT_NAV = [
+  { label: "About", href: "/about" },
+  { label: "Birds", href: "/birds" },
+  { label: "Projects", href: "/our-work" },
+  { label: "News", href: "/news-publications" },
+] as const;
+
+const RIGHT_NAV = [
+  { label: "Get Involved", href: "/get-involved" },
+  { label: "Shop", href: "/shop" },
+  { label: "Contact", href: "/contact" },
+] as const;
+
+export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 48);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      data-hero-nav
+      className={cn(
+        "fixed top-0 inset-x-0 z-50 transition-all duration-500 ease-out",
+        scrolled
+          ? "bg-canopy/88 backdrop-blur-md border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
+          : "bg-gradient-to-b from-black/55 via-black/20 to-transparent"
+      )}
+    >
+      <nav
+        aria-label="Primary Navigation"
+        className={cn(
+          "mx-auto max-w-[1440px] px-5 sm:px-8 xl:px-12 transition-all duration-400",
+          scrolled ? "py-3.5" : "py-5 lg:py-6"
+        )}
+      >
+        {/* Single Floating Desktop Bar: 4 Left · Centred BCN Logo · 4 Right (+ Cart Icon) */}
+        <div className="hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-6 xl:gap-10">
+          {/* Left 4 Links */}
+          <ul className="flex items-center justify-start gap-6 xl:gap-9">
+            {LEFT_NAV.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="group relative py-1 text-[11px] xl:text-[12px] font-semibold uppercase tracking-[0.22em] text-white/85 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  {item.label}
+                  <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Centred Official BCN Logo */}
+          <Link
+            href="/"
+            aria-label="BirdLife Nepal — Bird Conservation Nepal Home"
+            className="flex items-center justify-center px-3 transition-opacity hover:opacity-90"
+          >
+            <Image
+              src="/images/bcn/brand/logo.png"
+              alt="Bird Conservation Nepal (BCN)"
+              width={1600}
+              height={691}
+              priority
+              className={cn(
+                "w-auto object-contain transition-all duration-400 drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]",
+                scrolled ? "h-8 xl:h-9" : "h-10 xl:h-11"
+              )}
+            />
+          </Link>
+
+          {/* Right 4 Items (Get Involved, Shop, Contact, Donate) + Minimal Cart Icon */}
+          <div className="flex items-center justify-end gap-6 xl:gap-8">
+            <ul className="flex items-center gap-6 xl:gap-8">
+              {RIGHT_NAV.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    className="group relative py-1 text-[11px] xl:text-[12px] font-semibold uppercase tracking-[0.22em] text-white/85 hover:text-white transition-colors whitespace-nowrap"
+                  >
+                    {item.label}
+                    <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-center gap-4">
+              <Link
+                href="/donate"
+                className="inline-flex items-center justify-center rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white bg-forest border border-white/25 hover:bg-[#2a6246] hover:border-white/50 transition-all duration-300"
+              >
+                Donate
+              </Link>
+
+              <Link
+                href="/cart"
+                aria-label={`Shopping cart with ${cartCount} items`}
+                className="relative inline-flex items-center justify-center text-white/85 hover:text-ochre-light transition-colors"
+              >
+                <ShoppingBag className="size-4.5 stroke-[1.75]" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile & Tablet 3-Slot Bar */}
+        <div className="flex lg:hidden items-center justify-between gap-3">
+          <Sheet>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open navigation menu"
+                className="inline-flex items-center justify-center size-10 text-white/90 hover:text-white transition-colors"
+              >
+                <Menu className="size-6 stroke-[1.5]" />
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="bg-canopy text-parchment border-r border-parchment/15 p-0 w-[86vw] max-w-sm"
+            >
+              <div className="flex flex-col h-full p-6 overflow-y-auto">
+                <SheetHeader className="pb-6 border-b border-parchment/15 text-left">
+                  <SheetTitle className="sr-only">
+                    BirdLife Nepal Navigation
+                  </SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Explore Bird Conservation Nepal programmes, birds,
+                    publications, shop, and support options.
+                  </SheetDescription>
+                  <Image
+                    src="/images/bcn/brand/logo.png"
+                    alt="Bird Conservation Nepal"
+                    width={1600}
+                    height={691}
+                    className="h-9 w-auto object-contain object-left"
+                  />
+                </SheetHeader>
+
+                <div className="py-6 flex-1 flex flex-col gap-1">
+                  {[
+                    ...LEFT_NAV,
+                    { label: "Chhimeki Chara", href: "/birds/chhimeki-chara" },
+                    ...RIGHT_NAV,
+                    { label: `Cart (${cartCount})`, href: "/cart" },
+                  ].map((item) => (
+                    <SheetClose asChild key={item.label}>
+                      <Link
+                        href={item.href}
+                        className="flex items-center justify-between py-3.5 border-b border-parchment/10 text-xs uppercase tracking-[0.2em] text-parchment/85 hover:text-ochre-light transition-colors"
+                      >
+                        <span>{item.label}</span>
+                        <ArrowUpRight className="size-4 opacity-40" />
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </div>
+
+                <div className="pt-4 space-y-3 border-t border-parchment/15">
+                  <SheetClose asChild>
+                    <Link
+                      href="/donate"
+                      className="flex w-full items-center justify-center py-3 bg-ochre text-paper text-xs font-semibold uppercase tracking-[0.22em] hover:bg-ochre-light hover:text-canopy transition-colors"
+                    >
+                      Donate to Conservation
+                    </Link>
+                  </SheetClose>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/50">
+                    Uttardhoka, Lazimpat, Kathmandu · 01-4517805
+                  </p>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          <Link href="/" aria-label="BirdLife Nepal Home" className="shrink-0">
+            <Image
+              src="/images/bcn/brand/logo.png"
+              alt="Bird Conservation Nepal"
+              width={1600}
+              height={691}
+              priority
+              className="h-8 sm:h-9 w-auto object-contain"
+            />
+          </Link>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/cart"
+              aria-label={`Shopping cart with ${cartCount} items`}
+              className="relative inline-flex items-center justify-center size-9 text-white/90 hover:text-ochre-light transition-colors"
+            >
+              <ShoppingBag className="size-4.5" />
+              {cartCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/donate"
+              className="rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] bg-forest text-white border border-white/25 hover:bg-[#2a6246] transition-colors"
+            >
+              Donate
+            </Link>
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}
