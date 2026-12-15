@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
-import { BirdExplorerClient } from "@/components/birds/BirdExplorerClient";
+import { BirdBookExperience } from "@/components/bird-book/BirdBookExperience";
 
 export const metadata: Metadata = {
-  title: "Bird Explorer",
+  title: "Birds of Nepal Monograph (101 Species)",
   description:
-    "Explore Nepal's bird records, conservation actions, and regional extinction status across 2000 to 2026 on BirdLife Nepal's interactive conservation atlas.",
+    "Interactive two-page natural history monograph featuring 101 birds of Nepal by Bird Conservation Nepal (BCN).",
 };
 
 export default function BirdsPage() {
   return (
     <>
-      <Navbar tone="light" />
-      <BirdExplorerClient />
+      <Navbar tone="dark" />
+      <main>
+        <BirdBookExperience />
+      </main>
     </>
   );
 }

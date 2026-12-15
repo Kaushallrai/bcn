@@ -873,46 +873,53 @@ export function drawHoveringHummingbird(
   ctx.rotate(tiltRad);
   ctx.scale(scale, scale);
 
-  // Far hovering wing
+  // Far hovering wing (slender, tapered tip)
   ctx.save();
-  ctx.translate(-4, -10);
-  ctx.rotate(-0.45 + farSweep * 0.65);
-  ctx.scale(1, 0.26 + Math.abs(Math.cos(wingPhase + 1.35)) * 0.74);
+  ctx.translate(-2, -13);
+  ctx.rotate(-0.28 + farSweep * 0.58);
+  ctx.scale(1, 0.24 + Math.abs(Math.cos(wingPhase + 1.35)) * 0.76);
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.bezierCurveTo(-18, -28, -46, -50, -76, -52);
-  ctx.bezierCurveTo(-56, -28, -36, -10, -10, 8);
+  ctx.bezierCurveTo(-22, -14, -52, -25, -82, -26);
+  ctx.lineTo(-78, -20);
+  ctx.bezierCurveTo(-55, -8, -32, 3, -6, 11);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 
-  // Sculpted upright hummingbird torso, crown, needle bill & flared forked tail
+  // Slim-natural upright hummingbird torso, sleek crown, proportional needle bill & vertical tail
   ctx.beginPath();
-  ctx.moveTo(10, -32);
-  ctx.bezierCurveTo(17, -37, 26, -35, 31, -29);
-  ctx.lineTo(78, -34);
-  ctx.lineTo(32, -24);
-  ctx.bezierCurveTo(31, -15, 27, -6, 23, 5);
-  ctx.bezierCurveTo(19, 17, 10, 27, -3, 33);
-  ctx.lineTo(-16, 52);
-  ctx.lineTo(-39, 68);
-  ctx.bezierCurveTo(-41, 57, -35, 46, -26, 36);
-  ctx.lineTo(-42, 46);
-  ctx.bezierCurveTo(-38, 34, -28, 25, -19, 18);
-  ctx.bezierCurveTo(-24, 5, -22, -12, -12, -24);
-  ctx.bezierCurveTo(-5, -31, 3, -34, 10, -32);
+  // Crown (sleek, small head)
+  ctx.moveTo(8, -31);
+  ctx.bezierCurveTo(14, -36, 22, -35, 26, -30);
+  // Proportional horizontal needle bill
+  ctx.lineTo(58, -29.5);
+  ctx.lineTo(26, -26.5);
+  // Slightly fuller chest -> tapered belly
+  ctx.bezierCurveTo(25, -17, 22, -6, 19, 6);
+  ctx.bezierCurveTo(15, 16, 9, 23, 2, 28);
+  // Vertical tail (slightly shorter with a subtle triangular flare)
+  ctx.lineTo(6, 55);
+  ctx.bezierCurveTo(3, 59, -3, 59, -6, 55);
+  ctx.lineTo(-11, 57);
+  ctx.bezierCurveTo(-16, 57, -20, 54, -19, 49);
+  ctx.lineTo(-14, 28);
+  // Smooth, hump-free lower back -> shoulder -> nape (slightly fuller)
+  ctx.bezierCurveTo(-16, 15, -14, 2, -9, -10);
+  ctx.bezierCurveTo(-4, -19, 2, -27, 8, -31);
   ctx.closePath();
   ctx.fill();
 
-  // Near hovering wing
+  // Near hovering wing (long, slender blade with crisper tapered tip)
   ctx.save();
-  ctx.translate(-8, -4);
-  ctx.rotate(-0.2 + nearSweep * 0.75);
-  ctx.scale(1, 0.24 + Math.abs(Math.cos(wingPhase)) * 0.76);
+  ctx.translate(-5, -8);
+  ctx.rotate(-0.14 + nearSweep * 0.68);
+  ctx.scale(1, 0.22 + Math.abs(Math.cos(wingPhase)) * 0.78);
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.bezierCurveTo(-22, -24, -52, -40, -84, -36);
-  ctx.bezierCurveTo(-60, -16, -38, -2, -12, 12);
+  ctx.bezierCurveTo(-26, -14, -58, -23, -90, -22);
+  ctx.lineTo(-85, -16);
+  ctx.bezierCurveTo(-59, -3, -34, 9, -8, 15);
   ctx.closePath();
   ctx.fill();
   ctx.restore();

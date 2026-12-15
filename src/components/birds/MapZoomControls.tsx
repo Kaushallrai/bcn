@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 
 interface MapZoomControlsProps {
   zoom: number;
@@ -8,7 +8,7 @@ interface MapZoomControlsProps {
   maxZoom: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
-  onResetZoom: () => void;
+  onResetZoom?: () => void;
 }
 
 export function MapZoomControls({
@@ -17,11 +17,9 @@ export function MapZoomControls({
   maxZoom,
   onZoomIn,
   onZoomOut,
-  onResetZoom,
 }: MapZoomControlsProps) {
   const canZoomIn = zoom < maxZoom - 0.01;
   const canZoomOut = zoom > minZoom + 0.01;
-  const isZoomed = zoom > minZoom + 0.01;
 
   return (
     <div
@@ -51,18 +49,6 @@ export function MapZoomControls({
           <Minus className="size-4 stroke-[1.75]" aria-hidden="true" />
         </button>
       </div>
-
-      {isZoomed && (
-        <button
-          type="button"
-          onClick={onResetZoom}
-          aria-label="Reset map zoom"
-          title="Reset zoom"
-          className="flex size-9 items-center justify-center rounded-full bg-gradient-to-r from-[#C26D3A] to-[#D68449] text-white shadow-[0_6px_18px_rgba(194,109,58,0.28)] hover:brightness-105 transition-all"
-        >
-          <RotateCcw className="size-3.5 stroke-[1.75]" aria-hidden="true" />
-        </button>
-      )}
     </div>
   );
 }

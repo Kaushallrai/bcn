@@ -186,7 +186,7 @@ export function HeroCinematic() {
   return (
     <section
       ref={sectionRef}
-      aria-label="BirdLife Nepal — Protecting the Voices of the Wild"
+      aria-label="BirdLife Nepal — Where the wild still belongs."
       className="relative h-svh min-h-[680px] max-h-[1100px] w-full overflow-hidden bg-canopy text-white select-none"
     >
       {/* LAYER 1 (z-0): Full-bleed Danphe & Himalayan Peaks Photograph */}
@@ -223,20 +223,20 @@ export function HeroCinematic() {
           Protecting Nepal&apos;s Birds &amp; Biodiversity
         </p>
 
-        <h1 className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(3.25rem,9.2vw,8.75rem)] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.38)]">
+        <h1 className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(2.6rem,7.2vw,6.8rem)] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.38)]">
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
-              <span>VOICES </span>
+              <span>WHERE </span>
               <span className="opacity-0" aria-hidden="true">
-                OF
+                THE
               </span>
             </span>
           </span>
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
-              <span>THE </span>
+              <span>WILD STILL </span>
               <span className="opacity-0" aria-hidden="true">
-                WILD
+                BELONGS.
               </span>
             </span>
           </span>
@@ -260,7 +260,7 @@ export function HeroCinematic() {
         />
       </div>
 
-      {/* LAYER 4B (z-32): Color-Inverted "OF" and "WILD" Only (100% Pixel-Aligned) */}
+      {/* LAYER 4B (z-32): Color-Inverted "WILD" and "BELONGS." Only (100% Pixel-Aligned) */}
       <div
         ref={invertedTitleRef}
         aria-hidden="true"
@@ -270,17 +270,17 @@ export function HeroCinematic() {
           Protecting Nepal&apos;s Birds &amp; Biodiversity
         </p>
 
-        <div className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(3.25rem,9.2vw,8.75rem)] text-white">
+        <div className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(2.6rem,7.2vw,6.8rem)] text-white">
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
-              <span className="opacity-0">VOICES </span>
-              <span>OF</span>
+              <span className="opacity-0">WHERE </span>
+              <span>THE</span>
             </span>
           </span>
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
-              <span className="opacity-0">THE </span>
-              <span>WILD</span>
+              <span className="opacity-0">WILD STILL </span>
+              <span>BELONGS.</span>
             </span>
           </span>
         </div>
