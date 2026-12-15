@@ -28,6 +28,15 @@ Implemented in [src/components/providers/SmoothScrollProvider.tsx](../src/compon
 
 ## 3. Signature Choreographies
 
+### A0. Homepage 3D Transparent-Bird Preloader (`BirdPreloader`)
+Implemented in [src/components/home/BirdPreloader.tsx](../src/components/home/BirdPreloader.tsx) and [src/components/home/birdCanvasRenderer.ts](../src/components/home/birdCanvasRenderer.ts):
+- **Technique:** High-DPI HTML5 `<canvas>` (`fixed inset-0 z-[100]`, `data-lenis-prevent`) driven by GSAP's ticker. Each frame paints a plain `#FFFFFF` backdrop and switches to `globalCompositeOperation = "destination-out"` to punch 100% transparent bird silhouettes directly through the white surface, revealing the live `HeroCinematic` Danphe photograph underneath.
+- **3.0-Second Multi-POV 3D Sequence (17 Birds / 11 Species):**
+  - **4 Camera POV Renderers:** `side` (Hornbill, Crane, Monal, Hoopoe), `bottom` (Vulture, Owl, Swan), `top` (7-bird Bar-headed Goose V-formation flock), and `diagonal` (Pelican, Kite).
+  - **True 3D Perspective Projection:** Birds travel along cubic Bezier curves in `(x, y, z)` camera space — rushing out of the screen (`z -> nearClip`), diving into the horizon (`z -> 2450`), or crossing cleanly along the edges — with strict near-plane (`z <= 48`) and time-window culling.
+  - **3-Stop Hovering Hummingbird → Pure Zoom-In:** Zips and hovers at 3 spots (`Left → Right-Top → Exact Middle`) with rapid figure-8 wingbeats, then scales exponentially (`scale -> 265`) from its centered torso to reveal 100% of the hero image without a fade-out shortcut.
+- **Hero Sync & Refresh Safety:** Dispatches `bcn:preloader-reveal` mid-zoom to trigger `HeroCinematic`'s text entrance; forces `history.scrollRestoration = "manual"` + `scrollTo(0, 0)` + `lenis.scrollTo(0, { immediate: true })` on mount so refreshing from lower sections always displays the Hero image behind the birds; plays once per full page load (skipped on in-app SPA back-navigation) and is completely bypassed under `prefers-reduced-motion: reduce`.
+
 ### A. Homepage Danphe Movie-Poster Hero (`HeroCinematic`)
 - **Initial Load Sequence (`gsap.timeline`, total perceived settle `<1.4s`):**
   1. Himalayan background landscape settles gently from `scale: 1.06 -> 1.0` (`1.6s`, `expo.out`).

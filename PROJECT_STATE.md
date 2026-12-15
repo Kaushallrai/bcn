@@ -1,7 +1,7 @@
 # PROJECT_STATE.md — Live Project State & Phase Tracker
 
 **Last Updated:** 2026-12-15  
-**Current Phase:** **Phase 0 Complete — Foundation, Tech Stack, 20 Curated Skills & Documentation Installed (Holding Before Feature Development)**
+**Current Phase:** **Phase 1 In Progress — Foundation Complete; Homepage Hero, 3D Bird Preloader, Navbar, Footer & Contact Live**
 
 ---
 
@@ -27,6 +27,11 @@
   - Root governance: [AGENTS.md](./AGENTS.md), [BRIEF.md](./BRIEF.md), [DESIGN.md](./DESIGN.md), [PROJECT_STATE.md](./PROJECT_STATE.md), [CHANGELOG.md](./CHANGELOG.md), [README.md](./README.md)
   - Deep specs in `/docs`: `website-redesign-report.md`, `REQUIREMENTS.md`, `SYSTEM_ARCHITECTURE.md`, `TECH_STACK.md`, `ANIMATION_ARCHITECTURE.md`, `DESIGN_DIRECTION.md`, `CONTENT_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `QUALITY_ASSURANCE.md`
   - Agent workflows in `.agents/workflows/`: `cinematic-section-build.md`, `feature-implementation.md`, `animation-polish-audit.md`, `qa-release-check.md`
+- [x] **Phase 1 Core Shell, Hero & 3D Bird Preloader:**
+  - Centred-logo 4+4 `Navbar` (`src/components/layout/Navbar.tsx`) and editorial `Footer` (`src/components/layout/Footer.tsx`).
+  - Layered movie-poster Danphe `HeroCinematic` (`src/components/home/HeroCinematic.tsx`) with foreground cutout depth, `mix-blend-difference` split typography, scroll parallax, and pointer drift.
+  - 3-second 3D transparent-bird Canvas preloader (`src/components/home/BirdPreloader.tsx` + `src/components/home/birdCanvasRenderer.ts`) with 17 birds across 11 species + 7-bird V-flock, 4 camera POVs, 3-stop hovering hummingbird zoom-in, and refresh scroll-to-top lock.
+  - `/contact` page (`src/app/contact/`).
 
 ---
 

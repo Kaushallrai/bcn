@@ -28,8 +28,15 @@ const RIGHT_NAV = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
+export function Navbar({
+  cartCount = 0,
+  tone = "dark",
+}: {
+  cartCount?: number;
+  tone?: "dark" | "light";
+}) {
   const [scrolled, setScrolled] = useState(false);
+  const isLight = tone === "light";
 
   useEffect(() => {
     const onScroll = () => {
@@ -45,9 +52,13 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
       data-hero-nav
       className={cn(
         "fixed top-0 inset-x-0 z-50 transition-all duration-500 ease-out",
-        scrolled
-          ? "bg-canopy/88 backdrop-blur-md border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
-          : "bg-gradient-to-b from-black/55 via-black/20 to-transparent"
+        isLight
+          ? scrolled
+            ? "bg-[#FBF8F3]/92 backdrop-blur-xl border-b border-black/[0.07] shadow-[0_8px_30px_rgba(20,25,30,0.06)]"
+            : "bg-gradient-to-b from-[#FBF8F3]/85 via-[#FBF8F3]/50 to-transparent"
+          : scrolled
+            ? "bg-canopy/88 backdrop-blur-md border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
+            : "bg-gradient-to-b from-black/55 via-black/20 to-transparent"
       )}
     >
       <nav
@@ -65,10 +76,20 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
               <li key={item.label}>
                 <Link
                   href={item.href}
-                  className="group relative py-1 text-[11px] xl:text-[12px] font-semibold uppercase tracking-[0.22em] text-white/85 hover:text-white transition-colors whitespace-nowrap"
+                  className={cn(
+                    "group relative py-1 text-[11px] xl:text-[12px] font-semibold uppercase tracking-[0.22em] transition-colors whitespace-nowrap",
+                    isLight
+                      ? "text-[#1A1F24]/80 hover:text-[#1A1F24]"
+                      : "text-white/85 hover:text-white"
+                  )}
                 >
                   {item.label}
-                  <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                  <span
+                    className={cn(
+                      "pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100",
+                      isLight ? "bg-[#C26D3A]" : "bg-ochre-light"
+                    )}
+                  />
                 </Link>
               </li>
             ))}
@@ -87,7 +108,10 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
               height={691}
               priority
               className={cn(
-                "w-auto object-contain transition-all duration-400 drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]",
+                "w-auto object-contain transition-all duration-400",
+                isLight
+                  ? "brightness-0 opacity-90"
+                  : "drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]",
                 scrolled ? "h-8 xl:h-9" : "h-10 xl:h-11"
               )}
             />
@@ -100,10 +124,20 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="group relative py-1 text-[11px] xl:text-[12px] font-semibold uppercase tracking-[0.22em] text-white/85 hover:text-white transition-colors whitespace-nowrap"
+                    className={cn(
+                      "group relative py-1 text-[11px] xl:text-[12px] font-semibold uppercase tracking-[0.22em] transition-colors whitespace-nowrap",
+                      isLight
+                        ? "text-[#171A1C]/85 hover:text-[#171A1C]"
+                        : "text-white/85 hover:text-white"
+                    )}
                   >
                     {item.label}
-                    <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100",
+                        isLight ? "bg-[#15803D]" : "bg-ochre-light"
+                      )}
+                    />
                   </Link>
                 </li>
               ))}
@@ -112,7 +146,12 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
             <div className="flex items-center gap-4">
               <Link
                 href="/donate"
-                className="inline-flex items-center justify-center rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white bg-forest border border-white/25 hover:bg-[#2a6246] hover:border-white/50 transition-all duration-300"
+                className={cn(
+                  "inline-flex items-center justify-center rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300",
+                  isLight
+                    ? "bg-[#C26D3A] text-white border border-[#C26D3A] hover:bg-[#AA5B2C]"
+                    : "text-white bg-forest border border-white/25 hover:bg-[#2a6246] hover:border-white/50"
+                )}
               >
                 Donate
               </Link>
@@ -120,7 +159,12 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
               <Link
                 href="/cart"
                 aria-label={`Shopping cart with ${cartCount} items`}
-                className="relative inline-flex items-center justify-center text-white/85 hover:text-ochre-light transition-colors"
+                className={cn(
+                  "relative inline-flex items-center justify-center transition-colors",
+                  isLight
+                    ? "text-[#1A1F24]/80 hover:text-[#C26D3A]"
+                    : "text-white/85 hover:text-ochre-light"
+                )}
               >
                 <ShoppingBag className="size-4.5 stroke-[1.75]" />
                 {cartCount > 0 && (
@@ -140,7 +184,12 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
               <button
                 type="button"
                 aria-label="Open navigation menu"
-                className="inline-flex items-center justify-center size-10 text-white/90 hover:text-white transition-colors"
+                className={cn(
+                  "inline-flex items-center justify-center size-10 transition-colors",
+                  isLight
+                    ? "text-[#1A1F24]/85 hover:text-[#1A1F24]"
+                    : "text-white/90 hover:text-white"
+                )}
               >
                 <Menu className="size-6 stroke-[1.5]" />
               </button>
@@ -210,7 +259,10 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
               width={1600}
               height={691}
               priority
-              className="h-8 sm:h-9 w-auto object-contain"
+              className={cn(
+                "h-8 sm:h-9 w-auto object-contain",
+                isLight && "brightness-0 opacity-90"
+              )}
             />
           </Link>
 
@@ -218,7 +270,12 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
             <Link
               href="/cart"
               aria-label={`Shopping cart with ${cartCount} items`}
-              className="relative inline-flex items-center justify-center size-9 text-white/90 hover:text-ochre-light transition-colors"
+              className={cn(
+                "relative inline-flex items-center justify-center size-9 transition-colors",
+                isLight
+                  ? "text-[#1A1F24]/80 hover:text-[#C26D3A]"
+                  : "text-white/90 hover:text-ochre-light"
+              )}
             >
               <ShoppingBag className="size-4.5" />
               {cartCount > 0 && (
@@ -229,7 +286,12 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
             </Link>
             <Link
               href="/donate"
-              className="rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] bg-forest text-white border border-white/25 hover:bg-[#2a6246] transition-colors"
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors",
+                isLight
+                  ? "bg-[#C26D3A] text-white hover:bg-[#AA5B2C]"
+                  : "bg-forest text-white border border-white/25 hover:bg-[#2a6246]"
+              )}
             >
               Donate
             </Link>

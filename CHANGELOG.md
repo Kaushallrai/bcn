@@ -4,6 +4,21 @@ All notable setup, architectural, design-system, and implementation milestones a
 
 ---
 
+## [0.2.0] — 2026-12-15 — Homepage 3D Transparent-Bird Preloader & Hero Sync
+
+### Added
+- **3-Second 3D Transparent-Bird Preloader (`src/components/home/BirdPreloader.tsx` & `src/components/home/birdCanvasRenderer.ts`):**
+  - High-DPI HTML5 `<canvas>` overlay (`fixed inset-0 z-[100]`) filling a plain `#FFFFFF` backdrop and punching 100% transparent bird silhouettes via `destination-out` compositing so the live Homepage Danphe hero photograph shines through every flying bird.
+  - **17 birds across 11 distinct species** (mixing big broad-winged giants — Himalayan Griffon Vulture, Dalmatian Pelican, Whooper Swan, Great Himalayan Owl, Great Hornbill, Demoiselle Crane — with medium/small birds — Himalayan Monal, Black Kite, Eurasian Hoopoe, Hovering Hummingbird — plus a **7-bird Bar-headed Goose V-formation flock**).
+  - **4 distinct camera POV renderers** (`side`, `bottom`, `top`, `diagonal`) with true 3D perspective camera projection `(x, y, z)`, traveling-wave organic wing kinematics, and strict near-plane/time culling so no bird ever gets stuck on screen.
+  - **3-stop Hovering Hummingbird → Pure Zoom-In:** Darts and hovers across 3 positions (`Left → Right-Top → Exact Middle`) with rapid shimmering figure-8 wingbeats, then zooms exponentially (`scale → 265`) straight from the center into the Hero image with zero fade-out shortcut.
+  - Forces `window.history.scrollRestoration = "manual"`, `window.scrollTo(0, 0)`, and `lenis.scrollTo(0, { immediate: true })` while active so refreshing from lower sections always reveals the Hero Danphe image behind the birds.
+  - Full `prefers-reduced-motion: reduce` bypass (both CSS and JS) and automatic unmount + scroll unlock on completion.
+- **Synchronized Hero Entrance (`src/components/home/HeroCinematic.tsx`):**
+  - Listens for `bcn:preloader-reveal` (with a `3800ms` safety fallback) so `"VOICES OF THE WILD"`, eyebrow copy, bottom HUD, and a subtle `1.08 → 1.0` photo depth settle animate in right as the hummingbird opens into the landscape.
+
+---
+
 ## [0.1.0] — 2026-12-15 — Foundation, Stack, Skills & Documentation Setup
 
 ### Added
