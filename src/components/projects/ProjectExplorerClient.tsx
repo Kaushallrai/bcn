@@ -1,9 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Check, Info, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Check,
+  Info,
+  List,
+  Map as MapIcon,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import {
   ALL_PROJECT_CATEGORIES,
   CONSERVATION_PROJECT_PINS,
@@ -18,6 +36,7 @@ import {
 import { PROJECT_MARKER_COLORS } from "@/components/projects/ProjectMapMarker";
 import { MapZoomControls } from "@/components/birds/MapZoomControls";
 import { ProjectNepalMap } from "@/components/projects/ProjectNepalMap";
+import { ProjectListView } from "@/components/projects/ProjectListView";
 import { ProjectSummaryMetrics } from "@/components/projects/ProjectSummaryMetrics";
 import {
   PROJECT_CATEGORIES,
@@ -30,10 +49,40 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.6;
 const ZOOM_STEP = 0.4;
 
+function subscribeMobileQuery(callback: () => void) {
+  const mql = window.matchMedia("(max-width: 767px)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getIsMobileSnapshot() {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function getIsMobileServerSnapshot() {
+  return false;
+}
+
 gsap.registerPlugin(useGSAP);
 
 export function ProjectExplorerClient() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const urlViewParam = searchParams.get("view");
+
   const sectionRef = useRef<HTMLElement>(null);
+  const isMobileViewport = useSyncExternalStore(
+    subscribeMobileQuery,
+    getIsMobileSnapshot,
+    getIsMobileServerSnapshot
+  );
+  const viewMode: "map" | "list" =
+    urlViewParam === "list" || urlViewParam === "map"
+      ? urlViewParam
+      : isMobileViewport
+        ? "list"
+        : "map";
   const [selectedTimeline, setSelectedTimeline] =
     useState<ProjectTimelineSelection>("all");
   const [activeCategories, setActiveCategories] = useState<ProjectCategory[]>(
@@ -49,6 +98,15 @@ export function ProjectExplorerClient() {
   const [zoom, setZoom] = useState<number>(MIN_ZOOM);
 
   const filterMenuRef = useRef<HTMLDivElement>(null);
+
+  const handleSetViewMode = useCallback(
+    (nextMode: "map" | "list") => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("view", nextMode);
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
 
   useGSAP(
     () => {
@@ -158,6 +216,30 @@ export function ProjectExplorerClient() {
     (activeCategories.length < ALL_PROJECT_CATEGORIES.length ? 1 : 0) +
     (selectedProvince !== "all" ? 1 : 0);
 
+  const hasAnyFilter =
+    activeFilterCount > 0 ||
+    selectedTimeline !== "all" ||
+    trimmedSearch.length > 0;
+
+  const handleResetAllFilters = useCallback(() => {
+    setSelectedTimeline("all");
+    setActiveCategories(ALL_PROJECT_CATEGORIES);
+    setSelectedProvince("all");
+    setSearch("");
+    setSelectedProjectId(null);
+  }, []);
+
+  const handleLocateOnMap = useCallback(
+    (project: ConservationProjectPin) => {
+      setSelectedProjectId(project.id);
+      handleSetViewMode("map");
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [handleSetViewMode]
+  );
+
   const handleSelectTimeline = useCallback((value: ProjectTimelineSelection) => {
     setSelectedTimeline(value);
     setSelectedProjectId(null);
@@ -190,22 +272,28 @@ export function ProjectExplorerClient() {
   }, []);
 
   return (
-    <main className="relative w-full bg-gradient-to-br from-[#FCF9F4] via-[#F5EFE6] to-[#E6F2F6] text-[#171A1C] pt-[74px] lg:pt-[84px]">
-      {/* Conservation Atlas Map Section */}
+    <main className="relative w-full bg-[#F5F2EB] text-[#131A16] pt-[74px] lg:pt-[84px]">
+      {/* Conservation Atlas & Work List Section */}
       <section
         ref={sectionRef}
-        aria-label="BCN Conservation Projects Map"
-        className="relative flex min-h-[680px] md:h-[calc(100svh-84px)] w-full flex-col overflow-hidden"
+        aria-label="BCN Conservation Projects Explorer"
+        className={cn(
+          "relative flex w-full flex-col",
+          viewMode === "map"
+            ? "min-h-[680px] md:h-[calc(100svh-84px)] overflow-hidden"
+            : "min-h-[calc(100svh-84px)]"
+        )}
       >
-        {/* Painterly Himalayan Sunrise & Sky Ambient Gradient Washes */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-        >
-          <div className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full bg-[#F5D4B2]/42 blur-[120px]" />
-          <div className="absolute -bottom-32 -right-20 h-[560px] w-[560px] rounded-full bg-[#B9DFEC]/42 blur-[130px]" />
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-[380px] w-[720px] rounded-full bg-white/55 blur-[100px]" />
-        </div>
+        {/* Subtle Warm Archival Glows (Map Mode Only) */}
+        {viewMode === "map" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            <div className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full bg-[#E6D6BE]/55 blur-[120px]" />
+            <div className="absolute -bottom-32 -right-20 h-[560px] w-[560px] rounded-full bg-[#DCE6DF]/55 blur-[130px]" />
+          </div>
+        )}
 
         {/* Top Floating Header Row */}
         <div
@@ -254,9 +342,71 @@ export function ProjectExplorerClient() {
               </div>
             </div>
 
-            {/* Top-Right: Search Input + Filter Dropdown */}
-            <div className="flex items-center gap-4">
-              <div className="relative w-44 sm:w-60">
+            {/* Top-Right: Map/List Toggle + Search Input + Filter Dropdown */}
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              {/* Sliding Pill Toggle: Map / List */}
+              <div
+                role="tablist"
+                aria-label="Projects view mode"
+                className="relative inline-flex items-center rounded-full border border-[#131A16]/12 bg-[#FAF8F3]/90 p-1 shadow-[0_4px_16px_rgba(19,26,22,0.05)]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "map"}
+                  onClick={() => handleSetViewMode("map")}
+                  className={cn(
+                    "relative z-10 inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors duration-200",
+                    viewMode === "map"
+                      ? "text-[#FAF8F3]"
+                      : "text-[#4A554F] hover:text-[#131A16]"
+                  )}
+                >
+                  {viewMode === "map" && (
+                    <motion.span
+                      layoutId="projects-view-pill"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-[#1E4733]"
+                    />
+                  )}
+                  <MapIcon className="size-3.5" aria-hidden="true" />
+                  <span>Map</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "list"}
+                  onClick={() => handleSetViewMode("list")}
+                  className={cn(
+                    "relative z-10 inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors duration-200",
+                    viewMode === "list"
+                      ? "text-[#FAF8F3]"
+                      : "text-[#4A554F] hover:text-[#131A16]"
+                  )}
+                >
+                  {viewMode === "list" && (
+                    <motion.span
+                      layoutId="projects-view-pill"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-[#1E4733]"
+                    />
+                  )}
+                  <List className="size-3.5" aria-hidden="true" />
+                  <span>List</span>
+                  <span
+                    className={cn(
+                      "tabular-nums text-[12px]",
+                      viewMode === "list"
+                        ? "text-[#E09B52]"
+                        : "text-[#58655E]"
+                    )}
+                  >
+                    {visibleProjects.length}
+                  </span>
+                </button>
+              </div>
+
+              <div className="relative w-44 sm:w-56">
                 <Search
                   className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 size-4 text-[#6B747B]"
                   aria-hidden="true"
@@ -460,53 +610,88 @@ export function ProjectExplorerClient() {
           </div>
         </div>
 
-        {/* Left Vertical Year Timeline Rail (defaults to All) */}
-        <ProjectTimeline
-          selected={selectedTimeline}
-          onSelect={handleSelectTimeline}
-        />
+        <AnimatePresence mode="wait" initial={false}>
+          {viewMode === "map" ? (
+            <motion.div
+              key="projects-map-view"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex flex-1 min-h-0 w-full flex-col"
+            >
+              {/* Left Vertical Year Timeline Rail (defaults to All) */}
+              <ProjectTimeline
+                selected={selectedTimeline}
+                onSelect={handleSelectTimeline}
+              />
 
-        {/* Stable Nepal Conservation Map Stage */}
-        <div className="relative z-10 flex-1 min-h-[460px] md:min-h-0 overflow-hidden">
-          <ProjectNepalMap
-            selectionLabel={selectionLabel}
-            projects={visibleProjects}
-            allProjects={CONSERVATION_PROJECT_PINS}
-            selectedProject={selectedProject}
-            onSelectProject={handleSelectProject}
-            zoom={zoom}
-          />
-        </div>
+              {/* Stable Nepal Conservation Map Stage */}
+              <div className="relative z-10 flex-1 min-h-[460px] md:min-h-0 overflow-hidden">
+                <ProjectNepalMap
+                  selectionLabel={selectionLabel}
+                  projects={visibleProjects}
+                  allProjects={CONSERVATION_PROJECT_PINS}
+                  selectedProject={selectedProject}
+                  onSelectProject={handleSelectProject}
+                  zoom={zoom}
+                />
+              </div>
 
-        {/* Right-Middle Vertical Summary Metrics */}
-        <div className="pointer-events-none absolute right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20">
-          <div className="pointer-events-auto">
-            <ProjectSummaryMetrics
-              selectionLabel={selectionLabel}
-              headline={headline}
-              searchQuery={trimmedSearch}
-              matchedYears={matchedYears}
-              onSelectYear={(yr) => handleSelectTimeline(yr)}
-              programmeCount={counts.programme}
-              speciesRecoveryCount={counts.speciesRecovery}
-              milestoneCount={counts.milestone}
-            />
-          </div>
-        </div>
+              {/* Right-Middle Vertical Summary Metrics */}
+              <div className="pointer-events-none absolute right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20">
+                <div className="pointer-events-auto">
+                  <ProjectSummaryMetrics
+                    selectionLabel={selectionLabel}
+                    headline={headline}
+                    searchQuery={trimmedSearch}
+                    matchedYears={matchedYears}
+                    onSelectYear={(yr) => handleSelectTimeline(yr)}
+                    programmeCount={counts.programme}
+                    speciesRecoveryCount={counts.speciesRecovery}
+                    milestoneCount={counts.milestone}
+                  />
+                </div>
+              </div>
 
-        {/* Lower-Right Floating Zoom Capsule (+ / - only) */}
-        <div
-          data-projects-animate="controls"
-          className="absolute right-6 lg:right-10 bottom-14 z-30"
-        >
-          <MapZoomControls
-            zoom={zoom}
-            minZoom={MIN_ZOOM}
-            maxZoom={MAX_ZOOM}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
-          />
-        </div>
+              {/* Lower-Right Floating Zoom Capsule (+ / - only) */}
+              <div
+                data-projects-animate="controls"
+                className="absolute right-6 lg:right-10 bottom-14 z-30"
+              >
+                <MapZoomControls
+                  zoom={zoom}
+                  minZoom={MIN_ZOOM}
+                  maxZoom={MAX_ZOOM}
+                  onZoomIn={handleZoomIn}
+                  onZoomOut={handleZoomOut}
+                />
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="projects-list-view"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full"
+            >
+              <ProjectListView
+                projects={visibleProjects}
+                allProjects={CONSERVATION_PROJECT_PINS}
+                totalCount={CONSERVATION_PROJECT_PINS.length}
+                selectedTimeline={selectedTimeline}
+                onSelectTimeline={handleSelectTimeline}
+                selectedProvince={selectedProvince}
+                searchQuery={trimmedSearch}
+                hasActiveFilters={hasAnyFilter}
+                onResetFilters={handleResetAllFilters}
+                onLocateOnMap={handleLocateOnMap}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
     </main>
   );

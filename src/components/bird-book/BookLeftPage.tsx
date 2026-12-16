@@ -14,89 +14,104 @@ export function BookLeftPage({ bird }: BookLeftPageProps) {
   return (
     <article
       aria-label={`Left page: ${bird.commonName}`}
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#161917] px-7 pt-8 pb-6 sm:px-9 sm:pt-9 sm:pb-7 xl:px-11 xl:pt-10 xl:pb-8"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F9F7F2] text-[#151816] px-7 pt-8 pb-7 sm:px-10 sm:pt-9 sm:pb-8 xl:px-12 xl:pt-11 xl:pb-9"
     >
-      {/* Realistic 3D cylindrical paper curvature light + deep spine gutter shadow */}
+      {/* Cotton-rag paper micro-grain */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 opacity-[0.03] mix-blend-multiply"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+        }}
+      />
+
+      {/* Realistic 3D cylindrical page-arch lighting + deep center spine ambient occlusion */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-30"
         style={{
           background:
-            "linear-gradient(90deg, rgba(0,0,0,0.035) 0%, rgba(255,255,255,0.45) 14%, rgba(255,255,255,0) 48%, rgba(0,0,0,0.015) 84%, rgba(0,0,0,0.07) 95%, rgba(0,0,0,0.16) 100%)",
+            "linear-gradient(90deg, rgba(16,18,16,0.045) 0%, rgba(255,255,255,0.52) 16%, rgba(255,255,255,0) 50%, rgba(16,18,16,0.018) 84%, rgba(16,18,16,0.085) 95%, rgba(16,18,16,0.19) 100%)",
         }}
       />
 
-      {/* TOP REGION: Huge monumental number (01) at top-left + generously spaced metadata list */}
-      <header className="relative z-10 flex items-start gap-8 sm:gap-12 xl:gap-16">
+      {/* TOP REGION: Monumental thin Cormorant numeral + generously spaced Swiss metadata ledger */}
+      <header className="relative z-20 flex items-start gap-9 sm:gap-12 xl:gap-16">
         <span
-          aria-label={`Species number ${displayNumber}`}
-          className="shrink-0 font-display text-[72px] sm:text-[84px] xl:text-[96px] font-light leading-[0.76] tracking-[-0.05em] text-[#151816]"
+          aria-label={`Species ${displayNumber}`}
+          className="shrink-0 font-display text-[76px] sm:text-[88px] xl:text-[102px] font-light leading-[0.72] tracking-[-0.055em] text-[#141715]"
         >
           {displayNumber}
         </span>
 
-        {/* Clean open-book metadata list with ample breathing room from the huge number */}
-        <dl className="flex-1 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1 font-mono text-[8.5px] xl:text-[9px] leading-[1.45] text-[#282C29]/85 pt-1">
-          <dt className="font-semibold uppercase tracking-[0.12em] text-[#151816]">
+        <dl className="flex-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono text-[8.5px] xl:text-[9px] leading-[1.4] text-[#2C312E]/85 pt-1">
+          <dt className="font-medium uppercase tracking-[0.16em] text-[#7A827C]">
             Species
           </dt>
-          <dd className="text-[#151816] font-medium">
-            {bird.commonName}{" "}
-            <span className="font-nepali text-[11px] font-normal text-[#8E5326] ml-1">
+          <dd className="text-[#141715] font-medium tracking-[0.01em]">
+            {bird.commonName}
+            <span className="font-nepali text-[11.5px] font-normal text-[#9A5828] ml-2">
               {bird.nepaliName}
             </span>
           </dd>
 
-          <dt className="font-semibold uppercase tracking-[0.12em] text-[#151816]">
-            Scientific
+          <dt className="font-medium uppercase tracking-[0.16em] text-[#7A827C]">
+            Binomial
           </dt>
-          <dd className="font-display italic text-[13px] leading-none text-[#3D4440]">
+          <dd className="font-display italic text-[14px] leading-none text-[#3C443F]">
             {bird.scientificName}
           </dd>
 
-          <dt className="font-semibold uppercase tracking-[0.12em] text-[#151816]">
-            Taxonomy
+          <dt className="font-medium uppercase tracking-[0.16em] text-[#7A827C]">
+            Order
           </dt>
           <dd className="truncate">
-            {bird.order} · {bird.family}
+            {bird.order} / {bird.family}
           </dd>
 
-          <dt className="font-semibold uppercase tracking-[0.12em] text-[#151816]">
-            Elevation
+          <dt className="font-medium uppercase tracking-[0.16em] text-[#7A827C]">
+            Altitude
           </dt>
           <dd className="truncate">{bird.elevationRange}</dd>
 
-          <dt className="font-semibold uppercase tracking-[0.12em] text-[#151816]">
-            Residency
+          <dt className="font-medium uppercase tracking-[0.16em] text-[#7A827C]">
+            Presence
           </dt>
           <dd className="truncate">{bird.residency}</dd>
         </dl>
       </header>
 
-      {/* LOWER REGION: Positioned slightly lower with generous top whitespace + trimmed cream plate */}
-      <div className="relative z-10 mt-auto pt-8 sm:pt-10 grid grid-cols-12 gap-4 items-end h-[64%]">
-        {/* Left editorial intro column aligned toward the lower half */}
-        <div className="col-span-4 flex flex-col justify-end pb-4 pr-1 z-20">
-          <p className="font-display italic text-[13.5px] text-[#7D5533] mb-2">
+      {/* LOWER ~64% REGION: Generous gallery breathing space above + sculptural 3-pose cutout collage */}
+      <div className="relative z-20 mt-auto pt-8 sm:pt-10 grid grid-cols-12 gap-5 items-end h-[64%]">
+        {/* Left editorial field note */}
+        <div className="col-span-4 flex flex-col justify-end pb-3 pr-1 z-20">
+          <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-[#9A5828] mb-2">
             Field Note
-          </p>
-          <p className="font-sans text-[11px] xl:text-[11.5px] leading-[1.7] text-[#2B302D]/90">
+          </span>
+          <p className="font-sans text-[11px] xl:text-[11.5px] leading-[1.74] text-[#2C312E]/90">
             {bird.editorialIntro}
           </p>
+          {(bird.protectedInNepal || bird.endemicToNepal) && (
+            <p className="mt-3 pt-2.5 border-t border-[#151816]/10 font-mono text-[8px] uppercase tracking-[0.15em] text-[#1E4733]">
+              {bird.endemicToNepal
+                ? "Endemic to Nepal"
+                : "Legally Protected · NPWC Act"}
+            </p>
+          )}
         </div>
 
-        {/* Right/Center Robin Collage: Trimmed cream backdrop sitting just above the back bird */}
+        {/* Right/Center Sculptural Layered Collage */}
         <div className="col-span-8 relative h-full min-h-[250px] w-full select-none">
-          {/* 1. Trimmed warm cream backdrop plate — sits just slightly above the back bird */}
+          {/* 1. Trimmed warm bone-linen backdrop sitting delicately just above the rear bird */}
           <div
             aria-hidden="true"
-            className="absolute top-[11%] right-[7%] w-[52%] h-[58%] bg-[#EFE9DC]"
+            className="absolute top-[11%] right-[7%] w-[52%] h-[56%] bg-[#ECE5D6]"
           />
 
-          {/* 2. Crisp thin white inner frame intersecting behind the front bird */}
+          {/* 2. Fine crisp white architectural frame intersecting between layers */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[30%] left-[41%] w-[29%] h-[36%] border-[2.5px] border-white z-10"
+            className="pointer-events-none absolute top-[29%] left-[41%] w-[29%] h-[35%] border-[2px] border-white/95 z-10"
           />
 
           {composition.hasTransparentCutouts &&
@@ -104,39 +119,39 @@ export function BookLeftPage({ bird }: BookLeftPageProps) {
           composition.leftBackCutoutImage &&
           composition.leftFlightBwCutoutImage ? (
             <>
-              {/* 3. Secondary perched bird behind, facing right */}
+              {/* 3. Rear-facing perched bird tucked inside the warm bone plate */}
               <div className="absolute top-[14%] right-[7%] w-[38%] h-[42%] z-10">
                 <Image
                   src={composition.leftBackCutoutImage}
-                  alt={`${bird.commonName} rear perched angle`}
+                  alt={`${bird.commonName} rear perched pose`}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 24vw, 185px"
-                  className="object-contain drop-shadow-[0_6px_12px_rgba(20,24,22,0.12)]"
+                  sizes="(max-width: 1024px) 24vw, 190px"
+                  className="object-contain drop-shadow-[0_8px_14px_rgba(20,24,22,0.12)]"
                 />
               </div>
 
-              {/* 4. Primary large front-facing bird overlapping left of cream plate & white frame */}
-              <div className="absolute bottom-[0%] left-[2%] w-[58%] h-[84%] z-20">
+              {/* 4. Hero front-facing perched bird breaking out of the frame */}
+              <div className="absolute bottom-[0%] left-[1%] w-[59%] h-[85%] z-20">
                 <Image
                   src={composition.leftCutoutImage}
                   alt={`${bird.commonName} front three-quarter perch`}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 38vw, 290px"
-                  className="object-contain object-bottom drop-shadow-[0_14px_24px_rgba(18,22,20,0.2)]"
+                  sizes="(max-width: 1024px) 38vw, 300px"
+                  className="object-contain object-bottom drop-shadow-[0_18px_28px_rgba(16,20,18,0.22)]"
                 />
               </div>
 
-              {/* 5. Monochrome B&W mid-flight bird swooping across lower-right */}
-              <div className="absolute bottom-[4%] right-[1%] w-[44%] h-[38%] z-30">
+              {/* 5. Monochrome mid-flight bird swooping across lower-right */}
+              <div className="absolute bottom-[4%] right-[0%] w-[45%] h-[39%] z-30">
                 <Image
                   src={composition.leftFlightBwCutoutImage}
                   alt={`${bird.commonName} monochrome flight study`}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 28vw, 220px"
-                  className="object-contain drop-shadow-[0_8px_16px_rgba(18,22,20,0.16)]"
+                  sizes="(max-width: 1024px) 28vw, 230px"
+                  className="object-contain drop-shadow-[0_10px_18px_rgba(16,20,18,0.16)]"
                 />
               </div>
             </>
@@ -154,7 +169,7 @@ export function BookLeftPage({ bird }: BookLeftPageProps) {
                   }}
                 />
               </div>
-              <div className="absolute bottom-[2%] left-[2%] w-[54%] h-[74%] overflow-hidden z-20 shadow-[0_12px_28px_rgba(20,24,22,0.16)]">
+              <div className="absolute bottom-[2%] left-[2%] w-[54%] h-[74%] overflow-hidden z-20 shadow-[0_14px_30px_rgba(20,24,22,0.16)]">
                 <Image
                   src={composition.leftHeroImage}
                   alt={`${bird.commonName} primary study`}
@@ -166,7 +181,7 @@ export function BookLeftPage({ bird }: BookLeftPageProps) {
                   }}
                 />
               </div>
-              <div className="absolute bottom-[5%] right-[2%] w-[34%] h-[28%] overflow-hidden z-30 border-2 border-[#FCFCFA] shadow-[0_8px_18px_rgba(20,24,22,0.14)]">
+              <div className="absolute bottom-[5%] right-[2%] w-[34%] h-[28%] overflow-hidden z-30 border-2 border-[#F9F7F2] shadow-[0_8px_18px_rgba(20,24,22,0.14)]">
                 <Image
                   src={composition.leftDetailImage}
                   alt={`${bird.commonName} monochrome study`}
