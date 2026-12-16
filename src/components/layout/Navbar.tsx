@@ -102,13 +102,13 @@ export function Navbar({
     <header
       data-hero-nav
       className={cn(
-        "fixed top-0 inset-x-0 z-50 transform-gpu transition-all duration-500 ease-out",
+        "fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ease-out",
         isLight
           ? scrolled
-            ? "bg-parchment/92 backdrop-blur-md border-b border-ink/10 shadow-[0_8px_30px_rgba(19,26,22,0.06)]"
+            ? "bg-parchment/96 border-b border-ink/10 shadow-sm"
             : "bg-gradient-to-b from-parchment/85 via-parchment/45 to-transparent"
           : scrolled
-            ? "bg-canopy/88 backdrop-blur-md border-b border-parchment/12 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
+            ? "bg-canopy/95 border-b border-parchment/12 shadow-md"
             : "bg-gradient-to-b from-black/55 via-black/20 to-transparent"
       )}
     >
@@ -116,7 +116,7 @@ export function Navbar({
       <nav
         aria-label="Primary Navigation"
         className={cn(
-          "mx-auto max-w-[1440px] px-5 sm:px-8 xl:px-12 transition-all duration-400",
+          "mx-auto max-w-[1440px] px-5 sm:px-8 xl:px-12 transition-[padding] duration-300",
           scrolled ? "py-3.5" : "py-5 lg:py-6"
         )}
       >
@@ -160,10 +160,8 @@ export function Navbar({
               height={691}
               priority
               className={cn(
-                "w-auto object-contain transition-all duration-400",
-                isLight
-                  ? "brightness-0 opacity-90"
-                  : "drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]",
+                "w-auto object-contain transition-[height,opacity] duration-300",
+                isLight ? "brightness-0 opacity-90" : "",
                 scrolled ? "h-8 xl:h-9" : "h-10 xl:h-11"
               )}
             />

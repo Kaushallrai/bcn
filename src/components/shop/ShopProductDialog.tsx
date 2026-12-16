@@ -350,7 +350,7 @@ function ProductDialogBody({
                       <button
                         type="button"
                         onClick={() => goToStep("customer", 1)}
-                        className="inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                       >
                         Buy now
                         <ArrowUpRight className="size-4" />
@@ -366,7 +366,7 @@ function ProductDialogBody({
                           );
                           handleCloseReset();
                         }}
-                        className="inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 bg-parchment text-ink border border-ink/16 text-[13.5px] font-medium hover:border-forest hover:text-forest active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 bg-parchment text-ink border border-ink/16 text-[13.5px] font-medium hover:border-forest hover:text-forest active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                       >
                         <ShoppingBag className="size-4" />
                         Add to bag
@@ -499,7 +499,7 @@ function ProductDialogBody({
 
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3 px-5 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3 px-5 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                     >
                       Continue to payment
                       <ArrowRight className="size-4 shrink-0" />
@@ -541,7 +541,7 @@ function ProductDialogBody({
                             type="button"
                             onClick={() => setPaymentMethod(option.id)}
                             className={cn(
-                              "rounded-full border px-3 py-2 text-center text-xs font-medium transition-all cursor-pointer whitespace-nowrap",
+                              "rounded-full border px-3 py-2 text-center text-xs font-medium transition-[background-color,border-color,color,transform] cursor-pointer whitespace-nowrap",
                               active
                                 ? "border-forest bg-forest text-paper"
                                 : "border-ink/16 bg-transparent text-ink/75 hover:border-forest hover:text-forest"
@@ -624,7 +624,7 @@ function ProductDialogBody({
                     <button
                       type="button"
                       onClick={handlePlaceOrder}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                     >
                       Place order · {formatNpr(subtotal)}
                     </button>
@@ -712,13 +712,25 @@ export function ShopProductCard({
 }: ShopProductCardProps) {
   const prefersReducedMotion = useReducedMotion();
 
+  const handlePredecode = () => {
+    if (typeof window === "undefined") return;
+    const img = new window.Image();
+    img.src = product.image;
+    img.decode?.().catch(() => {});
+  };
+
   return (
-    <article className="group flex flex-col">
+    <article
+      className="group flex flex-col"
+      onMouseEnter={handlePredecode}
+      onTouchStart={handlePredecode}
+    >
       <MorphingDialog
         transition={{
           type: "spring",
-          bounce: 0,
-          duration: 0.28,
+          stiffness: 520,
+          damping: 38,
+          mass: 0.65,
         }}
       >
         <MorphingDialogTrigger className="block w-full text-left bg-paper">
@@ -756,7 +768,7 @@ export function ShopProductCard({
           type="button"
           onClick={() => onAddToCart(product)}
           className={cn(
-            "inline-flex items-center gap-1 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer",
+            "inline-flex items-center gap-1 text-[12px] sm:text-[12.5px] font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-95 cursor-pointer",
             isRecentlyAdded ? "text-forest" : "text-ink hover:text-forest"
           )}
         >

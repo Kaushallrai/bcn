@@ -192,7 +192,7 @@ export function ProjectMorphingModalContent({
 
   return (
     <MorphingDialogContainer>
-      <MorphingDialogContent className="pointer-events-auto relative flex h-[92vh] max-h-[92vh] w-full max-w-[1180px] flex-col overflow-hidden rounded-2xl border border-[#131A16]/15 bg-[#FAF8F3] text-[#131A16] shadow-[0_32px_96px_rgba(11,25,18,0.38)]">
+      <MorphingDialogContent className="pointer-events-auto relative flex h-[92vh] max-h-[92vh] w-full max-w-[1180px] flex-col overflow-hidden rounded-2xl border border-[#131A16]/15 bg-[#FAF8F3] text-[#131A16] shadow-2xl">
         {/* Desktop Split: Left Scrolls Independently · Right Sidebar Stays Pinned */}
         <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[1.65fr_1fr] overflow-y-auto lg:overflow-hidden">
           {/* LEFT SCROLLING COLUMN: Full-Bleed Hero + Editorial Newsroom Article */}
@@ -230,7 +230,7 @@ export function ProjectMorphingModalContent({
                 </span>
 
                 <div className="lg:hidden">
-                  <MorphingDialogClose className="right-5 top-4 inline-flex size-9 items-center justify-center rounded-full bg-[#0B1912]/65 text-[#FAF8F3] backdrop-blur-md">
+                  <MorphingDialogClose className="right-5 top-4 inline-flex size-9 items-center justify-center rounded-full bg-[#0B1912]/80 text-[#FAF8F3]">
                     <X className="size-4" aria-hidden="true" />
                   </MorphingDialogClose>
                 </div>

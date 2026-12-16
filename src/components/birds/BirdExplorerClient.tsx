@@ -19,8 +19,16 @@ import { CATEGORY_MARKER_COLORS } from "@/components/birds/MapMarker";
 import { MapViewToggle } from "@/components/birds/MapViewToggle";
 import { MapZoomControls } from "@/components/birds/MapZoomControls";
 import { NepalMap } from "@/components/birds/NepalMap";
+import dynamic from "next/dynamic";
 import { BirdSummaryMetrics } from "@/components/birds/BirdSummaryMetrics";
-import { BirdListView } from "@/components/birds/BirdListView";
+
+const BirdListView = dynamic(
+  () => import("@/components/birds/BirdListView").then((m) => m.BirdListView),
+  {
+    ssr: false,
+    loading: () => <div className="min-h-[85vh]" aria-hidden="true" />,
+  }
+);
 import {
   RECORD_CATEGORIES,
   type BirdTimelineRecord,

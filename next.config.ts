@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    optimizePackageImports: ["lucide-react", "motion", "radix-ui"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

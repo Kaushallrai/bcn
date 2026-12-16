@@ -5,6 +5,7 @@ import React, {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,6 +14,8 @@ import {
   motion,
   AnimatePresence,
   MotionConfig,
+  usePresence,
+  useReducedMotion,
   type Transition,
   type Variant,
 } from "motion/react";
@@ -113,10 +116,17 @@ function MorphingDialogTrigger({
     [isOpen, setIsOpen]
   );
 
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      contextTriggerRef.current = node;
+      if (triggerRef) triggerRef.current = node;
+    },
+    [contextTriggerRef, triggerRef]
+  );
+
   return (
-    <motion.div
-      ref={triggerRef ?? contextTriggerRef}
-      layoutId={`dialog-${uniqueId}`}
+    <div
+      ref={setRefs}
       className={cn("relative cursor-pointer", className)}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
@@ -128,8 +138,44 @@ function MorphingDialogTrigger({
       aria-controls={`motion-ui-morphing-dialog-content-${uniqueId}`}
     >
       {children}
-    </motion.div>
+    </div>
   );
+}
+
+const OPEN_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const CLOSE_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+const OPEN_DURATION = 420;
+const CLOSE_DURATION = 300;
+
+function readRadius(el: Element | null) {
+  if (!el) return 0;
+  return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+}
+
+/**
+ * Geometry for the collapsed state: translate the panel so its centre sits on
+ * the trigger's centre, then clip it down to the trigger's size. No scale is
+ * involved, so text and images inside never distort.
+ */
+function getCollapsedState(
+  panel: DOMRect,
+  trigger: DOMRect,
+  triggerRadius: number
+) {
+  const w = Math.min(trigger.width, panel.width);
+  const h = Math.min(trigger.height, panel.height);
+  const dx = trigger.left + trigger.width / 2 - (panel.left + panel.width / 2);
+  const dy = trigger.top + trigger.height / 2 - (panel.top + panel.height / 2);
+  const ix = (panel.width - w) / 2;
+  const iy = (panel.height - h) / 2;
+  return {
+    transform: `translate(${dx}px, ${dy}px)`,
+    clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${triggerRadius}px)`,
+  };
+}
+
+function expandedClip(radius: number) {
+  return `inset(0px 0px 0px 0px round ${radius}px)`;
 }
 
 type MorphingDialogContentProps = {
@@ -190,11 +236,11 @@ function MorphingDialogContent({
         setLastFocusableElement(
           focusableElements[focusableElements.length - 1] as HTMLElement
         );
-        (focusableElements[0] as HTMLElement).focus();
+        (focusableElements[0] as HTMLElement).focus({ preventScroll: true });
       }
     } else {
       document.body.classList.remove("overflow-hidden");
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     }
   }, [isOpen, triggerRef]);
 
@@ -204,12 +250,115 @@ function MorphingDialogContent({
     }
   });
 
+  const [isPresent, safeToRemove] = usePresence();
+  const reduceMotion = useReducedMotion();
+  const runningRef = useRef<Animation[]>([]);
+
+  useLayoutEffect(() => {
+    const panel = containerRef.current;
+    if (!panel) return;
+    const trigger = triggerRef.current;
+
+    const cancelRunning = () => {
+      runningRef.current.forEach((a) => a.cancel());
+      runningRef.current = [];
+    };
+
+    if (isPresent) {
+      cancelRunning();
+
+      if (reduceMotion || !trigger) {
+        runningRef.current = [
+          panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 180,
+            easing: "ease-out",
+            fill: "backwards",
+          }),
+        ];
+        return;
+      }
+
+      // Native WAAPI keeps the morph on the compositor (transform, clip-path,
+      // opacity), so it stays smooth while React mounts the dialog body.
+      const from = getCollapsedState(
+        panel.getBoundingClientRect(),
+        trigger.getBoundingClientRect(),
+        readRadius(trigger)
+      );
+      const morph = panel.animate(
+        [
+          { transform: from.transform, clipPath: from.clipPath },
+          {
+            transform: "translate(0px, 0px)",
+            clipPath: expandedClip(readRadius(panel)),
+          },
+        ],
+        { duration: OPEN_DURATION, easing: OPEN_EASE, fill: "backwards" }
+      );
+      const fade = panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 140,
+        easing: "linear",
+        fill: "backwards",
+      });
+      runningRef.current = [morph, fade];
+      return;
+    }
+
+    // Closing: morph back into wherever the trigger sits now, starting from
+    // the current (possibly mid-flight) frame.
+    const computed = getComputedStyle(panel);
+    const currentTransform =
+      computed.transform === "none" ? "translate(0px, 0px)" : computed.transform;
+    const currentClip =
+      computed.clipPath === "none"
+        ? expandedClip(readRadius(panel))
+        : computed.clipPath;
+    const currentOpacity = parseFloat(computed.opacity);
+    cancelRunning();
+
+    const done = () => safeToRemove?.();
+
+    if (reduceMotion || !trigger) {
+      const fade = panel.animate(
+        [{ opacity: currentOpacity }, { opacity: 0 }],
+        { duration: 150, easing: "ease-out", fill: "forwards" }
+      );
+      runningRef.current = [fade];
+      fade.finished.then(done, done);
+      return;
+    }
+
+    const to = getCollapsedState(
+      panel.getBoundingClientRect(),
+      trigger.getBoundingClientRect(),
+      readRadius(trigger)
+    );
+    const morph = panel.animate(
+      [
+        { transform: currentTransform, clipPath: currentClip },
+        { transform: to.transform, clipPath: to.clipPath },
+      ],
+      { duration: CLOSE_DURATION, easing: CLOSE_EASE, fill: "forwards" }
+    );
+    const fade = panel.animate(
+      [{ opacity: currentOpacity }, { opacity: 0 }],
+      {
+        duration: 120,
+        delay: CLOSE_DURATION - 120,
+        easing: "linear",
+        fill: "both",
+      }
+    );
+    runningRef.current = [morph, fade];
+    Promise.all([morph.finished, fade.finished]).then(done, done);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPresent]);
+
   return (
-    <motion.div
+    <div
       ref={containerRef}
       data-lenis-prevent
-      layoutId={`dialog-${uniqueId}`}
-      className={cn("overflow-hidden transform-gpu will-change-transform", className)}
+      className={cn("overflow-hidden will-change-[transform,clip-path]", className)}
       style={style}
       role="dialog"
       aria-modal="true"
@@ -217,7 +366,7 @@ function MorphingDialogContent({
       aria-describedby={`motion-ui-morphing-dialog-description-${uniqueId}`}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -244,7 +393,8 @@ function MorphingDialogContainer({
             className="fixed inset-0 z-[70] h-full w-full bg-[#0B1912]/72"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, transition: { duration: CLOSE_DURATION / 1000, ease: "easeOut" } }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
           />
           <div
             className={cn(
@@ -272,17 +422,10 @@ function MorphingDialogTitle({
   className,
   style,
 }: MorphingDialogTitleProps) {
-  const { uniqueId } = useMorphingDialog();
-
   return (
-    <motion.div
-      layoutId={`dialog-title-container-${uniqueId}`}
-      className={className}
-      style={style}
-      layout
-    >
+    <div className={className} style={style}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -297,22 +440,17 @@ function MorphingDialogSubtitle({
   className,
   style,
 }: MorphingDialogSubtitleProps) {
-  const { uniqueId } = useMorphingDialog();
-
   return (
-    <motion.div
-      layoutId={`dialog-subtitle-container-${uniqueId}`}
-      className={className}
-      style={style}
-    >
+    <div className={className} style={style}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 type MorphingDialogDescriptionProps = {
   children: React.ReactNode;
   className?: string;
+  /** @deprecated No-op: shared layout morphing was removed to stop stretching. */
   disableLayoutAnimation?: boolean;
   variants?: {
     initial: Variant;
@@ -325,24 +463,18 @@ function MorphingDialogDescription({
   children,
   className,
   variants,
-  disableLayoutAnimation,
 }: MorphingDialogDescriptionProps) {
   const { uniqueId } = useMorphingDialog();
 
   return (
     <motion.div
       key={`dialog-description-${uniqueId}`}
-      layoutId={
-        disableLayoutAnimation
-          ? undefined
-          : `dialog-description-content-${uniqueId}`
-      }
       variants={variants}
       className={className}
       initial="initial"
       animate="animate"
       exit="exit"
-      id={`dialog-description-${uniqueId}`}
+      id={`motion-ui-morphing-dialog-description-${uniqueId}`}
     >
       {children}
     </motion.div>
@@ -362,14 +494,11 @@ function MorphingDialogImage({
   className,
   style,
 }: MorphingDialogImageProps) {
-  const { uniqueId } = useMorphingDialog();
-
   return (
     <motion.img
       src={src}
       alt={alt}
       className={cn(className)}
-      layoutId={`dialog-img-${uniqueId}`}
       style={style}
     />
   );

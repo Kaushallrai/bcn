@@ -28,6 +28,7 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500"],
   variable: "--font-jetbrains",
   display: "swap",
+  preload: false,
 });
 
 const devanagari = Noto_Serif_Devanagari({
@@ -35,6 +36,7 @@ const devanagari = Noto_Serif_Devanagari({
   weight: ["400", "600"],
   variable: "--font-devanagari",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -35,9 +35,20 @@ import {
 } from "@/components/projects/ProjectTimeline";
 import { PROJECT_MARKER_COLORS } from "@/components/projects/ProjectMapMarker";
 import { MapZoomControls } from "@/components/birds/MapZoomControls";
+import dynamic from "next/dynamic";
 import { ProjectNepalMap } from "@/components/projects/ProjectNepalMap";
-import { ProjectListView } from "@/components/projects/ProjectListView";
 import { ProjectSummaryMetrics } from "@/components/projects/ProjectSummaryMetrics";
+
+const ProjectListView = dynamic(
+  () =>
+    import("@/components/projects/ProjectListView").then(
+      (m) => m.ProjectListView
+    ),
+  {
+    ssr: false,
+    loading: () => <div className="min-h-[85vh]" aria-hidden="true" />,
+  }
+);
 import { Footer } from "@/components/layout/Footer";
 import {
   PROJECT_CATEGORIES,

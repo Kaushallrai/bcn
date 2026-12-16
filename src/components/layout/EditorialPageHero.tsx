@@ -101,7 +101,7 @@ export function EditorialPageHero({
         <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 flex flex-col items-center justify-center text-center px-5 sm:px-8 xl:px-12">
           <div
             data-page-hero-fade
-            className="h-6 flex items-center justify-center gap-3 text-xs sm:text-[13px] font-medium tracking-[0.18em] uppercase text-ochre-light mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
+            className="h-6 flex items-center justify-center gap-3 text-xs sm:text-[13px] font-medium tracking-[0.18em] uppercase text-ochre-light mb-3 [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]"
           >
             <span aria-hidden="true" className="h-px w-6 bg-ochre-light/80" />
             {eyebrow}
@@ -110,13 +110,13 @@ export function EditorialPageHero({
           <h1
             id={id}
             data-page-hero-fade
-            className="font-display text-[clamp(3.2rem,7vw,6rem)] font-medium leading-[0.95] tracking-[-0.02em] text-white drop-shadow-[0_4px_22px_rgba(0,0,0,0.32)]"
+            className="font-display text-[clamp(3.2rem,7vw,6rem)] font-medium leading-[0.95] tracking-[-0.02em] text-white [text-shadow:0_4px_18px_rgba(0,0,0,0.32)]"
           >
             {title}
           </h1>
           <p
             data-page-hero-fade
-            className="mt-4 max-w-lg text-[14.5px] sm:text-[16px] leading-[1.6] text-white/88 drop-shadow-[0_1px_8px_rgba(0,0,0,0.32)]"
+            className="mt-4 max-w-lg text-[14.5px] sm:text-[16px] leading-[1.6] text-white/88 [text-shadow:0_1px_8px_rgba(0,0,0,0.32)]"
           >
             {description}
           </p>
@@ -127,7 +127,7 @@ export function EditorialPageHero({
             <div className="lg:col-span-7">
               <div
                 data-page-hero-fade
-                className="h-6 flex items-center gap-2.5 text-xs sm:text-[13px] font-medium tracking-[0.16em] uppercase text-ochre-light mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
+                className="h-6 flex items-center gap-2.5 text-xs sm:text-[13px] font-medium tracking-[0.16em] uppercase text-ochre-light mb-3 [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]"
               >
                 <span aria-hidden="true" className="h-px w-6 bg-ochre-light/80" />
                 {eyebrow}
@@ -135,7 +135,7 @@ export function EditorialPageHero({
               <h1
                 id={id}
                 data-page-hero-fade
-                className="font-display text-[clamp(3rem,6vw,5.25rem)] font-medium leading-[0.96] tracking-[-0.02em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.3)]"
+                className="font-display text-[clamp(3rem,6vw,5.25rem)] font-medium leading-[0.96] tracking-[-0.02em] text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.3)]"
               >
                 {title}
               </h1>
@@ -145,7 +145,7 @@ export function EditorialPageHero({
               data-page-hero-fade
               className="lg:col-span-5 lg:border-l lg:border-white/25 lg:pl-7 lg:pb-1.5"
             >
-              <p className="max-w-md text-[14.5px] sm:text-[16px] leading-[1.65] text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.32)]">
+              <p className="max-w-md text-[14.5px] sm:text-[16px] leading-[1.65] text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.32)]">
                 {description}
               </p>
             </div>
@@ -159,7 +159,7 @@ export function EditorialPageHero({
           data-page-hero-fade
           className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4 sm:pt-5 border-t border-white/22"
         >
-          <p className="text-[12px] sm:text-[13px] text-white/85 max-w-md drop-shadow-[0_1px_6px_rgba(0,0,0,0.3)]">
+          <p className="text-[12px] sm:text-[13px] text-white/85 max-w-md [text-shadow:0_1px_6px_rgba(0,0,0,0.3)]">
             {partnerCaption}
           </p>
 

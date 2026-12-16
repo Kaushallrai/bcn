@@ -167,8 +167,9 @@ export function ProjectListView({
             <MorphingDialog
               transition={{
                 type: "spring",
-                bounce: 0.04,
-                duration: 0.34,
+                stiffness: 520,
+                damping: 38,
+                mass: 0.65,
               }}
             >
               <MorphingDialogTrigger className="block w-full text-left bg-[#F5F2EB] rounded-xl">
@@ -185,7 +186,7 @@ export function ProjectListView({
                       />
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-3.5 bottom-3.5 inline-flex size-9 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
+                        className="pointer-events-none absolute right-3.5 bottom-3.5 inline-flex size-9 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-[background-color,border-color,color,opacity,transform] duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
                       >
                         <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </span>
@@ -250,7 +251,7 @@ export function ProjectListView({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <span className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#131A16]/25 bg-[#FAF8F3] px-4 py-2 text-[13px] font-medium text-[#131A16] transition-all duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-[#FAF8F3]">
+                      <span className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#131A16]/25 bg-[#FAF8F3] px-4 py-2 text-[13px] font-medium text-[#131A16] transition-[background-color,border-color,color,opacity,transform] duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-[#FAF8F3]">
                         <span>Read case study</span>
                         <ArrowUpRight
                           className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -294,8 +295,9 @@ export function ProjectListView({
                   <MorphingDialog
                     transition={{
                       type: "spring",
-                      bounce: 0.04,
-                      duration: 0.34,
+                      stiffness: 520,
+                      damping: 38,
+                      mass: 0.65,
                     }}
                   >
                     <MorphingDialogTrigger className="group block w-full text-left -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 sm:py-9 rounded-xl bg-[#F5F2EB] transition-colors duration-200 hover:bg-[#FAF8F3]">
@@ -341,7 +343,7 @@ export function ProjectListView({
                           </p>
 
                           <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                            <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#131A16]/22 bg-[#FAF8F3] px-3.5 py-1.5 text-[13px] font-medium text-[#131A16] transition-all duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-[#FAF8F3]">
+                            <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#131A16]/22 bg-[#FAF8F3] px-3.5 py-1.5 text-[13px] font-medium text-[#131A16] transition-[background-color,border-color,color,opacity,transform] duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-[#FAF8F3]">
                               <span>View project</span>
                               <ArrowUpRight
                                 className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -373,7 +375,7 @@ export function ProjectListView({
                             />
                             <span
                               aria-hidden="true"
-                              className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex size-8 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
+                              className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex size-8 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-[background-color,border-color,color,opacity,transform] duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
                             >
                               <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                             </span>

@@ -489,7 +489,7 @@ export function ShopPageClient() {
                   : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }
               }
               className={cn(
-                "relative z-10 flex flex-col overflow-hidden bg-paper text-ink border border-ink/12 shadow-[0_20px_60px_rgba(11,25,18,0.2)] will-change-transform",
+                "relative z-10 flex flex-col overflow-hidden bg-paper text-ink border border-ink/12 shadow-xl",
                 isMobile
                   ? "w-full max-h-[88dvh] rounded-t-[28px] border-b-0"
                   : "my-3 mr-3 h-[calc(100%-1.5rem)] w-full max-w-md rounded-[28px]"
@@ -636,7 +636,7 @@ export function ShopPageClient() {
                       setCheckoutDirection(1);
                       setCheckoutDialogOpen(true);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 bg-forest text-paper text-[13.5px] font-semibold tracking-[0.02em] hover:bg-forest-hover active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 bg-forest text-paper text-[13.5px] font-semibold tracking-[0.02em] hover:bg-forest-hover active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                   >
                     Buy now
                     <ArrowUpRight className="h-4 w-4" />
@@ -661,7 +661,7 @@ export function ShopPageClient() {
       >
         <DialogContent
           data-lenis-prevent
-          className="rounded-[28px] bg-paper text-ink border border-ink/12 shadow-[0_24px_80px_rgba(11,25,18,0.22)] sm:max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-8"
+          className="rounded-[28px] bg-paper text-ink border border-ink/12 shadow-xl sm:max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-8"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>Cart checkout</DialogTitle>
@@ -827,7 +827,7 @@ export function ShopPageClient() {
 
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3 px-5 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3 px-5 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                   >
                     Continue to payment
                     <ArrowRight className="size-4 shrink-0" />
@@ -869,7 +869,7 @@ export function ShopPageClient() {
                           type="button"
                           onClick={() => setPaymentMethod(option.id)}
                           className={cn(
-                            "rounded-full border px-3 py-2 text-center text-xs font-medium transition-all cursor-pointer whitespace-nowrap",
+                            "rounded-full border px-3 py-2 text-center text-xs font-medium transition-[background-color,border-color,color,transform] cursor-pointer whitespace-nowrap",
                             active
                               ? "border-forest bg-forest text-paper"
                               : "border-ink/16 bg-transparent text-ink/75 hover:border-forest hover:text-forest"
@@ -952,7 +952,7 @@ export function ShopPageClient() {
                   <button
                     type="button"
                     onClick={handlePlaceCartOrder}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer"
                   >
                     Place order · {formatNpr(subtotalNpr)}
                   </button>
@@ -1075,7 +1075,7 @@ export function ShopPageClient() {
                   : { opacity: 0, y: 8, scale: 0.97 }
               }
               transition={{ duration: 0.22, ease: EASE_OUT_QUART }}
-              className="pointer-events-auto flex items-center gap-3.5 w-[420px] max-w-full rounded-2xl bg-paper text-ink border border-ink/12 px-4 py-3.5 shadow-[0_16px_44px_rgba(11,25,18,0.14)] will-change-transform"
+              className="pointer-events-auto flex items-center gap-3.5 w-[420px] max-w-full rounded-2xl bg-paper text-ink border border-ink/12 px-4 py-3.5 shadow-lg"
             >
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-parchment border border-ink/8">
                 <Image

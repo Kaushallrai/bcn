@@ -67,10 +67,19 @@
 
   html {
     scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-ochre/20 selection:text-ink;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   :focus-visible {

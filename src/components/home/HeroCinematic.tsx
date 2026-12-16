@@ -219,12 +219,12 @@ export function HeroCinematic() {
       >
         <p
           data-hero-eyebrow
-          className="mb-3 sm:mb-4 text-sm sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] text-white/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]"
+          className="mb-3 sm:mb-4 text-sm sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] text-white/95 [text-shadow:0_2px_12px_rgba(0,0,0,0.55)]"
         >
           Protecting Nepal&apos;s Birds &amp; Biodiversity
         </p>
 
-        <h1 className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(2.6rem,7.2vw,6.8rem)] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.38)]">
+        <h1 className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(2.6rem,7.2vw,6.8rem)] text-white [text-shadow:0_6px_24px_rgba(0,0,0,0.36)]">
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
               <span>WHERE </span>
@@ -305,7 +305,7 @@ export function HeroCinematic() {
               />
               <span>BirdLife International Partner in Nepal</span>
             </p>
-            <p className="text-base sm:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]">
+            <p className="text-base sm:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
               Join the nationwide neighbourhood bird count. We work to conserve
               birds, their habitats and the wider biodiversity of Nepal
               alongside the people who live with them.
@@ -319,7 +319,7 @@ export function HeroCinematic() {
           >
             <Link
               href="/birds/chhimeki-chara"
-              className="inline-flex min-w-[205px] items-center justify-center rounded-full border border-white/75 bg-transparent px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-all duration-300 hover:bg-white hover:border-white hover:text-canopy"
+              className="inline-flex min-w-[205px] items-center justify-center rounded-full border border-white/75 bg-transparent px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white hover:border-white hover:text-canopy"
             >
               Join The Count
             </Link>

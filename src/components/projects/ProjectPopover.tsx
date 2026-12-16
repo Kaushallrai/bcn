@@ -86,8 +86,9 @@ export function ProjectPopover({
       <MorphingDialog
         transition={{
           type: "spring",
-          bounce: 0.05,
-          duration: 0.35,
+          stiffness: 520,
+          damping: 38,
+          mass: 0.65,
         }}
       >
         <div ref={cardRef} className="relative pt-4 pl-6">
