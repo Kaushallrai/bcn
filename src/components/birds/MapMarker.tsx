@@ -15,7 +15,7 @@ export const CATEGORY_MARKER_COLORS: Record<
     fill: "#16A34A",
     ring: "rgba(22, 163, 74, 0.34)",
     dotColor: "#16A34A",
-    textClass: "text-[#15803D]",
+    textClass: "text-forest",
   },
   conservation: {
     fill: "#EAB308",

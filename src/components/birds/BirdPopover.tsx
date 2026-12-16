@@ -111,19 +111,19 @@ export function BirdPopover({
             </p>
 
             {/* 2. Large graceful Cormorant Garamond species name */}
-            <h3 className="font-display text-[30px] font-semibold leading-[1.06] text-[#171A1C] group-hover:text-[#15803D] transition-colors">
+            <h3 className="font-display text-[30px] font-semibold leading-[1.06] text-[#171A1C] group-hover:text-forest transition-colors">
               {record.commonName}
             </h3>
 
             {/* 3. Highlighted status / year line */}
-            <p className="font-display text-[20px] font-semibold leading-tight text-[#15803D]">
+            <p className="font-display text-[20px] font-semibold leading-tight text-forest">
               {categoryMeta.shortLabel} ·{" "}
               <span className="text-[#171A1C]">{record.year}</span>
             </p>
 
             <span
               aria-hidden="true"
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3D4B45] group-hover:text-[#15803D] group-hover:translate-x-0.5 transition-all"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3D4B45] group-hover:text-forest group-hover:translate-x-0.5 transition-all"
             >
               <ChevronRight className="size-5 stroke-[1.5]" />
             </span>

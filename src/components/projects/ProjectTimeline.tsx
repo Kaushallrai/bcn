@@ -120,9 +120,9 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
                 className={cn(
                   "flex w-full items-center justify-center py-1 transition-all duration-200 font-display tabular-nums leading-none",
                   isSelected
-                    ? "text-[36px] font-semibold text-[#15803D]"
+                    ? "text-[36px] font-semibold text-forest"
                     : distance === 1
-                      ? "text-[24px] font-medium text-[#171A1C] hover:text-[#15803D]"
+                      ? "text-[24px] font-medium text-[#171A1C] hover:text-forest"
                       : distance === 2
                         ? "text-[20px] font-medium text-[#3D454B] hover:text-[#171A1C]"
                         : "text-[18px] font-normal text-[#4E575E] hover:text-[#171A1C]"
@@ -140,7 +140,7 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
           className="relative my-8 w-px bg-black/12 shrink-0"
         >
           <span
-            className="absolute -left-[2.5px] h-7 w-[6px] rounded-full bg-[#15803D] transition-all duration-200"
+            className="absolute -left-[2.5px] h-7 w-[6px] rounded-full bg-forest transition-all duration-200"
             style={{ top: `calc(${progressPct}% - 14px)` }}
           />
         </div>
@@ -172,7 +172,7 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
                 className={cn(
                   "shrink-0 min-h-[36px] rounded-full px-3.5 py-1 font-display text-base tabular-nums transition-colors border",
                   isSelected
-                    ? "border-[#15803D] bg-[#15803D] text-white font-semibold"
+                    ? "border-forest bg-forest text-white font-semibold"
                     : "border-black/10 bg-white/80 text-[#3D454B] hover:text-[#171A1C]"
                 )}
               >

@@ -271,7 +271,7 @@ export function BirdExplorerClient() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Search birds"
                 placeholder="Search species..."
-                className="w-full border-0 border-b border-black/28 bg-transparent py-1.5 pl-6 pr-6 text-sm font-medium text-[#171A1C] placeholder:text-[#4A5359] focus:border-[#15803D] focus:outline-none transition-colors"
+                className="w-full border-0 border-b border-black/28 bg-transparent py-1.5 pl-6 pr-6 text-sm font-medium text-[#171A1C] placeholder:text-[#4A5359] focus:border-forest focus:outline-none transition-colors"
               />
               {search && (
                 <button
@@ -294,7 +294,7 @@ export function BirdExplorerClient() {
                 className={cn(
                   "inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 font-display text-[17px] font-medium shadow-[0_4px_16px_rgba(20,25,30,0.06)] backdrop-blur-md transition-colors",
                   filterOpen || activeFilterCount > 0
-                    ? "border-[#15803D]/35 bg-[#E9F5EE] text-[#14532D] hover:bg-[#DCF0E4]"
+                    ? "border-forest/35 bg-forest/10 text-forest hover:bg-forest/15"
                     : "border-black/10 bg-white/90 text-[#171A1C] hover:bg-[#F4EFE6] hover:text-[#171A1C]"
                 )}
               >

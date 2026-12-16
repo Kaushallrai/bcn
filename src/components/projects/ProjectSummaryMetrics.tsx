@@ -133,7 +133,7 @@ export function ProjectSummaryMetrics({
                 key={yr}
                 type="button"
                 onClick={() => onSelectYear(yr)}
-                className="rounded-full border border-black/10 bg-white/80 px-2 py-0.5 text-[11px] font-medium text-[#171A1C] hover:border-[#15803D] hover:text-[#15803D] transition-colors"
+                className="rounded-full border border-black/10 bg-white/80 px-2 py-0.5 text-[11px] font-medium text-[#171A1C] hover:border-forest hover:text-forest transition-colors"
               >
                 {yr}
               </button>

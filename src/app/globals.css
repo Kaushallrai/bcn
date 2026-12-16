@@ -11,7 +11,8 @@
   --color-paper: #faf8f3;
   --color-canopy: #0b1912;
   --color-canopy-mid: #132a1f;
-  --color-forest: #1e4733;
+  --color-forest: #2e6b4e;
+  --color-forest-hover: #24573e;
   --color-ochre: #c87d32;
   --color-ochre-light: #e09b52;
   --color-crimson: #9e3b2b;
@@ -45,7 +46,7 @@
   --card-foreground: #131a16;
   --popover: #faf8f3;
   --popover-foreground: #131a16;
-  --primary: #1e4733;
+  --primary: #2e6b4e;
   --primary-foreground: #faf8f3;
   --secondary: #eae5d9;
   --secondary-foreground: #131a16;

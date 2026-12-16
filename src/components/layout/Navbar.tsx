@@ -36,15 +36,61 @@ export function Navbar({
   tone?: "dark" | "light";
 }) {
   const [scrolled, setScrolled] = useState(false);
-  const isLight = tone === "light";
+  const [observedTone, setObservedTone] = useState<"dark" | "light" | null>(
+    null
+  );
+  const isLight = (observedTone ?? tone) === "light";
 
   useEffect(() => {
-    const onScroll = () => {
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-nav-theme]")
+    );
+    let rafId: number | null = null;
+
+    const evaluateNavState = () => {
+      rafId = null;
       setScrolled(window.scrollY > 48);
+
+      if (sections.length === 0) return;
+      const probeY = 44;
+      let matchedTheme: "dark" | "light" | null = null;
+      for (const section of sections) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          const theme = section.getAttribute("data-nav-theme");
+          if (theme === "dark" || theme === "light") {
+            matchedTheme = theme;
+          }
+          break;
+        }
+      }
+      setObservedTone(matchedTheme);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    const scheduleEvaluate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(evaluateNavState);
+    };
+
+    const observer =
+      sections.length > 0
+        ? new IntersectionObserver(scheduleEvaluate, {
+            rootMargin: "-44px 0px -88% 0px",
+            threshold: [0, 0.1],
+          })
+        : null;
+
+    sections.forEach((section) => observer?.observe(section));
+    scheduleEvaluate();
+
+    window.addEventListener("scroll", scheduleEvaluate, { passive: true });
+    window.addEventListener("resize", scheduleEvaluate, { passive: true });
+    return () => {
+      observer?.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleEvaluate);
+      window.removeEventListener("resize", scheduleEvaluate);
+    };
   }, []);
 
   return (
@@ -54,10 +100,10 @@ export function Navbar({
         "fixed top-0 inset-x-0 z-50 transition-all duration-500 ease-out",
         isLight
           ? scrolled
-            ? "bg-[#FBF8F3]/92 backdrop-blur-xl border-b border-black/[0.07] shadow-[0_8px_30px_rgba(20,25,30,0.06)]"
-            : "bg-gradient-to-b from-[#FBF8F3]/85 via-[#FBF8F3]/50 to-transparent"
+            ? "bg-parchment/92 backdrop-blur-xl border-b border-ink/10 shadow-[0_8px_30px_rgba(19,26,22,0.06)]"
+            : "bg-gradient-to-b from-parchment/85 via-parchment/45 to-transparent"
           : scrolled
-            ? "bg-canopy/88 backdrop-blur-md border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
+            ? "bg-canopy/88 backdrop-blur-md border-b border-parchment/12 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
             : "bg-gradient-to-b from-black/55 via-black/20 to-transparent"
       )}
     >
@@ -135,7 +181,7 @@ export function Navbar({
                     <span
                       className={cn(
                         "pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100",
-                        isLight ? "bg-[#15803D]" : "bg-ochre-light"
+                        isLight ? "bg-forest" : "bg-ochre-light"
                       )}
                     />
                   </Link>
@@ -149,8 +195,8 @@ export function Navbar({
                 className={cn(
                   "inline-flex items-center justify-center rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300",
                   isLight
-                    ? "bg-[#C26D3A] text-white border border-[#C26D3A] hover:bg-[#AA5B2C]"
-                    : "text-white bg-forest border border-white/25 hover:bg-[#2a6246] hover:border-white/50"
+                    ? "bg-forest text-white border border-forest hover:bg-forest-hover hover:border-forest-hover"
+                    : "text-white bg-forest border border-white/25 hover:bg-forest-hover hover:border-white/50"
                 )}
               >
                 Donate
@@ -289,8 +335,8 @@ export function Navbar({
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors",
                 isLight
-                  ? "bg-[#C26D3A] text-white hover:bg-[#AA5B2C]"
-                  : "bg-forest text-white border border-white/25 hover:bg-[#2a6246]"
+                  ? "bg-forest text-white hover:bg-forest-hover"
+                  : "bg-forest text-white border border-white/25 hover:bg-forest-hover"
               )}
             >
               Donate

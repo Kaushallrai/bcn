@@ -68,6 +68,7 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
+      data-nav-theme="dark"
       aria-label="Bird Conservation Nepal Site Footer"
       className="relative bg-canopy text-parchment overflow-hidden border-t border-parchment/14 [word-spacing:0.14em]"
     >

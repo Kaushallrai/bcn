@@ -21,16 +21,11 @@ import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP);
 
-// Warm sunlit provincial relief tints (BCN sandstone-ivory palette)
-const PROVINCE_FILLS: Record<string, string> = {
-  NP01: "#F9F5EC",
-  NP02: "#F4EFE3",
-  NP03: "#FBF8F2",
-  NP04: "#F6F1E6",
-  NP05: "#F9F4EA",
-  NP06: "#F5F0E4",
-  NP07: "#FAF6EE",
-};
+// Exact SVG bounds for full-canvas geo-aligned EPSG:4326 satellite imagery (covers x: -500..1500, y: -300..880)
+const FULL_SAT_X = -500;
+const FULL_SAT_Y = -300;
+const FULL_SAT_W = 2000;
+const FULL_SAT_H = 1180;
 
 interface ProjectNepalMapProps {
   selectionLabel: string;
@@ -209,89 +204,111 @@ export function ProjectNepalMap({
       onClick={() => {
         if (selectedProject) onSelectProject(null);
       }}
-      className="relative flex h-full w-full items-center justify-center overflow-hidden select-none md:pl-[150px] md:pr-[240px] lg:pl-[170px] lg:pr-[280px]"
+      className="relative flex h-full w-full items-center justify-center overflow-hidden select-none pt-[120px] md:pl-[140px] md:pr-[230px] lg:pl-[160px] lg:pr-[270px]"
     >
-      {/* Whisper-quiet district caption anchored at bottom-right */}
+      {/* Minimal Editorial District Readout anchored above right-hand stats (clear of zoom controls) */}
       <div
         aria-live="polite"
         className={cn(
-          "pointer-events-none hidden md:flex absolute right-6 lg:right-10 bottom-6 z-20 items-baseline gap-2.5 transition-opacity duration-200",
+          "pointer-events-none hidden md:flex flex-col items-end absolute right-6 lg:right-10 top-[21%] z-30 border-r-2 border-forest/65 pr-3 text-right transition-opacity duration-200 [text-shadow:0_1px_12px_rgba(245,242,235,0.95)]",
           hoveredDistrict ? "opacity-100" : "opacity-0"
         )}
       >
         {hoveredDistrict && (
           <>
-            <span className="font-display text-xl font-semibold text-[#171A1C]">
-              {hoveredDistrict.name}
-            </span>
-            {hoveredDistrict.nepali && (
-              <span className="font-nepali text-sm font-medium text-[#B45309]">
-                {hoveredDistrict.nepali}
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-[22px] font-semibold leading-none text-[#131A16]">
+                {hoveredDistrict.name}
               </span>
-            )}
-            <span className="text-[13px] font-medium text-[#3D454B]">
-              · {hoveredDistrict.provinceName}
+              {hoveredDistrict.nepali && (
+                <span className="font-nepali text-sm font-medium text-[#9A5828]">
+                  {hoveredDistrict.nepali}
+                </span>
+              )}
+            </div>
+            <span className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#2F3833]">
+              {hoveredDistrict.provinceName} Province
             </span>
           </>
         )}
       </div>
 
-      {/* Main Horizontal Official 77-District Nepal Map */}
+      {/* Main Horizontal Official 77-District Nepal Satellite Map */}
       <div
         data-nepal-map-stage
-        className="relative z-10 w-full max-w-[1040px] aspect-[1000/580] max-h-[76vh] px-4 sm:px-6"
+        className="relative z-10 w-full max-w-[1160px] aspect-[1000/580] max-h-[84vh]"
       >
         <svg
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
           role="img"
-          aria-label={`Official 77-district conservation project map of Nepal for ${selectionLabel}`}
+          aria-label={`Official 77-district satellite conservation map of Nepal for ${selectionLabel}`}
           className="h-full w-full overflow-visible"
         >
           <defs>
-            <filter
-              id="nepal-projects-shadow"
-              x="-8%"
-              y="-8%"
-              width="116%"
-              height="116%"
-            >
-              <feDropShadow
-                dx="0"
-                dy="14"
-                stdDeviation="18"
-                floodColor="#2E3840"
-                floodOpacity="0.12"
+            {/* Inverse mask: white everywhere OUTSIDE Nepal, black INSIDE Nepal */}
+            <mask id="nepal-outside-mask">
+              <rect
+                x={FULL_SAT_X}
+                y={FULL_SAT_Y}
+                width={FULL_SAT_W}
+                height={FULL_SAT_H}
+                fill="#FFFFFF"
               />
-            </filter>
+              {NEPAL_DISTRICTS.map((district) => (
+                <path key={`mask-${district.id}`} d={district.d} fill="#000000" />
+              ))}
+            </mask>
           </defs>
 
-          {/* 77 Official Districts */}
-          <g filter="url(#nepal-projects-shadow)">
+          {/* Full Continuous Geo-Aligned Satellite Map (Exact EPSG:4326 Match, Edge-to-Edge) */}
+          <g pointerEvents="none">
+            <image
+              href="/images/maps/nepal-satellite-full.jpg"
+              x={FULL_SAT_X}
+              y={FULL_SAT_Y}
+              width={FULL_SAT_W}
+              height={FULL_SAT_H}
+              opacity={0.78}
+              preserveAspectRatio="none"
+            />
+
+            {/* Soft warm-parchment veil over neighboring regions outside Nepal */}
+            <rect
+              x={FULL_SAT_X}
+              y={FULL_SAT_Y}
+              width={FULL_SAT_W}
+              height={FULL_SAT_H}
+              fill="#F5F2EB"
+              fillOpacity={0.72}
+              mask="url(#nepal-outside-mask)"
+            />
+          </g>
+
+          {/* Interactive Official 77-District Boundary Cut Lines */}
+          <g>
             {NEPAL_DISTRICTS.map((district) => {
               const isDistHovered = hoveredDistrict?.id === district.id;
               return (
                 <path
                   key={district.id}
                   d={district.d}
-                  fill={
-                    isDistHovered
-                      ? "#EFE6D5"
-                      : (PROVINCE_FILLS[district.provinceCode] ?? "#FAF6EE")
-                  }
-                  stroke={isDistHovered ? "#9A8F7D" : "#D5CCBD"}
+                  fill={isDistHovered ? "#FAF8F3" : "transparent"}
+                  fillOpacity={isDistHovered ? 0.22 : 0}
+                  stroke="#FAF8F3"
+                  strokeOpacity={isDistHovered ? 0.95 : 0.42}
                   strokeWidth={
-                    (isDistHovered ? 1.15 : 0.65) / Math.sqrt(animatedZoom)
+                    (isDistHovered ? 1.3 : 0.6) / Math.sqrt(animatedZoom)
                   }
                   strokeLinejoin="round"
                   onMouseEnter={() => setHoveredDistrict(district)}
                   onMouseLeave={() => setHoveredDistrict(null)}
-                  className="transition-colors duration-150"
+                  className="transition-all duration-150"
                 />
               );
             })}
           </g>
 
-          {/* Province Names */}
+          {/* Province Names (High-Contrast Editorial Halo over Satellite Terrain) */}
           <g pointerEvents="none" aria-hidden="true">
             {NEPAL_PROVINCES.map((province) => (
               <text
@@ -299,10 +316,14 @@ export function ProjectNepalMap({
                 x={province.labelX}
                 y={province.labelY}
                 textAnchor="middle"
-                fill="#2A3136"
-                fillOpacity={0.9}
-                fontSize={13 / Math.pow(animatedZoom, 0.35)}
-                letterSpacing="0.06em"
+                fill="#FAF8F3"
+                fillOpacity={0.95}
+                stroke="#0B1912"
+                strokeOpacity={0.55}
+                strokeWidth={2.6 / Math.pow(animatedZoom, 0.35)}
+                paintOrder="stroke"
+                fontSize={12.5 / Math.pow(animatedZoom, 0.35)}
+                letterSpacing="0.08em"
                 className="font-display italic font-medium"
               >
                 {province.name}

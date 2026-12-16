@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { ProjectExplorerClient } from "@/components/projects/ProjectExplorerClient";
 
 export const metadata: Metadata = {
@@ -25,7 +24,6 @@ export default function OurWorkPage() {
       >
         <ProjectExplorerClient />
       </Suspense>
-      <Footer />
     </>
   );
 }

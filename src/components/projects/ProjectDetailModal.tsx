@@ -416,7 +416,7 @@ export function ProjectMorphingModalContent({
                   {project.targetBirds.map((bird) => (
                     <span
                       key={bird}
-                      className="inline-flex items-center rounded-md border border-[#1E4733]/18 bg-[#E9F2EC]/70 px-3 py-1.5 text-[13px] font-medium text-[#132A1F]"
+                      className="inline-flex items-center rounded-md border border-forest/18 bg-[#E9F2EC]/70 px-3 py-1.5 text-[13px] font-medium text-[#132A1F]"
                     >
                       {bird}
                     </span>
@@ -455,7 +455,7 @@ export function ProjectMorphingModalContent({
               >
                 {copied ? (
                   <Check
-                    className="size-3.5 text-[#15803D]"
+                    className="size-3.5 text-forest"
                     aria-hidden="true"
                   />
                 ) : (
@@ -495,7 +495,7 @@ export function ProjectMorphingModalContent({
                       }
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#15803D]">
+                        <span className="font-semibold text-forest">
                           {item.tag ?? "News"}
                         </span>
                         <span className="text-[11px] text-[#58655E] tabular-nums">
@@ -514,7 +514,7 @@ export function ProjectMorphingModalContent({
                       <Link
                         href="/news-publications"
                         onClick={() => setIsOpen(false)}
-                        className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[#15803D] underline underline-offset-4 hover:text-[#C87D32] transition-colors"
+                        className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-forest underline underline-offset-4 hover:text-[#C87D32] transition-colors"
                       >
                         <span>Read news</span>
                         <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -557,7 +557,7 @@ export function ProjectMorphingModalContent({
                           />
                         </div>
                         <div className="min-w-0 flex-1 space-y-0.5">
-                          <p className="text-[14px] font-semibold leading-snug text-[#131A16] group-hover:text-[#15803D] transition-colors truncate">
+                          <p className="text-[14px] font-semibold leading-snug text-[#131A16] group-hover:text-forest transition-colors truncate">
                             {rel.title}
                           </p>
                           <p className="text-xs text-[#4A5750] truncate">
@@ -566,7 +566,7 @@ export function ProjectMorphingModalContent({
                           </p>
                         </div>
                         <ArrowUpRight
-                          className="size-4 shrink-0 text-[#4A5750] group-hover:text-[#15803D] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                          className="size-4 shrink-0 text-[#4A5750] group-hover:text-forest group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
                           aria-hidden="true"
                         />
                       </a>
@@ -581,7 +581,7 @@ export function ProjectMorphingModalContent({
               <Link
                 href="/contact"
                 onClick={() => setIsOpen(false)}
-                className="flex w-full items-center justify-center rounded-lg bg-[#15803D] px-4 py-3 text-[13.5px] font-semibold text-[#FAF8F3] hover:bg-[#166534] transition-colors"
+                className="flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3 text-[13.5px] font-semibold text-[#FAF8F3] hover:bg-forest-hover transition-colors"
               >
                 Help protect this habitat
               </Link>

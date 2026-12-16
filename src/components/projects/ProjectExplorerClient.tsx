@@ -38,6 +38,7 @@ import { MapZoomControls } from "@/components/birds/MapZoomControls";
 import { ProjectNepalMap } from "@/components/projects/ProjectNepalMap";
 import { ProjectListView } from "@/components/projects/ProjectListView";
 import { ProjectSummaryMetrics } from "@/components/projects/ProjectSummaryMetrics";
+import { Footer } from "@/components/layout/Footer";
 import {
   PROJECT_CATEGORIES,
   type ConservationProjectPin,
@@ -272,26 +273,37 @@ export function ProjectExplorerClient() {
   }, []);
 
   return (
-    <main className="relative w-full bg-[#F5F2EB] text-[#131A16] pt-[74px] lg:pt-[84px]">
+    <main
+      className={cn(
+        "relative w-full bg-[#F5F2EB] text-[#131A16]",
+        viewMode === "map"
+          ? "h-svh overflow-hidden"
+          : "pt-[74px] lg:pt-[84px]"
+      )}
+    >
       {/* Conservation Atlas & Work List Section */}
       <section
         ref={sectionRef}
+        data-nav-theme="light"
         aria-label="BCN Conservation Projects Explorer"
         className={cn(
           "relative flex w-full flex-col",
           viewMode === "map"
-            ? "min-h-[680px] md:h-[calc(100svh-84px)] overflow-hidden"
+            ? "h-full overflow-hidden pt-[74px] lg:pt-[84px]"
             : "min-h-[calc(100svh-84px)]"
         )}
       >
-        {/* Subtle Warm Archival Glows (Map Mode Only) */}
+        {/* Full-Page Continuous Satellite Map Stage (fills behind Navbar & Header in Map Mode) */}
         {viewMode === "map" && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-          >
-            <div className="absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full bg-[#E6D6BE]/55 blur-[120px]" />
-            <div className="absolute -bottom-32 -right-20 h-[560px] w-[560px] rounded-full bg-[#DCE6DF]/55 blur-[130px]" />
+          <div className="absolute inset-0 z-10 overflow-hidden">
+            <ProjectNepalMap
+              selectionLabel={selectionLabel}
+              projects={visibleProjects}
+              allProjects={CONSERVATION_PROJECT_PINS}
+              selectedProject={selectedProject}
+              onSelectProject={handleSelectProject}
+              zoom={zoom}
+            />
           </div>
         )}
 
@@ -366,7 +378,7 @@ export function ProjectExplorerClient() {
                     <motion.span
                       layoutId="projects-view-pill"
                       transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#1E4733]"
+                      className="absolute inset-0 -z-10 rounded-full bg-forest"
                     />
                   )}
                   <MapIcon className="size-3.5" aria-hidden="true" />
@@ -388,7 +400,7 @@ export function ProjectExplorerClient() {
                     <motion.span
                       layoutId="projects-view-pill"
                       transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#1E4733]"
+                      className="absolute inset-0 -z-10 rounded-full bg-forest"
                     />
                   )}
                   <List className="size-3.5" aria-hidden="true" />
@@ -417,7 +429,7 @@ export function ProjectExplorerClient() {
                   onChange={(e) => setSearch(e.target.value)}
                   aria-label="Search projects, places, or birds"
                   placeholder="Search project or bird..."
-                  className="w-full border-0 border-b border-black/28 bg-transparent py-1.5 pl-6 pr-6 text-sm font-medium text-[#171A1C] placeholder:text-[#4A5359] focus:border-[#15803D] focus:outline-none transition-colors"
+                  className="w-full border-0 border-b border-black/28 bg-transparent py-1.5 pl-6 pr-6 text-sm font-medium text-[#171A1C] placeholder:text-[#4A5359] focus:border-forest focus:outline-none transition-colors"
                 />
                 {search && (
                   <button
@@ -439,7 +451,7 @@ export function ProjectExplorerClient() {
                   className={cn(
                     "inline-flex min-h-[40px] items-center gap-2.5 rounded-full border px-4 py-1.5 font-display text-[17px] font-medium shadow-[0_6px_20px_rgba(20,25,30,0.07)] backdrop-blur-md transition-all",
                     filterOpen || activeFilterCount > 0
-                      ? "border-[#15803D]/40 bg-[#15803D] text-white hover:bg-[#166534]"
+                      ? "border-forest/40 bg-forest text-white hover:bg-forest-hover"
                       : "border-black/12 bg-white/88 text-[#171A1C] hover:bg-white hover:border-black/20"
                   )}
                 >
@@ -503,7 +515,7 @@ export function ProjectExplorerClient() {
                               className={cn(
                                 "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-all border",
                                 isActive
-                                  ? "border-[#15803D]/25 bg-white shadow-[0_2px_10px_rgba(20,25,30,0.05)] text-[#171A1C]"
+                                  ? "border-forest/25 bg-white shadow-[0_2px_10px_rgba(20,25,30,0.05)] text-[#171A1C]"
                                   : "border-transparent bg-black/[0.025] text-[#6B747B] hover:bg-white/70 hover:text-[#171A1C]"
                               )}
                             >
@@ -524,7 +536,7 @@ export function ProjectExplorerClient() {
                                 className={cn(
                                   "inline-flex size-4 items-center justify-center rounded-full transition-colors",
                                   isActive
-                                    ? "bg-[#15803D] text-white"
+                                    ? "bg-forest text-white"
                                     : "border border-black/15 bg-transparent"
                                 )}
                               >
@@ -553,7 +565,7 @@ export function ProjectExplorerClient() {
                           className={cn(
                             "rounded-full px-3 py-1.5 text-xs font-medium transition-all border",
                             selectedProvince === "all"
-                              ? "border-[#15803D] bg-[#15803D] text-white shadow-xs"
+                              ? "border-forest bg-forest text-white shadow-xs"
                               : "border-black/10 bg-white/80 text-[#2A3136] hover:border-black/25 hover:bg-white"
                           )}
                         >
@@ -569,7 +581,7 @@ export function ProjectExplorerClient() {
                               className={cn(
                                 "rounded-full px-3 py-1.5 text-xs font-medium transition-all border",
                                 isSelected
-                                  ? "border-[#15803D] bg-[#15803D] text-white shadow-xs"
+                                  ? "border-forest bg-forest text-white shadow-xs"
                                   : "border-black/10 bg-white/80 text-[#2A3136] hover:border-black/25 hover:bg-white"
                               )}
                             >
@@ -598,7 +610,7 @@ export function ProjectExplorerClient() {
                       <button
                         type="button"
                         onClick={() => setFilterOpen(false)}
-                        className="rounded-full bg-[#171A1C] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#15803D] transition-colors"
+                        className="rounded-full bg-[#171A1C] px-4 py-1.5 text-xs font-semibold text-white hover:bg-forest transition-colors"
                       >
                         Done
                       </button>
@@ -614,27 +626,17 @@ export function ProjectExplorerClient() {
           {viewMode === "map" ? (
             <motion.div
               key="projects-map-view"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex flex-1 min-h-0 w-full flex-col"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none relative z-20 flex flex-1 min-h-0 w-full flex-col"
             >
               {/* Left Vertical Year Timeline Rail (defaults to All) */}
-              <ProjectTimeline
-                selected={selectedTimeline}
-                onSelect={handleSelectTimeline}
-              />
-
-              {/* Stable Nepal Conservation Map Stage */}
-              <div className="relative z-10 flex-1 min-h-[460px] md:min-h-0 overflow-hidden">
-                <ProjectNepalMap
-                  selectionLabel={selectionLabel}
-                  projects={visibleProjects}
-                  allProjects={CONSERVATION_PROJECT_PINS}
-                  selectedProject={selectedProject}
-                  onSelectProject={handleSelectProject}
-                  zoom={zoom}
+              <div className="pointer-events-auto">
+                <ProjectTimeline
+                  selected={selectedTimeline}
+                  onSelect={handleSelectTimeline}
                 />
               </div>
 
@@ -657,7 +659,7 @@ export function ProjectExplorerClient() {
               {/* Lower-Right Floating Zoom Capsule (+ / - only) */}
               <div
                 data-projects-animate="controls"
-                className="absolute right-6 lg:right-10 bottom-14 z-30"
+                className="pointer-events-auto absolute right-6 lg:right-10 bottom-5 z-30"
               >
                 <MapZoomControls
                   zoom={zoom}
@@ -689,6 +691,7 @@ export function ProjectExplorerClient() {
                 onResetFilters={handleResetAllFilters}
                 onLocateOnMap={handleLocateOnMap}
               />
+              <Footer />
             </motion.div>
           )}
         </AnimatePresence>

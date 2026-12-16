@@ -25,7 +25,7 @@ const STATUS_DOT: Record<string, string> = {
   EN: "bg-[#B85428]",
   VU: "bg-[#C87D32]",
   NT: "bg-[#4A6B82]",
-  LC: "bg-[#1E4733]",
+  LC: "bg-forest",
   RE: "bg-[#4A4A4A]",
 };
 
@@ -171,7 +171,7 @@ export function BookRightPage({
           <div className="col-span-7 space-y-2">
             <div className="flex items-start gap-2">
               <Trees
-                className="mt-0.5 h-3 w-3 shrink-0 text-[#1E4733] stroke-[1.6]"
+                className="mt-0.5 h-3 w-3 shrink-0 text-forest stroke-[1.6]"
                 aria-hidden="true"
               />
               <p className="font-sans text-[10px] leading-[1.52] text-[#353C38] line-clamp-2">

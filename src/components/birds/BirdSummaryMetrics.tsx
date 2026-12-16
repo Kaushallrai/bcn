@@ -130,7 +130,7 @@ export function BirdSummaryMetrics({
         {/* When searching (especially in All mode), show the exact years matched */}
         {searchQuery && matchedYears.length > 0 && (
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#15803D]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-forest">
               Recorded Years ({matchedYears.length})
             </p>
             <div className="flex flex-wrap justify-end gap-1">

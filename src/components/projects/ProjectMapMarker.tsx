@@ -18,7 +18,7 @@ export const PROJECT_MARKER_COLORS: Record<
     fill: "#16A34A",
     ring: "rgba(22, 163, 74, 0.34)",
     dotColor: "#16A34A",
-    textClass: "text-[#15803D]",
+    textClass: "text-forest",
   },
   "species-recovery": {
     fill: "#D97706",
@@ -94,8 +94,20 @@ export function ProjectMapMarker({
         className="animate-marker-pulse pointer-events-none"
       />
 
-      {/* Solid circle dot */}
-      <circle r={dotRadius} fill={palette.fill} />
+      {/* Subtle dark contrast ring behind pin */}
+      <circle
+        r={dotRadius + 1.8}
+        fill="rgba(11, 25, 18, 0.38)"
+        className="pointer-events-none"
+      />
+
+      {/* Solid circle dot with crisp ivory border */}
+      <circle
+        r={dotRadius}
+        fill={palette.fill}
+        stroke="#FAF8F3"
+        strokeWidth={isSelected ? 2.2 : 1.7}
+      />
     </g>
   );
 }

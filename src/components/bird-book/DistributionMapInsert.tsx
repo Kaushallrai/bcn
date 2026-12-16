@@ -252,7 +252,7 @@ export function DistributionMapInsert({
             </div>
             <div className="mt-1 h-2 w-full bg-[#DDD6C6] relative overflow-hidden">
               <div
-                className="absolute inset-y-0 bg-[#1E4733]"
+                className="absolute inset-y-0 bg-forest"
                 style={{
                   left: `${minPct}%`,
                   width: `${maxPct - minPct}%`,

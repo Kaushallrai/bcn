@@ -12,7 +12,10 @@ export default function HomePage() {
         <HeroCinematic />
 
         {/* Atmospheric continuation band so scroll parallax & sticky navbar can be experienced cleanly */}
-        <section className="bg-parchment text-ink py-28 md:py-36 px-6 sm:px-10">
+        <section
+          data-nav-theme="light"
+          className="bg-parchment text-ink py-28 md:py-36 px-6 sm:px-10"
+        >
           <div className="mx-auto max-w-[1360px] grid grid-cols-1 lg:grid-cols-12 gap-10 items-start border-t border-border pt-12">
             <div className="lg:col-span-4 space-y-3">
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-mist">

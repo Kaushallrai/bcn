@@ -186,6 +186,7 @@ export function HeroCinematic() {
   return (
     <section
       ref={sectionRef}
+      data-nav-theme="dark"
       aria-label="BirdLife Nepal — Where the wild still belongs."
       className="relative h-svh min-h-[680px] max-h-[1100px] w-full overflow-hidden bg-canopy text-white select-none"
     >

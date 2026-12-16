@@ -26,25 +26,25 @@ export function MapZoomControls({
       aria-label="Map zoom controls"
       className="flex flex-col items-center gap-2"
     >
-      <div className="flex flex-col items-center rounded-full border border-black/[0.08] bg-white/88 backdrop-blur-xl p-1 shadow-[0_8px_28px_rgba(20,25,30,0.08)]">
+      <div className="flex flex-col items-center rounded-full border border-white/75 bg-white/10 backdrop-blur-md p-1">
         <button
           type="button"
           onClick={onZoomIn}
           disabled={!canZoomIn}
           aria-label="Zoom in on Nepal map"
-          className="flex size-9 items-center justify-center rounded-full text-[#171A1C]/80 hover:bg-[#F4EFE6] hover:text-[#171A1C] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+          className="flex size-9 items-center justify-center rounded-full text-[#131A16]/85 hover:bg-white/30 hover:text-[#131A16] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         >
           <Plus className="size-4 stroke-[1.75]" aria-hidden="true" />
         </button>
 
-        <span aria-hidden="true" className="my-0.5 h-px w-4 bg-black/[0.08]" />
+        <span aria-hidden="true" className="my-0.5 h-px w-4 bg-white/60" />
 
         <button
           type="button"
           onClick={onZoomOut}
           disabled={!canZoomOut}
           aria-label="Zoom out on Nepal map"
-          className="flex size-9 items-center justify-center rounded-full text-[#171A1C]/80 hover:bg-[#F4EFE6] hover:text-[#171A1C] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+          className="flex size-9 items-center justify-center rounded-full text-[#131A16]/85 hover:bg-white/30 hover:text-[#131A16] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         >
           <Minus className="size-4 stroke-[1.75]" aria-hidden="true" />
         </button>

@@ -92,7 +92,7 @@ export function BookLeftPage({ bird }: BookLeftPageProps) {
             {bird.editorialIntro}
           </p>
           {(bird.protectedInNepal || bird.endemicToNepal) && (
-            <p className="mt-3 pt-2.5 border-t border-[#151816]/10 font-mono text-[8px] uppercase tracking-[0.15em] text-[#1E4733]">
+            <p className="mt-3 pt-2.5 border-t border-[#151816]/10 font-mono text-[8px] uppercase tracking-[0.15em] text-forest">
               {bird.endemicToNepal
                 ? "Endemic to Nepal"
                 : "Legally Protected · NPWC Act"}

@@ -130,13 +130,13 @@ export function ProjectPopover({
               <MorphingDialogSubtitle className="text-[11px] font-medium text-[#4A5651] truncate pr-5">
                 {project.location.split(",")[0]} ·{" "}
                 {project.period ?? project.year} ·{" "}
-                <span className="font-semibold text-[#15803D]">
+                <span className="font-semibold text-forest">
                   {categoryMeta.shortLabel}
                 </span>
               </MorphingDialogSubtitle>
 
               {/* 2. Conservation work title */}
-              <MorphingDialogTitle className="font-display text-[22px] font-semibold leading-[1.1] text-[#171A1C] group-hover:text-[#15803D] transition-colors truncate pr-4">
+              <MorphingDialogTitle className="font-display text-[22px] font-semibold leading-[1.1] text-[#171A1C] group-hover:text-forest transition-colors truncate pr-4">
                 {project.title}
               </MorphingDialogTitle>
 
@@ -173,7 +173,7 @@ export function ProjectPopover({
 
               <span
                 aria-hidden="true"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#3D4B45] group-hover:text-[#15803D] group-hover:translate-x-0.5 transition-all"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#3D4B45] group-hover:text-forest group-hover:translate-x-0.5 transition-all"
               >
                 <ChevronRight className="size-4 stroke-[1.75]" />
               </span>
