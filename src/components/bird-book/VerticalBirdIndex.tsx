@@ -73,7 +73,7 @@ function VerticalBirdIndexInner({
       {/* Subtle center guide hairlines framing the active middle slot */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[#E5DFD2] via-[#E5DFD2]/80 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-[#E5DFD2] to-transparent"
       />
       <div
         aria-hidden="true"
@@ -88,8 +88,8 @@ function VerticalBirdIndexInner({
         }}
         className="relative h-full overflow-y-auto overscroll-contain pr-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {/* Generous vertical spacer padding so Plate 01 and Plate 101 both center cleanly in the middle */}
-        <ul className="space-y-1 py-[38vh]">
+        {/* Starts cleanly below the top fade on Plate 01; naturally centers in the middle as you progress */}
+        <ul className="space-y-1 pt-6 pb-[38vh]">
           {species.map((bird, idx) => {
             const isActive = idx === activeIndex;
             const seq = String(bird.number).padStart(2, "0");
