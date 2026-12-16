@@ -574,8 +574,8 @@ export function NepalMap({
               style={{
                 background:
                   "linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(210, 226, 230, 0.44) 100%)",
-                WebkitBackdropFilter: "blur(16px) saturate(180%)",
-                backdropFilter: "blur(16px) saturate(180%)",
+                WebkitBackdropFilter: "blur(10px)",
+                backdropFilter: "blur(10px)",
                 boxShadow:
                   "0 14px 36px rgba(15, 28, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.65)",
               }}

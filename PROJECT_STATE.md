@@ -1,7 +1,7 @@
 # PROJECT_STATE.md — Live Project State & Phase Tracker
 
-**Last Updated:** 2026-12-15  
-**Current Phase:** **Phase 1 In Progress — Foundation Complete; Homepage Hero, 3D Bird Preloader, Navbar, Footer & Contact Live**
+**Last Updated:** 2026-12-16  
+**Current Phase:** **Phase 2 In Progress — Homepage Shell, Birds Monograph Book, Conservation Projects Satellite Atlas & Editorial Work List Live**
 
 ---
 
@@ -32,6 +32,11 @@
   - Layered movie-poster Danphe `HeroCinematic` (`src/components/home/HeroCinematic.tsx`) with foreground cutout depth, `mix-blend-difference` split typography, scroll parallax, and pointer drift.
   - 3-second 3D transparent-bird Canvas preloader (`src/components/home/BirdPreloader.tsx` + `src/components/home/birdCanvasRenderer.ts`) with 17 birds across 11 species + 7-bird V-flock, 4 camera POVs, 3-stop hovering hummingbird zoom-in, and refresh scroll-to-top lock.
   - `/contact` page (`src/app/contact/`).
+- [x] **Phase 2 Birds Monograph, Projects Atlas & Performance Pass:**
+  - `/birds` interactive 101-species monograph book (`src/components/bird-book/*`) with rock-steady reading stage (hover tilt & parallax removed), 3D page-turn animation, acoustic call synthesis, and fold-out 77-district Nepal distribution map, plus 22 static `/birds/[slug]` species profile pages.
+  - `/our-work` Conservation Projects Explorer (`src/components/projects/*`): full-page geo-aligned Esri World Imagery satellite map (`public/images/maps/nepal-satellite-full.jpg`, exact `EPSG:4326` alignment to 77 official MOFAGA districts), frosted-border zoom controls, bordered pulsing pins, and URL-synced **Map / List** toggle (`?view=map|list`) with a minimal editorial `ProjectListView` and pinned Map View (footer rendered in List View only).
+  - Unified site-wide green accent (`--color-forest: #2e6b4e`, `--color-forest-hover: #24573e`) in `src/app/globals.css` and section-aware dynamic `Navbar` (`data-nav-theme="dark" | "light"` switching between Canopy Glass and Parchment Glass).
+  - Glass & `MorphingDialog` GPU optimization pass: capped `backdrop-filter` blur at `10px` (`backdrop-blur-md`) without `saturate(180%)`, removed full-screen modal backdrop blur, added `transform-gpu`, and consolidated `ProjectListView` to 1 `MorphingDialog` per project row.
 
 ---
 

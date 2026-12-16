@@ -59,7 +59,7 @@ export function BirdTimelineScrubber({
       aria-label="Conservation timeline scrubber from 2000 to 2026"
       data-lenis-prevent
       onWheel={handleWheel}
-      className="relative z-20 shrink-0 border-t border-black/[0.06] bg-white/75 backdrop-blur-xl px-5 sm:px-8 xl:px-12 py-3.5"
+      className="relative z-20 shrink-0 border-t border-black/[0.06] bg-white/75 backdrop-blur-md transform-gpu px-5 sm:px-8 xl:px-12 py-3.5"
     >
       <div className="mx-auto max-w-[1380px] space-y-2.5">
         {/* Clean single-line milestone readout + subtle counts */}

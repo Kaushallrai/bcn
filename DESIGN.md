@@ -22,7 +22,7 @@ The platform sits at the intersection of three worlds:
 | `--color-paper` | `#FAF8F3` | Elevated specimen cards, drawers, form inputs, publication sheets |
 | `--color-canopy` | `#0B1912` | Deep nocturnal Himalayan pine — Hero backdrop, Birds showcase, Footer |
 | `--color-canopy-mid` | `#132A1F` | Secondary dark surface for elevated dark cards & interactive map panels |
-| `--color-forest` | `#1E4733` | Primary institutional conservation green (buttons, active tags) |
+| `--color-forest` | `#2E6B4E` | Unified institutional conservation green accent (`--color-forest-hover: #24573E`) across Navbar Donate CTA, active toggles, and links |
 | `--color-ochre` | `#C87D32` | Himalayan copper-gold accent — **Donate CTA**, focus rings, active indicators |
 | `--color-ochre-light` | `#E09B52` | High-contrast ochre highlight on dark `--color-canopy` surfaces |
 | `--color-crimson` | `#9E3B2B` | Restrained IUCN Critically Endangered / Threatened status indicator |

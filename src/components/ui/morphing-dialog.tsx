@@ -209,7 +209,7 @@ function MorphingDialogContent({
       ref={containerRef}
       data-lenis-prevent
       layoutId={`dialog-${uniqueId}`}
-      className={cn("overflow-hidden", className)}
+      className={cn("overflow-hidden transform-gpu will-change-transform", className)}
       style={style}
       role="dialog"
       aria-modal="true"
@@ -241,7 +241,7 @@ function MorphingDialogContainer({
         <>
           <motion.div
             key={`backdrop-${uniqueId}`}
-            className="fixed inset-0 z-[70] h-full w-full bg-[#0B1912]/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[70] h-full w-full bg-[#0B1912]/72"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

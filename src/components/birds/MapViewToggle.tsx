@@ -13,7 +13,7 @@ export function MapViewToggle({ viewMode, onChangeView }: MapViewToggleProps) {
     <div
       role="tablist"
       aria-label="Switch between Map and List view"
-      className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/92 p-1 shadow-[0_8px_28px_rgba(20,25,30,0.08)] backdrop-blur-xl"
+      className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/92 p-1 shadow-[0_8px_28px_rgba(20,25,30,0.08)] backdrop-blur-md transform-gpu"
     >
       <button
         type="button"

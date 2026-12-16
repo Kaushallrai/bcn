@@ -162,150 +162,127 @@ export function ProjectListView({
         </div>
       ) : (
         <div className="pt-10 sm:pt-12">
-          {/* Lead Editorial Feature Spread */}
+          {/* Lead Editorial Feature Spread (single MorphingDialog per project) */}
           {leadProject && (
-            <article
-              data-project-row
-              className="group grid grid-cols-1 gap-8 pb-12 sm:pb-16 border-b border-[#131A16]/12 lg:grid-cols-12 lg:items-center lg:gap-12"
+            <MorphingDialog
+              transition={{
+                type: "spring",
+                bounce: 0.04,
+                duration: 0.34,
+              }}
             >
-              <div className="lg:col-span-7">
-                <MorphingDialog
-                  transition={{
-                    type: "spring",
-                    bounce: 0.04,
-                    duration: 0.36,
-                  }}
+              <MorphingDialogTrigger className="block w-full text-left">
+                <article
+                  data-project-row
+                  className="group grid grid-cols-1 gap-8 pb-12 sm:pb-16 border-b border-[#131A16]/12 lg:grid-cols-12 lg:items-center lg:gap-12"
                 >
-                  <MorphingDialogTrigger className="relative block w-full overflow-hidden bg-[#EAE5D9] aspect-[16/10] text-left">
-                    <MorphingDialogImage
-                      src={leadProject.image}
-                      alt={leadProject.imageAlt}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 bottom-3.5 inline-flex size-9 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
-                    >
-                      <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </MorphingDialogTrigger>
-
-                  <ProjectMorphingModalContent
-                    project={leadProject}
-                    allProjects={allProjects}
-                    onSwitchProject={onLocateOnMap}
-                  />
-                </MorphingDialog>
-              </div>
-
-              <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
-                <div className="flex items-center gap-2.5 text-[13px] text-[#58655E]">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full shrink-0"
-                    style={{
-                      backgroundColor:
-                        PROJECT_MARKER_COLORS[leadProject.category].dotColor,
-                    }}
-                  />
-                  <span>
-                    {PROJECT_CATEGORIES[leadProject.category].shortLabel}
-                  </span>
-                  <span aria-hidden="true" className="text-[#131A16]/25">
-                    /
-                  </span>
-                  <span className="tabular-nums">
-                    {leadProject.period ?? leadProject.year}
-                  </span>
-                  <span aria-hidden="true" className="text-[#131A16]/25">
-                    /
-                  </span>
-                  <span>{leadProject.province}</span>
-                </div>
-
-                <MorphingDialog
-                  transition={{
-                    type: "spring",
-                    bounce: 0.04,
-                    duration: 0.36,
-                  }}
-                >
-                  <MorphingDialogTrigger className="block text-left">
-                    <MorphingDialogTitle className="font-display text-3xl sm:text-[40px] font-normal leading-[1.08] tracking-[-0.02em] text-[#131A16] transition-colors group-hover:text-forest">
-                      {leadProject.title}
-                    </MorphingDialogTitle>
-                    <MorphingDialogSubtitle className="mt-2 text-[13px] text-[#58655E]">
-                      {leadProject.location}
-                    </MorphingDialogSubtitle>
-                  </MorphingDialogTrigger>
-
-                  <ProjectMorphingModalContent
-                    project={leadProject}
-                    allProjects={allProjects}
-                    onSwitchProject={onLocateOnMap}
-                  />
-                </MorphingDialog>
-
-                <p className="text-[15px] leading-[1.7] text-[#2F3833] max-w-[52ch]">
-                  {leadProject.shortSummary}
-                </p>
-
-                <div className="space-y-1.5 pt-1 text-[13px] text-[#58655E]">
-                  <p>
-                    <span className="text-[#131A16] font-medium">
-                      Focal species:{" "}
-                    </span>
-                    <span className="font-display italic text-[15px] text-[#35403A]">
-                      {leadProject.targetBirds.join(", ")}
-                    </span>
-                  </p>
-                  {leadProject.partners && (
-                    <p>
-                      <span className="text-[#131A16] font-medium">
-                        Partners:{" "}
-                      </span>
-                      {leadProject.partners}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <MorphingDialog
-                    transition={{
-                      type: "spring",
-                      bounce: 0.04,
-                      duration: 0.36,
-                    }}
-                  >
-                    <MorphingDialogTrigger className="group/btn inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#131A16]/25 bg-[#FAF8F3] px-4 py-2 text-[13px] font-medium text-[#131A16] transition-all duration-200 hover:border-forest hover:bg-forest hover:text-[#FAF8F3]">
-                      <span>Read case study</span>
-                      <ArrowUpRight
-                        className="size-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                        aria-hidden="true"
+                  <div className="lg:col-span-7">
+                    <div className="relative block w-full overflow-hidden bg-[#EAE5D9] aspect-[16/10]">
+                      <MorphingDialogImage
+                        src={leadProject.image}
+                        alt={leadProject.imageAlt}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
-                    </MorphingDialogTrigger>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-3.5 bottom-3.5 inline-flex size-9 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
+                      >
+                        <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </span>
+                    </div>
+                  </div>
 
-                    <ProjectMorphingModalContent
-                      project={leadProject}
-                      allProjects={allProjects}
-                      onSwitchProject={onLocateOnMap}
-                    />
-                  </MorphingDialog>
+                  <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
+                    <div className="flex items-center gap-2.5 text-[13px] text-[#58655E]">
+                      <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full shrink-0"
+                        style={{
+                          backgroundColor:
+                            PROJECT_MARKER_COLORS[leadProject.category].dotColor,
+                        }}
+                      />
+                      <span>
+                        {PROJECT_CATEGORIES[leadProject.category].shortLabel}
+                      </span>
+                      <span aria-hidden="true" className="text-[#131A16]/25">
+                        /
+                      </span>
+                      <span className="tabular-nums">
+                        {leadProject.period ?? leadProject.year}
+                      </span>
+                      <span aria-hidden="true" className="text-[#131A16]/25">
+                        /
+                      </span>
+                      <span>{leadProject.province}</span>
+                    </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onLocateOnMap(leadProject)}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-[#4A554F] transition-colors duration-200 hover:bg-[#EAE5D9] hover:text-[#131A16]"
-                  >
-                    <MapPin className="size-3.5 text-[#9A5828]" aria-hidden="true" />
-                    <span>Show on map</span>
-                  </button>
-                </div>
-              </div>
-            </article>
+                    <div>
+                      <MorphingDialogTitle className="font-display text-3xl sm:text-[40px] font-normal leading-[1.08] tracking-[-0.02em] text-[#131A16] transition-colors group-hover:text-forest">
+                        {leadProject.title}
+                      </MorphingDialogTitle>
+                      <MorphingDialogSubtitle className="mt-2 text-[13px] text-[#58655E]">
+                        {leadProject.location}
+                      </MorphingDialogSubtitle>
+                    </div>
+
+                    <p className="text-[15px] leading-[1.7] text-[#2F3833] max-w-[52ch]">
+                      {leadProject.shortSummary}
+                    </p>
+
+                    <div className="space-y-1.5 pt-1 text-[13px] text-[#58655E]">
+                      <p>
+                        <span className="text-[#131A16] font-medium">
+                          Focal species:{" "}
+                        </span>
+                        <span className="font-display italic text-[15px] text-[#35403A]">
+                          {leadProject.targetBirds.join(", ")}
+                        </span>
+                      </p>
+                      {leadProject.partners && (
+                        <p>
+                          <span className="text-[#131A16] font-medium">
+                            Partners:{" "}
+                          </span>
+                          {leadProject.partners}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <span className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#131A16]/25 bg-[#FAF8F3] px-4 py-2 text-[13px] font-medium text-[#131A16] transition-all duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-[#FAF8F3]">
+                        <span>Read case study</span>
+                        <ArrowUpRight
+                          className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onLocateOnMap(leadProject);
+                        }}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-[#4A554F] transition-colors duration-200 hover:bg-[#EAE5D9] hover:text-[#131A16]"
+                      >
+                        <MapPin className="size-3.5 text-[#9A5828]" aria-hidden="true" />
+                        <span>Show on map</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </MorphingDialogTrigger>
+
+              <ProjectMorphingModalContent
+                project={leadProject}
+                allProjects={allProjects}
+                onSwitchProject={onLocateOnMap}
+              />
+            </MorphingDialog>
           )}
 
-          {/* Minimal Monograph Rows */}
+          {/* Minimal Monograph Rows (single MorphingDialog per project) */}
           <ul className="divide-y divide-[#131A16]/10">
             {ledgerProjects.map((project) => {
               const categoryMeta = PROJECT_CATEGORIES[project.category];
@@ -313,131 +290,104 @@ export function ProjectListView({
                 PROJECT_MARKER_COLORS[project.category].dotColor;
 
               return (
-                <li
-                  key={project.id}
-                  data-project-row
-                  className="group -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 sm:py-9 rounded-xl transition-colors duration-200 hover:bg-[#FAF8F3]"
-                >
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-                    {/* Left Column: Quiet Year, Province, Category */}
-                    <div className="lg:col-span-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:flex-col lg:gap-1.5 pt-1">
-                      <span className="text-[14px] font-medium text-[#131A16] tabular-nums">
-                        {project.period ?? project.year}
-                      </span>
-                      <span className="text-[13px] text-[#58655E]">
-                        {project.province} Province
-                      </span>
-                      <span className="inline-flex items-center gap-2 text-[12.5px] text-[#58655E] lg:pt-1">
-                        <span
-                          aria-hidden="true"
-                          className="size-1.5 rounded-full"
-                          style={{ backgroundColor: markerColor }}
-                        />
-                        {categoryMeta.shortLabel}
-                      </span>
-                    </div>
-
-                    {/* Middle Column: Editorial Title, Summary, Species & Actions */}
-                    <div className="lg:col-span-6 space-y-2.5">
-                      <MorphingDialog
-                        transition={{
-                          type: "spring",
-                          bounce: 0.04,
-                          duration: 0.36,
-                        }}
-                      >
-                        <MorphingDialogTrigger className="block text-left">
-                          <MorphingDialogTitle className="font-display text-[26px] sm:text-[30px] font-normal leading-[1.12] tracking-[-0.015em] text-[#131A16] transition-colors group-hover:text-forest">
-                            {project.title}
-                          </MorphingDialogTitle>
-                          <MorphingDialogSubtitle className="mt-1 text-[13px] text-[#58655E]">
-                            {project.location}
-                          </MorphingDialogSubtitle>
-                        </MorphingDialogTrigger>
-
-                        <ProjectMorphingModalContent
-                          project={project}
-                          allProjects={allProjects}
-                          onSwitchProject={onLocateOnMap}
-                        />
-                      </MorphingDialog>
-
-                      <p className="text-[14.5px] leading-[1.68] text-[#323B36] max-w-[58ch]">
-                        {project.shortSummary}
-                      </p>
-
-                      <p className="pt-0.5 text-[13px] text-[#58655E]">
-                        <span className="font-display italic text-[14.5px] text-[#35403A]">
-                          {project.targetBirds.join(", ")}
-                        </span>
-                        {project.partners ? ` · ${project.partners}` : ""}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                        <MorphingDialog
-                          transition={{
-                            type: "spring",
-                            bounce: 0.04,
-                            duration: 0.36,
-                          }}
-                        >
-                          <MorphingDialogTrigger className="group/btn inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#131A16]/22 bg-[#FAF8F3] px-3.5 py-1.5 text-[13px] font-medium text-[#131A16] transition-all duration-200 hover:border-forest hover:bg-forest hover:text-[#FAF8F3]">
-                            <span>View project</span>
-                            <ArrowUpRight
-                              className="size-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </MorphingDialogTrigger>
-
-                          <ProjectMorphingModalContent
-                            project={project}
-                            allProjects={allProjects}
-                            onSwitchProject={onLocateOnMap}
-                          />
-                        </MorphingDialog>
-
-                        <button
-                          type="button"
-                          onClick={() => onLocateOnMap(project)}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-[#4A554F] transition-colors duration-200 hover:bg-[#EAE5D9] hover:text-[#131A16]"
-                        >
-                          <MapPin className="size-3.5 text-[#9A5828]" aria-hidden="true" />
-                          <span>Show on map</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Right Column: Clean Borderless Archival Photograph */}
-                    <div className="lg:col-span-3">
-                      <MorphingDialog
-                        transition={{
-                          type: "spring",
-                          bounce: 0.04,
-                          duration: 0.36,
-                        }}
-                      >
-                        <MorphingDialogTrigger className="relative block w-full overflow-hidden rounded-md bg-[#EAE5D9] aspect-[16/10] text-left">
-                          <MorphingDialogImage
-                            src={project.image}
-                            alt={project.imageAlt}
-                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex size-8 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
-                          >
-                            <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <li key={project.id} data-project-row>
+                  <MorphingDialog
+                    transition={{
+                      type: "spring",
+                      bounce: 0.04,
+                      duration: 0.34,
+                    }}
+                  >
+                    <MorphingDialogTrigger className="group block w-full text-left -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 sm:py-9 rounded-xl transition-colors duration-200 hover:bg-[#FAF8F3]">
+                      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+                        {/* Left Column: Quiet Year, Province, Category */}
+                        <div className="lg:col-span-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:flex-col lg:gap-1.5 pt-1">
+                          <span className="text-[14px] font-medium text-[#131A16] tabular-nums">
+                            {project.period ?? project.year}
                           </span>
-                        </MorphingDialogTrigger>
+                          <span className="text-[13px] text-[#58655E]">
+                            {project.province} Province
+                          </span>
+                          <span className="inline-flex items-center gap-2 text-[12.5px] text-[#58655E] lg:pt-1">
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rounded-full"
+                              style={{ backgroundColor: markerColor }}
+                            />
+                            {categoryMeta.shortLabel}
+                          </span>
+                        </div>
 
-                        <ProjectMorphingModalContent
-                          project={project}
-                          allProjects={allProjects}
-                          onSwitchProject={onLocateOnMap}
-                        />
-                      </MorphingDialog>
-                    </div>
-                  </div>
+                        {/* Middle Column: Editorial Title, Summary, Species & Actions */}
+                        <div className="lg:col-span-6 space-y-2.5">
+                          <div>
+                            <MorphingDialogTitle className="font-display text-[26px] sm:text-[30px] font-normal leading-[1.12] tracking-[-0.015em] text-[#131A16] transition-colors group-hover:text-forest">
+                              {project.title}
+                            </MorphingDialogTitle>
+                            <MorphingDialogSubtitle className="mt-1 text-[13px] text-[#58655E]">
+                              {project.location}
+                            </MorphingDialogSubtitle>
+                          </div>
+
+                          <p className="text-[14.5px] leading-[1.68] text-[#323B36] max-w-[58ch]">
+                            {project.shortSummary}
+                          </p>
+
+                          <p className="pt-0.5 text-[13px] text-[#58655E]">
+                            <span className="font-display italic text-[14.5px] text-[#35403A]">
+                              {project.targetBirds.join(", ")}
+                            </span>
+                            {project.partners ? ` · ${project.partners}` : ""}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                            <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#131A16]/22 bg-[#FAF8F3] px-3.5 py-1.5 text-[13px] font-medium text-[#131A16] transition-all duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-[#FAF8F3]">
+                              <span>View project</span>
+                              <ArrowUpRight
+                                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                aria-hidden="true"
+                              />
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onLocateOnMap(project);
+                              }}
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-[#4A554F] transition-colors duration-200 hover:bg-[#EAE5D9] hover:text-[#131A16]"
+                            >
+                              <MapPin className="size-3.5 text-[#9A5828]" aria-hidden="true" />
+                              <span>Show on map</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Right Column: Clean Borderless Archival Photograph */}
+                        <div className="lg:col-span-3">
+                          <div className="relative block w-full overflow-hidden rounded-md bg-[#EAE5D9] aspect-[16/10]">
+                            <MorphingDialogImage
+                              src={project.image}
+                              alt={project.imageAlt}
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex size-8 items-center justify-center rounded-full bg-[#FAF8F3]/92 text-[#131A16] shadow-sm opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-forest group-hover:text-[#FAF8F3]"
+                            >
+                              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </MorphingDialogTrigger>
+
+                    <ProjectMorphingModalContent
+                      project={project}
+                      allProjects={allProjects}
+                      onSwitchProject={onLocateOnMap}
+                    />
+                  </MorphingDialog>
                 </li>
               );
             })}

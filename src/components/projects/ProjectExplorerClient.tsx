@@ -470,10 +470,10 @@ export function ProjectExplorerClient() {
                     style={{
                       background:
                         "linear-gradient(145deg, rgba(255, 253, 249, 0.96) 0%, rgba(244, 239, 230, 0.94) 100%)",
-                      WebkitBackdropFilter: "blur(20px) saturate(160%)",
-                      backdropFilter: "blur(20px) saturate(160%)",
+                      WebkitBackdropFilter: "blur(10px)",
+                      backdropFilter: "blur(10px)",
                     }}
-                    className="absolute right-0 top-full mt-3 z-50 w-[330px] sm:w-[368px] rounded-2xl border border-black/10 p-5 shadow-[0_24px_60px_rgba(15,28,34,0.18)] text-[#171A1C]"
+                    className="absolute right-0 top-full mt-3 z-50 w-[330px] sm:w-[368px] transform-gpu rounded-2xl border border-black/10 p-5 shadow-[0_24px_60px_rgba(15,28,34,0.18)] text-[#171A1C]"
                   >
                     {/* Popover Header */}
                     <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.08]">

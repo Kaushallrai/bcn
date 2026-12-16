@@ -119,8 +119,8 @@ export function ProjectPopover({
               style={{
                 background:
                   "linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(208, 225, 228, 0.52) 100%)",
-                WebkitBackdropFilter: "blur(18px) saturate(180%)",
-                backdropFilter: "blur(18px) saturate(180%)",
+                WebkitBackdropFilter: "blur(10px)",
+                backdropFilter: "blur(10px)",
                 boxShadow:
                   "0 20px 48px rgba(15, 28, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(255, 255, 255, 0.65)",
               }}

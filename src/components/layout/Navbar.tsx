@@ -97,10 +97,10 @@ export function Navbar({
     <header
       data-hero-nav
       className={cn(
-        "fixed top-0 inset-x-0 z-50 transition-all duration-500 ease-out",
+        "fixed top-0 inset-x-0 z-50 transform-gpu transition-all duration-500 ease-out",
         isLight
           ? scrolled
-            ? "bg-parchment/92 backdrop-blur-xl border-b border-ink/10 shadow-[0_8px_30px_rgba(19,26,22,0.06)]"
+            ? "bg-parchment/92 backdrop-blur-md border-b border-ink/10 shadow-[0_8px_30px_rgba(19,26,22,0.06)]"
             : "bg-gradient-to-b from-parchment/85 via-parchment/45 to-transparent"
           : scrolled
             ? "bg-canopy/88 backdrop-blur-md border-b border-parchment/12 shadow-[0_12px_40px_rgba(0,0,0,0.32)]"
