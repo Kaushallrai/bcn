@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { BCN_ORGANIZATION } from "@/data/organization";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { EditorialPageHero } from "@/components/layout/EditorialPageHero";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -16,68 +16,12 @@ const CONTACT_HERO_IMAGE =
 
 export function ContactPageClient() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const heroBgRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const headerTl = gsap.timeline({
-          defaults: { ease: "power4.out" },
-        });
-
-        headerTl
-          .from(heroBgRef.current, {
-            scale: 1.07,
-            duration: 1.5,
-            ease: "expo.out",
-            clearProps: "transform",
-          })
-          .from(
-            "[data-contact-eyebrow]",
-            {
-              y: 12,
-              opacity: 0,
-              duration: 0.8,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-            },
-            0.1
-          )
-          .from(
-            "[data-contact-line]",
-            {
-              yPercent: 105,
-              opacity: 0,
-              duration: 1.05,
-              clearProps: "transform,opacity",
-            },
-            0.2
-          )
-          .from(
-            "[data-contact-sub]",
-            {
-              y: 14,
-              opacity: 0,
-              duration: 0.85,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-            },
-            0.4
-          );
-
-        gsap.to(heroBgRef.current, {
-          yPercent: 14,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "[data-contact-hero]",
-            start: "top top",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-
         gsap.from("[data-contact-strip]", {
           y: 18,
           opacity: 0,
@@ -112,63 +56,32 @@ export function ContactPageClient() {
 
   return (
     <div ref={containerRef} className="font-sans">
-      {/* BAND 1: Cinematic Himalayan Nature Hero */}
-      <section
-        data-contact-hero
-        aria-labelledby="contact-page-heading"
-        className="relative min-h-[460px] sm:min-h-[520px] flex items-center justify-center bg-canopy text-white pt-32 sm:pt-36 pb-20 px-6 sm:px-8 xl:px-12 overflow-hidden text-center"
-      >
-        <div
-          ref={heroBgRef}
-          aria-hidden="true"
-          className="absolute -inset-6 z-0 will-change-transform"
-        >
-          <Image
-            src={CONTACT_HERO_IMAGE}
-            alt="Himalayan peaks and valley landscape in Nepal"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-canopy/75 via-canopy/40 to-canopy/92"
-        />
-
-        <div className="relative z-20 mx-auto w-full max-w-[1360px] space-y-4">
-          <div
-            data-contact-eyebrow
-            className="inline-flex items-center gap-3 text-ochre-light"
-          >
-            <span className="h-px w-6 bg-ochre-light/70" aria-hidden="true" />
-            <span className="font-nepali text-base sm:text-lg tracking-wide">
+      {/* BAND 1: Shared Full-Bleed 60% Viewport Hero with Partner Logos */}
+      <EditorialPageHero
+        id="contact-page-heading"
+        imageSrc={CONTACT_HERO_IMAGE}
+        imageAlt="Himalayan peaks and valley landscape in Nepal"
+        eyebrow={
+          <>
+            <span className="font-nepali normal-case tracking-normal text-sm leading-none">
               सम्पर्क
             </span>
-            <span className="h-px w-6 bg-ochre-light/70" aria-hidden="true" />
-          </div>
-
-          <h1
-            id="contact-page-heading"
-            className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] text-[clamp(3.25rem,7.8vw,6.75rem)] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.42)]"
-          >
-            <span className="block overflow-hidden py-0.5">
-              <span data-contact-line className="block will-change-transform">
-                Contact Us
-              </span>
-            </span>
-          </h1>
-
-          <p
-            data-contact-sub
-            className="mx-auto text-sm sm:text-base tracking-[0.12em] uppercase text-white/80"
-          >
-            Bird Conservation Nepal · Lazimpat, Kathmandu
-          </p>
-        </div>
-      </section>
+            <span>·</span>
+            <span>Lazimpat, Kathmandu</span>
+          </>
+        }
+        title="Contact Bird Conservation Nepal."
+        description="Reach our Kathmandu secretariat for conservation enquiries, membership support, research collaborations, publications, or bird sighting reports across Nepal."
+        partnerCaption={
+          <>
+            Official{" "}
+            <span className="text-white font-medium">
+              BirdLife International Partner
+            </span>{" "}
+            in Nepal since 1982.
+          </>
+        }
+      />
 
       {/* BAND 2: Tactile Stone-Linen Icon Contact Ledger */}
       <section

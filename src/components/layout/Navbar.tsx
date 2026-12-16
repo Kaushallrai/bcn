@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, ShoppingBag, ArrowUpRight } from "lucide-react";
+import { motion } from "motion/react";
 import {
   Sheet,
   SheetClose,
@@ -13,6 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { AnnouncementBanner } from "@/components/layout/AnnouncementBanner";
 import { cn } from "@/lib/utils";
 
 const LEFT_NAV = [
@@ -20,10 +22,11 @@ const LEFT_NAV = [
   { label: "Birds", href: "/birds" },
   { label: "Projects", href: "/our-work" },
   { label: "News", href: "/news-publications" },
+  { label: "Get Involved", href: "/get-involved" },
 ] as const;
 
 const RIGHT_NAV = [
-  { label: "Get Involved", href: "/get-involved" },
+  { label: "Publications", href: "/news-publications?type=publications" },
   { label: "Shop", href: "/shop" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -31,9 +34,11 @@ const RIGHT_NAV = [
 export function Navbar({
   cartCount = 0,
   tone = "dark",
+  onCartClick,
 }: {
   cartCount?: number;
   tone?: "dark" | "light";
+  onCartClick?: () => void;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [observedTone, setObservedTone] = useState<"dark" | "light" | null>(
@@ -107,6 +112,7 @@ export function Navbar({
             : "bg-gradient-to-b from-black/55 via-black/20 to-transparent"
       )}
     >
+      <AnnouncementBanner />
       <nav
         aria-label="Primary Navigation"
         className={cn(
@@ -202,23 +208,50 @@ export function Navbar({
                 Donate
               </Link>
 
-              <Link
-                href="/cart"
-                aria-label={`Shopping cart with ${cartCount} items`}
-                className={cn(
-                  "relative inline-flex items-center justify-center transition-colors",
-                  isLight
-                    ? "text-[#1A1F24]/80 hover:text-[#C26D3A]"
-                    : "text-white/85 hover:text-ochre-light"
-                )}
-              >
-                <ShoppingBag className="size-4.5 stroke-[1.75]" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
+              {onCartClick ? (
+                <button
+                  type="button"
+                  onClick={onCartClick}
+                  aria-label={`Open shopping bag with ${cartCount} items`}
+                  className={cn(
+                    "relative inline-flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer",
+                    isLight
+                      ? "text-[#1A1F24]/80 hover:text-forest"
+                      : "text-white/85 hover:text-ochre-light"
+                  )}
+                >
+                  <ShoppingBag className="size-4.5 stroke-[1.75]" />
+                  {cartCount > 0 && (
+                    <motion.span
+                      key={cartCount}
+                      initial={{ scale: 0.65 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center"
+                    >
+                      {cartCount}
+                    </motion.span>
+                  )}
+                </button>
+              ) : (
+                <Link
+                  href="/shop"
+                  aria-label={`Visit shop (${cartCount} items in bag)`}
+                  className={cn(
+                    "relative inline-flex items-center justify-center transition-colors",
+                    isLight
+                      ? "text-[#1A1F24]/80 hover:text-forest"
+                      : "text-white/85 hover:text-ochre-light"
+                  )}
+                >
+                  <ShoppingBag className="size-4.5 stroke-[1.75]" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -313,23 +346,50 @@ export function Navbar({
           </Link>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/cart"
-              aria-label={`Shopping cart with ${cartCount} items`}
-              className={cn(
-                "relative inline-flex items-center justify-center size-9 transition-colors",
-                isLight
-                  ? "text-[#1A1F24]/80 hover:text-[#C26D3A]"
-                  : "text-white/90 hover:text-ochre-light"
-              )}
-            >
-              <ShoppingBag className="size-4.5" />
-              {cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
+            {onCartClick ? (
+              <button
+                type="button"
+                onClick={onCartClick}
+                aria-label={`Open shopping bag with ${cartCount} items`}
+                className={cn(
+                  "relative inline-flex items-center justify-center size-9 transition-all duration-150 active:scale-95 cursor-pointer",
+                  isLight
+                    ? "text-[#1A1F24]/80 hover:text-forest"
+                    : "text-white/90 hover:text-ochre-light"
+                )}
+              >
+                <ShoppingBag className="size-4.5" />
+                {cartCount > 0 && (
+                  <motion.span
+                    key={cartCount}
+                    initial={{ scale: 0.65 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center"
+                  >
+                    {cartCount}
+                  </motion.span>
+                )}
+              </button>
+            ) : (
+              <Link
+                href="/shop"
+                aria-label={`Visit shop (${cartCount} items in bag)`}
+                className={cn(
+                  "relative inline-flex items-center justify-center size-9 transition-colors",
+                  isLight
+                    ? "text-[#1A1F24]/80 hover:text-forest"
+                    : "text-white/90 hover:text-ochre-light"
+                )}
+              >
+                <ShoppingBag className="size-4.5" />
+                {cartCount > 0 && (
+                  <span className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            )}
             <Link
               href="/donate"
               className={cn(
