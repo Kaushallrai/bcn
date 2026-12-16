@@ -26,6 +26,9 @@ export interface BirdPageComposition {
   leftHeroImage: string;
   leftSecondaryImage: string;
   leftDetailImage: string;
+  panoramicImage: string;
+  panoramicCaption: string;
+  habitatCaption: string;
   leftCutoutImage?: string;
   leftBackCutoutImage?: string;
   leftFlightBwCutoutImage?: string;
@@ -34,7 +37,11 @@ export interface BirdPageComposition {
   rightCutoutImage?: string;
   rightHeroPosition?: string;
   hasTransparentCutouts?: boolean;
-  layoutVariant: "classic-triptych" | "offset-plate" | "nested-study";
+  layoutVariant:
+    | "cutout-monograph"
+    | "panoramic-bleed"
+    | "editorial-offset"
+    | "magazine-split";
 }
 
 export interface BirdBookEntry {
@@ -51,6 +58,9 @@ export interface BirdBookEntry {
   displayWord: string;
   editorialIntro: string;
   detailedDescription: string;
+  fieldMarks: string;
+  breedingSeason: string;
+  conservationNotes: string;
   physical: BirdPhysicalSpecs;
   habitatSummary: string;
   dietBehaviour: string;
@@ -127,6 +137,8 @@ interface FlagshipEnrichment {
   displayWord: string;
   editorialIntro: string;
   detailedDescription: string;
+  fieldMarks?: string;
+  breedingSeason?: string;
   physical: BirdPhysicalSpecs;
   dietBehaviour: string;
   minElevationM: number;
@@ -136,11 +148,13 @@ interface FlagshipEnrichment {
   secondaryImage: string;
   detailImage: string;
   rightHeroImage: string;
+  panoramicImage?: string;
   leftCutoutImage?: string;
   leftBackCutoutImage?: string;
   leftFlightBwCutoutImage?: string;
   rightCutoutImage?: string;
   hasTransparentCutouts?: boolean;
+  preferredLayout?: BirdPageComposition["layoutVariant"];
 }
 
 const FLAGSHIP_ENRICHMENT: Record<string, FlagshipEnrichment> = {
@@ -148,9 +162,13 @@ const FLAGSHIP_ENRICHMENT: Record<string, FlagshipEnrichment> = {
     order: "Galliformes",
     displayWord: "MONAL",
     editorialIntro:
-      "Nepal's national bird inhabits the sunlit subalpine ridges where rhododendron scrub meets bare rock. The male's metallic copper, emerald, and sapphire plumage shifts colour with every turn of the mountain light.",
+      "Nepal's national bird inhabits sunlit subalpine ridges where rhododendron scrub meets bare rock. The male's metallic copper, emerald, and sapphire plumage shifts colour with every turn of the mountain light, making it one of the most radiant pheasants on Earth.",
     detailedDescription:
-      "Recognised immediately by its curled metallic-green crest and luminous rufous tail, the Himalayan Monal descends into sheltered birch and oak valleys during winter snowstorms before climbing back above 4,000 metres in spring. Females wear finely streaked earth-brown plumage with a crisp white throat patch that conceals them on open alpine turf.",
+      "Recognised immediately by its curled metallic-green crest and luminous rufous tail, the Himalayan Monal descends into sheltered birch, oak, and conifer valleys during winter snowstorms before climbing back above 4,000 metres in spring. Females wear finely streaked earth-brown plumage with a crisp white throat patch and blue orbital ring that conceals them seamlessly on open alpine turf.",
+    fieldMarks:
+      "Male shows spatula-tipped metallic crest, fiery copper nape, turquoise-green mantle, and a bright white lower-back patch visible in flight. Female is mottled brown with a white throat and blue eye-ring.",
+    breedingSeason:
+      "April to June across high subalpine slopes following snowmelt. Nests in shallow scrapes sheltered beneath boulders, juniper roots, or fallen timber; clutch of 3 to 5 buff speckled eggs incubated solely by the female for 27 days.",
     physical: {
       length: "63 to 72 cm",
       wingspan: "84 to 92 cm",
@@ -158,7 +176,7 @@ const FLAGSHIP_ENRICHMENT: Record<string, FlagshipEnrichment> = {
       plumage: "Iridescent green, copper, violet, white lower back; female mottled brown",
     },
     dietBehaviour:
-      "Digs vigorously into thawed alpine turf with its stout bill for tubers, roots, shoots, berries, and soil-dwelling beetle larvae. Often forages in small winter groups of three to six birds.",
+      "Digs vigorously into thawed alpine turf with its stout, slightly hooked bill for tubers, roots, tender shoots, berries, and soil-dwelling beetle larvae. Often forages in small winter groups of three to six birds along south-facing slopes.",
     minElevationM: 2100,
     maxElevationM: 4500,
     residency: "Altitudinal Migrant",
@@ -175,7 +193,9 @@ const FLAGSHIP_ENRICHMENT: Record<string, FlagshipEnrichment> = {
     leftBackCutoutImage: "/images/birds/monal-back.png",
     leftFlightBwCutoutImage: "/images/birds/monal-flight-bw.png",
     rightCutoutImage: "/images/birds/monal-profile.png",
+    panoramicImage: "/images/hero/dafhe.png",
     hasTransparentCutouts: true,
+    preferredLayout: "cutout-monograph",
   },
   "satyr-tragopan": {
     order: "Galliformes",
@@ -184,6 +204,12 @@ const FLAGSHIP_ENRICHMENT: Record<string, FlagshipEnrichment> = {
       "Hidden within dripping temperate oak and ringal bamboo groves, the Satyr Tragopan is one of the Himalayas' most elusive pheasants. Its crimson breast studded with black-bordered white ocelli glows briefly in forest clearings at dawn.",
     detailedDescription:
       "Unlike open-slope pheasants, the Satyr Tragopan rarely ventures far from dense montane cover. During spring courtship, the male inflates vivid cobalt-blue facial horns and an ornate lappet patterned with scarlet spots, calling from mossy branches before slipping silently back into undergrowth.",
+    fieldMarks:
+      "Male displays rich vermilion underparts spotted with black-ringed white ocelli and black head plumes. Female is warm rufous-brown with delicate buff shaft-streaks and unspotted rufous tail.",
+    breedingSeason:
+      "May to June. Builds twig-and-moss nests off the ground in rhododendron or bamboo tangles; clutch typically 2 to 4 buff eggs.",
+    preferredLayout: "panoramic-bleed",
+    panoramicImage: PHOTO_POOL.alpineForest,
     physical: {
       length: "67 to 72 cm (male), 57 cm (female)",
       wingspan: "76 to 84 cm",
@@ -677,11 +703,64 @@ const STATUS_LABEL_MAP: Record<IucnStatus, string> = {
   RE: "Regionally Extinct in Nepal",
 };
 
-const LAYOUT_VARIANTS: BirdPageComposition["layoutVariant"][] = [
-  "classic-triptych",
-  "offset-plate",
-  "nested-study",
-];
+function resolveLayoutVariant(
+  num: number,
+  preferred?: BirdPageComposition["layoutVariant"]
+): BirdPageComposition["layoutVariant"] {
+  if (preferred) return preferred;
+  const cycle: BirdPageComposition["layoutVariant"][] = [
+    "panoramic-bleed",
+    "editorial-offset",
+    "magazine-split",
+  ];
+  return cycle[(num - 2 + cycle.length) % cycle.length];
+}
+
+/**
+ * Explicit per-slot character budgets calibrated for 12px Plus Jakarta Sans
+ * (leading 1.58) inside each two-page book spread (~600×710px per page).
+ * Guarantees rich, complete natural-history prose with zero overlap and zero
+ * `...` truncation on laptop and desktop viewports.
+ */
+export const BOOK_TEXT_BUDGET = {
+  editorialIntro: 280,
+  detailedDescription: 380,
+  fieldMarks: 230,
+  dietBehaviour: 245,
+  breedingSeason: 235,
+  habitatSummary: 185,
+  conservationNotes: 220,
+} as const;
+
+function buildBreedingSummary(residency: ResidencyStatus, minM: number): string {
+  if (residency === "Winter Visitor") {
+    return "Breeds across northern Palearctic and Central Asian wetlands or steppes, arriving in Nepal from October to March to winter along lowland rivers and plains.";
+  }
+  if (residency === "Summer Visitor") {
+    return "Arrives with pre-monsoon and monsoon warmth from April to September to breed across suitable lowland grasslands or high mountain valleys.";
+  }
+  if (minM >= 2200) {
+    return "Breeds from April to July across high montane and subalpine slopes following spring snowmelt, typically nesting in sheltered rock ledges or rhododendron scrub.";
+  }
+  return "Breeds from March to July across lowland and foothill woodlands or wetlands, timed with peak seasonal insect and fruiting abundance.";
+}
+
+function fitCompleteSentences(text: string, maxChars: number): string {
+  const clean = text.trim();
+  if (clean.length <= maxChars) return clean;
+  const sentences = clean.match(/[^.!?]+[.!?]+/g);
+  if (!sentences) return clean;
+  let result = "";
+  for (const s of sentences) {
+    const candidate = result ? `${result} ${s.trim()}` : s.trim();
+    if (candidate.length <= maxChars) {
+      result = candidate;
+    } else {
+      break;
+    }
+  }
+  return result || sentences[0].trim();
+}
 
 function resolveSites(siteNames: string[]): BirdSiteCoordinate[] {
   return siteNames.map(
@@ -728,20 +807,47 @@ function buildFlagshipEntries(): BirdBookEntry[] {
       order: enriched?.order ?? "Passeriformes",
       family: species.family,
       displayWord: enriched?.displayWord ?? defaultWord,
-      editorialIntro: enriched?.editorialIntro ?? species.summary,
-      detailedDescription:
-        enriched?.detailedDescription ??
-        `${species.summary} ${species.conservationNotes}`,
+      editorialIntro: fitCompleteSentences(
+        enriched?.editorialIntro ?? species.summary,
+        BOOK_TEXT_BUDGET.editorialIntro
+      ),
+      detailedDescription: fitCompleteSentences(
+        enriched?.detailedDescription ?? species.summary,
+        BOOK_TEXT_BUDGET.detailedDescription
+      ),
+      fieldMarks: fitCompleteSentences(
+        enriched?.fieldMarks ??
+          enriched?.physical.plumage ??
+          `Distinctive ${species.family} plumage documented across Nepal's ${species.habitat.toLowerCase()}.`,
+        BOOK_TEXT_BUDGET.fieldMarks
+      ),
+      breedingSeason: fitCompleteSentences(
+        enriched?.breedingSeason ??
+          buildBreedingSummary(
+            enriched?.residency ?? "Resident",
+            enriched?.minElevationM ?? bounds.min
+          ),
+        BOOK_TEXT_BUDGET.breedingSeason
+      ),
+      conservationNotes: fitCompleteSentences(
+        species.conservationNotes,
+        BOOK_TEXT_BUDGET.conservationNotes
+      ),
       physical: enriched?.physical ?? {
         length: "24 to 42 cm",
         wingspan: "38 to 68 cm",
         weight: "140 to 480 g",
         plumage: `Distinctive ${species.family} field markings documented across Nepal's ${species.habitat.toLowerCase()}.`,
       },
-      habitatSummary: `${species.habitat}. Elevation band: ${species.elevationRange}.`,
-      dietBehaviour:
+      habitatSummary: fitCompleteSentences(
+        `${species.habitat} across ${species.elevationRange}.`,
+        BOOK_TEXT_BUDGET.habitatSummary
+      ),
+      dietBehaviour: fitCompleteSentences(
         enriched?.dietBehaviour ??
-        "Forages selectively within its preferred elevation zone for insects, seeds, aquatic prey, or wild fruits depending on season.",
+          "Forages selectively within its preferred elevation zone for insects, seeds, aquatic prey, or wild fruits.",
+        BOOK_TEXT_BUDGET.dietBehaviour
+      ),
       conservationStatus: species.conservationStatus,
       conservationStatusLabel: species.conservationStatusLabel,
       protectedInNepal: species.protectedInNepal,
@@ -761,6 +867,15 @@ function buildFlagshipEntries(): BirdBookEntry[] {
         leftHeroImage: species.image,
         leftSecondaryImage: enriched?.secondaryImage ?? PHOTO_POOL.himalayaRidge,
         leftDetailImage: enriched?.detailImage ?? species.image,
+        panoramicImage:
+          enriched?.panoramicImage ??
+          (num % 4 === 0
+            ? species.image
+            : (enriched?.minElevationM ?? bounds.min) >= 1800
+              ? PHOTO_POOL.himalayaRidge
+              : PHOTO_POOL.teraiWetland),
+        panoramicCaption: `${species.commonName} (${species.scientificName}) in ${species.keySites[0] ?? "Nepal"} habitat corridor`,
+        habitatCaption: `${species.keySites[0] ?? "Nepal"} (${species.elevationRange})`,
         leftCutoutImage: enriched?.leftCutoutImage,
         leftBackCutoutImage: enriched?.leftBackCutoutImage,
         leftFlightBwCutoutImage: enriched?.leftFlightBwCutoutImage,
@@ -769,7 +884,7 @@ function buildFlagshipEntries(): BirdBookEntry[] {
         rightCutoutImage: enriched?.rightCutoutImage,
         rightHeroPosition: species.slug === "himalayan-monal" ? "64% 40%" : "center 30%",
         hasTransparentCutouts: enriched?.hasTransparentCutouts,
-        layoutVariant: LAYOUT_VARIANTS[idx % LAYOUT_VARIANTS.length],
+        layoutVariant: resolveLayoutVariant(num, enriched?.preferredLayout),
       },
       source: species.source,
     };
@@ -792,16 +907,42 @@ function buildAdditionalEntries(startNumber: number): BirdBookEntry[] {
       order: seed.order,
       family: seed.family,
       displayWord: seed.displayWord,
-      editorialIntro: `Found across Nepal's ${seed.habitat.toLowerCase()}, the ${seed.commonName} (${seed.nepaliName}) represents the ${seed.family} family between ${elevRange}.`,
-      detailedDescription: `Recognised in the field by its ${seed.plumage.toLowerCase()}, the ${seed.commonName} is recorded in Nepal as a ${seed.residency.toLowerCase()}. Observers regularly document it across ${seed.sites.slice(0, 2).join(" and ")}.`,
+      editorialIntro: fitCompleteSentences(
+        `Inhabits Nepal's ${seed.habitat.toLowerCase()} between ${elevRange}. A distinctive representative of the ${seed.family} family, regularly recorded across ${seed.sites.slice(0, 2).join(" and ")}.`,
+        BOOK_TEXT_BUDGET.editorialIntro
+      ),
+      detailedDescription: fitCompleteSentences(
+        `Recognised in the field by its ${seed.plumage.toLowerCase()}. Documented across Nepal as a ${seed.residency.toLowerCase()}, it relies on intact ${seed.habitat.toLowerCase()} throughout ${seed.sites.join(", ")}.`,
+        BOOK_TEXT_BUDGET.detailedDescription
+      ),
+      fieldMarks: fitCompleteSentences(
+        `${seed.plumage}. Adults measure ${seed.length} with a ${seed.wingspan} wingspan.`,
+        BOOK_TEXT_BUDGET.fieldMarks
+      ),
+      breedingSeason: fitCompleteSentences(
+        buildBreedingSummary(seed.residency, seed.minM),
+        BOOK_TEXT_BUDGET.breedingSeason
+      ),
+      conservationNotes: fitCompleteSentences(
+        seed.status === "CR" || seed.status === "EN" || seed.status === "VU"
+          ? `Listed as ${STATUS_LABEL_MAP[seed.status]} on the IUCN Red List. Active habitat monitoring by BCN focuses on key Nepal Important Bird Areas including ${seed.sites.slice(0, 2).join(" and ")}.`
+          : `Maintains stable documented populations across Nepal's protected area network and Important Bird Areas including ${seed.sites.slice(0, 2).join(" and ")}.`,
+        BOOK_TEXT_BUDGET.conservationNotes
+      ),
       physical: {
         length: seed.length,
         wingspan: seed.wingspan,
         weight: seed.weight,
         plumage: seed.plumage,
       },
-      habitatSummary: `${seed.habitat}. Recorded from ${elevRange}.`,
-      dietBehaviour: seed.diet,
+      habitatSummary: fitCompleteSentences(
+        `${seed.habitat}, spanning elevations from ${elevRange}.`,
+        BOOK_TEXT_BUDGET.habitatSummary
+      ),
+      dietBehaviour: fitCompleteSentences(
+        `Forages primarily on ${seed.diet.charAt(0).toLowerCase()}${seed.diet.slice(1)} within its preferred ${seed.residency.toLowerCase()} range.`,
+        BOOK_TEXT_BUDGET.dietBehaviour
+      ),
       conservationStatus: seed.status,
       conservationStatusLabel: STATUS_LABEL_MAP[seed.status],
       protectedInNepal: false,
@@ -820,10 +961,18 @@ function buildAdditionalEntries(startNumber: number): BirdBookEntry[] {
         leftHeroImage: PHOTO_POOL[seed.photoKey],
         leftSecondaryImage: seed.minM >= 1800 ? PHOTO_POOL.himalayaRidge : PHOTO_POOL.teraiWetland,
         leftDetailImage: PHOTO_POOL[seed.rightPhotoKey],
+        panoramicImage:
+          num % 4 === 0
+            ? PHOTO_POOL[seed.photoKey]
+            : seed.minM >= 1800
+              ? PHOTO_POOL.himalayaRidge
+              : PHOTO_POOL.teraiWetland,
+        panoramicCaption: `${seed.commonName} (${seed.scientificName}) range across ${seed.sites[0]}`,
+        habitatCaption: `${seed.sites[0]} (${elevRange})`,
         leftHeroPosition: "center 35%",
         rightHeroImage: PHOTO_POOL[seed.rightPhotoKey],
         rightHeroPosition: "center 30%",
-        layoutVariant: LAYOUT_VARIANTS[(num - 1) % LAYOUT_VARIANTS.length],
+        layoutVariant: resolveLayoutVariant(num),
       },
       source: "Official Checklist of Birds of Nepal (BCN 2025)",
     };

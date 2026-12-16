@@ -70,7 +70,7 @@ export function Footer() {
       ref={footerRef}
       data-nav-theme="dark"
       aria-label="Bird Conservation Nepal Site Footer"
-      className="relative bg-canopy text-parchment overflow-hidden border-t border-parchment/14 [word-spacing:0.14em]"
+      className="relative bg-canopy text-parchment overflow-hidden border-t border-parchment/14 [word-spacing:0.14em] [content-visibility:auto] [contain-intrinsic-size:auto_700px]"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 xl:px-14 pt-24 sm:pt-28 pb-12">
         {/* Top Editorial Masthead Band */}

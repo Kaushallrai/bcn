@@ -33,7 +33,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-canopy/75 backdrop-blur-xs",
+        "fixed inset-0 z-50 bg-canopy/50",
         className
       )}
       {...props}
@@ -54,9 +54,10 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-side={side}
         data-lenis-prevent
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-paper p-6 shadow-2xl transition ease-in-out",
+          "fixed z-50 flex flex-col gap-4 bg-paper p-6 shadow-2xl will-change-transform",
           side === "right" &&
             "inset-y-0 right-0 h-full w-4/5 max-w-md border-l border-border",
           side === "left" &&

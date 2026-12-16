@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type LenisRef, ReactLenis, useLenis } from "lenis/react";
+import { MotionConfig } from "motion/react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -56,21 +57,23 @@ export function SmoothScrollProvider({
   }, [prefersReducedMotion]);
 
   if (prefersReducedMotion) {
-    return <>{children}</>;
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
   }
 
   return (
-    <ReactLenis
-      root
-      ref={lenisRef}
-      options={{
-        autoRaf: false,
-        lerp: 0.09,
-        syncTouch: false,
-      }}
-    >
-      <ScrollTriggerSync />
-      {children}
-    </ReactLenis>
+    <MotionConfig reducedMotion="user">
+      <ReactLenis
+        root
+        ref={lenisRef}
+        options={{
+          autoRaf: false,
+          lerp: 0.09,
+          syncTouch: false,
+        }}
+      >
+        <ScrollTriggerSync />
+        {children}
+      </ReactLenis>
+    </MotionConfig>
   );
 }

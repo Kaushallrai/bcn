@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function BirdsPage() {
   return (
     <>
-      <Navbar tone="dark" />
+      <Navbar tone="light" />
       <main>
         <BirdBookExperience />
       </main>

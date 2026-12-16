@@ -3,17 +3,49 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { BirdCallProfile } from "@/data/birdBookData";
+import { cn } from "@/lib/utils";
 
 interface BirdCallPlayerProps {
   birdSlug: string;
   birdName: string;
   callProfile: BirdCallProfile;
+  tone?: "light" | "dark";
+  className?: string;
 }
+
+const WAVE_BARS: Record<BirdCallProfile["pattern"], number[]> = {
+  whistle: [
+    18, 28, 42, 60, 78, 92, 96, 80, 58, 40, 32, 48, 68, 86, 98, 88,
+    70, 50, 36, 26, 40, 58, 76, 88, 72, 54, 38, 28, 22, 18,
+  ],
+  trill: [
+    30, 78, 26, 86, 36, 94, 32, 88, 38, 96, 30, 84, 42, 92, 34, 86,
+    40, 94, 32, 82, 44, 88, 36, 78, 40, 70, 34, 58, 30, 44,
+  ],
+  bugle: [
+    20, 34, 50, 68, 84, 94, 96, 86, 70, 52, 38, 32, 46, 64, 82, 96,
+    92, 80, 66, 52, 40, 30, 26, 36, 48, 56, 44, 34, 24, 18,
+  ],
+  chatter: [
+    56, 28, 82, 24, 74, 44, 92, 30, 68, 38, 88, 32, 64, 46, 84, 28,
+    76, 40, 90, 34, 66, 44, 78, 30, 60, 38, 70, 28, 48, 22,
+  ],
+  boom: [
+    78, 96, 88, 62, 36, 22, 20, 28, 74, 94, 84, 58, 32, 20, 22, 32,
+    80, 96, 82, 54, 30, 20, 24, 68, 88, 72, 46, 28, 22, 18,
+  ],
+  melody: [
+    26, 44, 62, 76, 60, 74, 90, 96, 78, 56, 44, 62, 80, 94, 82, 64,
+    48, 58, 76, 88, 72, 54, 42, 56, 70, 62, 46, 36, 28, 22,
+  ],
+};
 
 export function BirdCallPlayer({
   birdSlug,
   birdName,
   callProfile,
+  tone = "light",
+  className,
 }: BirdCallPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -158,39 +190,77 @@ export function BirdCallPlayer({
     }
   };
 
+  const bars = WAVE_BARS[callProfile.pattern] ?? WAVE_BARS.whistle;
+  const isDark = tone === "dark";
+
   return (
     <div
-      className="flex items-center gap-2.5 pt-2"
-      aria-label={`Bird call audio for ${birdName}`}
+      className={cn("flex items-center gap-3 min-w-0", className)}
+      aria-label={`Field call audio for ${birdName}`}
     >
       <button
         type="button"
         onClick={togglePlay}
-        aria-label={isPlaying ? `Pause ${birdName} call` : `Play ${birdName} call`}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#1A2835]/35 text-[#1A2835] transition-colors hover:border-[#1A2835] hover:bg-[#1A2835] hover:text-white"
+        aria-label={isPlaying ? `Stop ${birdName} call` : `Play ${birdName} call`}
+        aria-pressed={isPlaying}
+        className={cn(
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
+          isDark
+            ? isPlaying
+              ? "border-ochre-light bg-ochre-light text-canopy"
+              : "border-parchment/30 bg-transparent text-paper hover:border-ochre-light hover:text-ochre-light"
+            : isPlaying
+              ? "border-canopy bg-canopy text-paper"
+              : "border-ink/25 bg-transparent text-ink hover:border-ochre hover:text-ochre"
+        )}
       >
         {isPlaying ? (
-          <Pause className="h-2.5 w-2.5" aria-hidden="true" />
+          <Pause className="h-3 w-3" aria-hidden="true" />
         ) : (
-          <Play className="h-2.5 w-2.5 translate-x-[0.5px]" aria-hidden="true" />
+          <Play className="h-3 w-3 translate-x-[0.5px]" aria-hidden="true" />
         )}
       </button>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-[#45515C]">
-          <span>{isPlaying ? "Playing Call" : "Bird Call"}</span>
-          <span className="tabular-nums">
-            {isPlaying
-              ? `${(progress * callProfile.durationSec).toFixed(1)}s`
-              : `${callProfile.durationSec.toFixed(1)}s`}
-          </span>
+      <div className="flex items-center gap-3">
+        <div
+          aria-hidden="true"
+          className="flex h-5 items-center gap-[3px]"
+        >
+          {bars.map((heightPct, idx) => {
+            const barThreshold = (idx + 1) / bars.length;
+            const isPassed = isPlaying && progress >= barThreshold - 0.04;
+            return (
+              <span
+                key={idx}
+                className={cn(
+                  "w-[2px] rounded-full transition-colors duration-100",
+                  isPassed
+                    ? isDark
+                      ? "bg-ochre-light"
+                      : "bg-ochre"
+                    : isDark
+                      ? isPlaying
+                        ? "bg-parchment/45"
+                        : "bg-parchment/25"
+                      : isPlaying
+                        ? "bg-ink/35"
+                        : "bg-ink/22"
+                )}
+                style={{ height: `${heightPct}%` }}
+              />
+            );
+          })}
         </div>
-        <div className="mt-1 h-[1.5px] w-full bg-[#1A2835]/15 overflow-hidden">
-          <div
-            className="h-full bg-[#1A2835] transition-[width] duration-75"
-            style={{ width: `${Math.round(progress * 100)}%` }}
-          />
-        </div>
+        <span
+          className={cn(
+            "font-mono text-[9.5px] tabular-nums",
+            isDark ? "text-parchment/65" : "text-mist"
+          )}
+        >
+          {isPlaying
+            ? `${(progress * callProfile.durationSec).toFixed(1)}s`
+            : `${callProfile.durationSec.toFixed(1)}s`}
+        </span>
       </div>
     </div>
   );

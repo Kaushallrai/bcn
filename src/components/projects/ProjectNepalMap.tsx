@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
@@ -73,6 +73,50 @@ function computeNonOverlappingPositions(
 }
 
 const { viewBoxWidth: W, viewBoxHeight: H } = NEPAL_MAP_BOUNDS;
+
+// Memoized static 77-district mask + satellite terrain so district hovers & zoom ticks never re-reconcile 77 mask paths
+const SatelliteTerrainBackdrop = memo(function SatelliteTerrainBackdrop() {
+  return (
+    <>
+      <defs>
+        <mask id="nepal-outside-mask">
+          <rect
+            x={FULL_SAT_X}
+            y={FULL_SAT_Y}
+            width={FULL_SAT_W}
+            height={FULL_SAT_H}
+            fill="#FFFFFF"
+          />
+          {NEPAL_DISTRICTS.map((district) => (
+            <path key={`mask-${district.id}`} d={district.d} fill="#000000" />
+          ))}
+        </mask>
+      </defs>
+
+      <g pointerEvents="none">
+        <image
+          href="/images/maps/nepal-satellite-full.jpg"
+          x={FULL_SAT_X}
+          y={FULL_SAT_Y}
+          width={FULL_SAT_W}
+          height={FULL_SAT_H}
+          opacity={0.78}
+          preserveAspectRatio="none"
+        />
+
+        <rect
+          x={FULL_SAT_X}
+          y={FULL_SAT_Y}
+          width={FULL_SAT_W}
+          height={FULL_SAT_H}
+          fill="#F5F2EB"
+          fillOpacity={0.72}
+          mask="url(#nepal-outside-mask)"
+        />
+      </g>
+    </>
+  );
+});
 
 export function ProjectNepalMap({
   selectionLabel,
@@ -244,45 +288,7 @@ export function ProjectNepalMap({
           aria-label={`Official 77-district satellite conservation map of Nepal for ${selectionLabel}`}
           className="h-full w-full overflow-visible"
         >
-          <defs>
-            {/* Inverse mask: white everywhere OUTSIDE Nepal, black INSIDE Nepal */}
-            <mask id="nepal-outside-mask">
-              <rect
-                x={FULL_SAT_X}
-                y={FULL_SAT_Y}
-                width={FULL_SAT_W}
-                height={FULL_SAT_H}
-                fill="#FFFFFF"
-              />
-              {NEPAL_DISTRICTS.map((district) => (
-                <path key={`mask-${district.id}`} d={district.d} fill="#000000" />
-              ))}
-            </mask>
-          </defs>
-
-          {/* Full Continuous Geo-Aligned Satellite Map (Exact EPSG:4326 Match, Edge-to-Edge) */}
-          <g pointerEvents="none">
-            <image
-              href="/images/maps/nepal-satellite-full.jpg"
-              x={FULL_SAT_X}
-              y={FULL_SAT_Y}
-              width={FULL_SAT_W}
-              height={FULL_SAT_H}
-              opacity={0.78}
-              preserveAspectRatio="none"
-            />
-
-            {/* Soft warm-parchment veil over neighboring regions outside Nepal */}
-            <rect
-              x={FULL_SAT_X}
-              y={FULL_SAT_Y}
-              width={FULL_SAT_W}
-              height={FULL_SAT_H}
-              fill="#F5F2EB"
-              fillOpacity={0.72}
-              mask="url(#nepal-outside-mask)"
-            />
-          </g>
+          <SatelliteTerrainBackdrop />
 
           {/* Interactive Official 77-District Boundary Cut Lines */}
           <g>
