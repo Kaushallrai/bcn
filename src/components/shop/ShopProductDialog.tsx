@@ -59,7 +59,39 @@ function OdometerDigit({ digit }: { digit: number }) {
   );
 }
 
-function RollingNpr({
+export function RollingNumber({
+  value,
+  className,
+}: {
+  value: number;
+  className?: string;
+}) {
+  const digitsStr = value.toLocaleString("en-NP");
+
+  return (
+    <span
+      aria-label={digitsStr}
+      className={cn("inline-flex items-baseline tabular-nums", className)}
+    >
+      <span aria-hidden="true" className="inline-flex items-baseline">
+        {digitsStr.split("").map((char, idx) => {
+          const parsed = Number(char);
+          if (char >= "0" && char <= "9" && !Number.isNaN(parsed)) {
+            const placeKey = digitsStr.length - idx;
+            return <OdometerDigit key={`d-${placeKey}`} digit={parsed} />;
+          }
+          return (
+            <span key={`sep-${digitsStr.length - idx}`} className="inline-block">
+              {char}
+            </span>
+          );
+        })}
+      </span>
+    </span>
+  );
+}
+
+export function RollingNpr({
   amount,
   className,
 }: {
@@ -756,10 +788,10 @@ export function ShopProductCard({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ duration: 0.16 }}
-                className="inline-flex items-center gap-1"
+                className="inline-flex items-center gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Add
+                <ShoppingBag className="h-3.5 w-3.5" />
+                Add to bag
               </motion.span>
             )}
           </AnimatePresence>
