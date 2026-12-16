@@ -27,10 +27,10 @@ export const PROJECT_MARKER_COLORS: Record<
     textClass: "text-[#B45309]",
   },
   milestone: {
-    fill: "#C26D3A",
-    ring: "rgba(194, 109, 58, 0.36)",
-    dotColor: "#C26D3A",
-    textClass: "text-[#9A4E24]",
+    fill: "#0284C7",
+    ring: "rgba(2, 132, 199, 0.36)",
+    dotColor: "#0284C7",
+    textClass: "text-[#0369A1]",
   },
 };
 

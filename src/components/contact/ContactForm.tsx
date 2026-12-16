@@ -74,7 +74,7 @@ function createEnquiryReference(): string {
 }
 
 const minimalFieldClass =
-  "w-full bg-transparent border-0 border-b border-ink/25 px-0 py-3 text-base text-ink transition-colors duration-200 focus:outline-none focus:border-ochre disabled:opacity-50";
+  "w-full font-sans bg-transparent border-0 border-b border-ink/20 rounded-none px-0 py-2.5 text-[14.5px] text-ink placeholder:text-mist/50 transition-colors duration-200 focus:outline-none focus:border-forest disabled:opacity-50";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState<SubmittedState | null>(null);
@@ -244,7 +244,7 @@ export function ContactForm() {
         <div className="space-y-1">
           <Label
             htmlFor="contact-fullName"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-mist"
+            className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-mist"
           >
             Full Name <span className="text-crimson">*</span>
           </Label>
@@ -275,7 +275,7 @@ export function ContactForm() {
         <div className="space-y-1">
           <Label
             htmlFor="contact-email"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-mist"
+            className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-mist"
           >
             Email Address <span className="text-crimson">*</span>
           </Label>
@@ -306,7 +306,7 @@ export function ContactForm() {
         <div className="space-y-1">
           <Label
             htmlFor="contact-phone"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-mist"
+            className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-mist"
           >
             Phone <span className="font-normal normal-case tracking-normal">(Optional)</span>
           </Label>
@@ -335,7 +335,7 @@ export function ContactForm() {
         <div className="space-y-1">
           <Label
             htmlFor="contact-subject"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-mist"
+            className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-mist"
           >
             Enquiry Topic <span className="text-crimson">*</span>
           </Label>
@@ -385,7 +385,7 @@ export function ContactForm() {
         <div className="flex items-center justify-between gap-2">
           <Label
             htmlFor="contact-message"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-mist"
+            className="font-sans text-[11px] font-medium uppercase tracking-[0.1em] text-mist"
           >
             Message <span className="text-crimson">*</span>
           </Label>

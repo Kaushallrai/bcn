@@ -171,7 +171,7 @@ export function ProjectListView({
                 duration: 0.34,
               }}
             >
-              <MorphingDialogTrigger className="block w-full text-left">
+              <MorphingDialogTrigger className="block w-full text-left bg-[#F5F2EB] rounded-xl">
                 <article
                   data-project-row
                   className="group grid grid-cols-1 gap-8 pb-12 sm:pb-16 border-b border-[#131A16]/12 lg:grid-cols-12 lg:items-center lg:gap-12"
@@ -298,7 +298,7 @@ export function ProjectListView({
                       duration: 0.34,
                     }}
                   >
-                    <MorphingDialogTrigger className="group block w-full text-left -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 sm:py-9 rounded-xl transition-colors duration-200 hover:bg-[#FAF8F3]">
+                    <MorphingDialogTrigger className="group block w-full text-left -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 sm:py-9 rounded-xl bg-[#F5F2EB] transition-colors duration-200 hover:bg-[#FAF8F3]">
                       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
                         {/* Left Column: Quiet Year, Province, Category */}
                         <div className="lg:col-span-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:flex-col lg:gap-1.5 pt-1">

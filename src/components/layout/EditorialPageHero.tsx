@@ -35,6 +35,7 @@ const HERO_LOGOS = [
 export interface EditorialPageHeroProps {
   id?: string;
   ariaLabel?: string;
+  variant?: "split" | "centered";
   imageSrc: string;
   imageAlt: string;
   eyebrow: ReactNode;
@@ -46,6 +47,7 @@ export interface EditorialPageHeroProps {
 export function EditorialPageHero({
   id,
   ariaLabel,
+  variant = "split",
   imageSrc,
   imageAlt,
   eyebrow,
@@ -94,30 +96,62 @@ export function EditorialPageHero({
         <div className="absolute inset-0 bg-gradient-to-b from-canopy/48 via-canopy/24 to-canopy/70" />
       </div>
 
-      {/* Main editorial headline & description */}
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 flex flex-col justify-center px-5 sm:px-8 xl:px-12">
-        <div className="max-w-2xl">
+      {/* Main editorial headline & description — distinct per page */}
+      {variant === "centered" ? (
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 flex flex-col items-center justify-center text-center px-5 sm:px-8 xl:px-12">
           <div
             data-page-hero-fade
-            className="h-6 flex items-center gap-2 text-xs sm:text-[13px] font-medium tracking-[0.14em] uppercase text-ochre-light mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
+            className="h-6 flex items-center justify-center gap-3 text-xs sm:text-[13px] font-medium tracking-[0.18em] uppercase text-ochre-light mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
           >
+            <span aria-hidden="true" className="h-px w-6 bg-ochre-light/80" />
             {eyebrow}
+            <span aria-hidden="true" className="h-px w-6 bg-ochre-light/80" />
           </div>
           <h1
             id={id}
             data-page-hero-fade
-            className="font-display text-[clamp(2.4rem,4.6vw,4.1rem)] font-medium leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.28)]"
+            className="font-display text-[clamp(3.2rem,7vw,6rem)] font-medium leading-[0.95] tracking-[-0.02em] text-white drop-shadow-[0_4px_22px_rgba(0,0,0,0.32)]"
           >
             {title}
           </h1>
           <p
             data-page-hero-fade
-            className="mt-3.5 max-w-xl text-[14.5px] sm:text-[16px] leading-[1.6] text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.3)]"
+            className="mt-4 max-w-lg text-[14.5px] sm:text-[16px] leading-[1.6] text-white/88 drop-shadow-[0_1px_8px_rgba(0,0,0,0.32)]"
           >
             {description}
           </p>
         </div>
-      </div>
+      ) : (
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 flex flex-col justify-end pb-10 sm:pb-14 px-5 sm:px-8 xl:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+            <div className="lg:col-span-7">
+              <div
+                data-page-hero-fade
+                className="h-6 flex items-center gap-2.5 text-xs sm:text-[13px] font-medium tracking-[0.16em] uppercase text-ochre-light mb-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
+              >
+                <span aria-hidden="true" className="h-px w-6 bg-ochre-light/80" />
+                {eyebrow}
+              </div>
+              <h1
+                id={id}
+                data-page-hero-fade
+                className="font-display text-[clamp(3rem,6vw,5.25rem)] font-medium leading-[0.96] tracking-[-0.02em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.3)]"
+              >
+                {title}
+              </h1>
+            </div>
+
+            <div
+              data-page-hero-fade
+              className="lg:col-span-5 lg:border-l lg:border-white/25 lg:pl-7 lg:pb-1.5"
+            >
+              <p className="max-w-md text-[14.5px] sm:text-[16px] leading-[1.65] text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.32)]">
+                {description}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Identical Lower Hero Bar: BCN, BirdLife International & ZEISS */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 xl:px-12">

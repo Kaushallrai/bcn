@@ -208,7 +208,8 @@ export function ProjectMorphingModalContent({
                 alt={photos.heroAlt}
                 fill
                 priority
-                quality={90}
+                decoding="async"
+                quality={85}
                 sizes="(max-width: 1024px) 100vw, 740px"
                 className="object-cover object-center"
               />
@@ -326,6 +327,8 @@ export function ProjectMorphingModalContent({
                   src={photos.featureUrl}
                   alt={photos.featureAlt}
                   fill
+                  loading="lazy"
+                  decoding="async"
                   sizes="(max-width: 1024px) 100vw, 700px"
                   className="object-cover object-center"
                 />
@@ -376,6 +379,8 @@ export function ProjectMorphingModalContent({
                       src={photos.galleryLeftUrl}
                       alt={photos.galleryLeftAlt}
                       fill
+                      loading="lazy"
+                      decoding="async"
                       sizes="(max-width: 640px) 100vw, 400px"
                       className="object-cover object-center"
                     />
@@ -391,6 +396,8 @@ export function ProjectMorphingModalContent({
                       src={photos.galleryRightUrl}
                       alt={photos.galleryRightAlt}
                       fill
+                      loading="lazy"
+                      decoding="async"
                       sizes="(max-width: 640px) 100vw, 290px"
                       className="object-cover object-center"
                     />

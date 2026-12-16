@@ -8,12 +8,13 @@ const SHOP_HERO_IMAGE =
 export function ShopHero() {
   return (
     <EditorialPageHero
+      variant="split"
       ariaLabel="BCN Conservation Shop"
       imageSrc={SHOP_HERO_IMAGE}
       imageAlt="Sunlit Himalayan mountain ridge and alpine sky in Nepal"
-      eyebrow="BCN Conservation Store · Kathmandu"
-      title="Field goods that fund Nepal's wild skies."
-      description="Every field guide, canvas tote, and trail layer purchased here directly supports Bird Conservation Nepal's research, habitat protection, and community-led conservation across Nepal."
+      eyebrow="BCN Store · Kathmandu"
+      title="Conservation Shop"
+      description="Field guides, canvas totes, and trail gear — 100% of net proceeds directly fund bird and habitat conservation across Nepal."
       partnerCaption={
         <>
           100% of net proceeds support{" "}

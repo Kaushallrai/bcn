@@ -88,7 +88,7 @@ export function ProjectSummaryMetrics({
     {
       label: "Research & Checklists",
       value: String(displayCounts.milestone),
-      ringColor: "#C26D3A",
+      ringColor: "#0284C7",
     },
   ];
 
@@ -108,8 +108,8 @@ export function ProjectSummaryMetrics({
           <div className="flex items-center gap-2" aria-hidden="true">
             <span className="h-px flex-1 bg-black/22" />
             <span
-              className="size-2.5 rounded-full border-2 bg-[#FCF9F4]"
-              style={{ borderColor: metric.ringColor }}
+              className="size-3 rounded-full border-2 border-white"
+              style={{ backgroundColor: metric.ringColor }}
             />
             <span className="h-px flex-1 bg-black/22" />
           </div>

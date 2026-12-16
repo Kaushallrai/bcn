@@ -59,19 +59,16 @@ export function ContactPageClient() {
       {/* BAND 1: Shared Full-Bleed 60% Viewport Hero with Partner Logos */}
       <EditorialPageHero
         id="contact-page-heading"
+        variant="centered"
         imageSrc={CONTACT_HERO_IMAGE}
         imageAlt="Himalayan peaks and valley landscape in Nepal"
         eyebrow={
-          <>
-            <span className="font-nepali normal-case tracking-normal text-sm leading-none">
-              सम्पर्क
-            </span>
-            <span>·</span>
-            <span>Lazimpat, Kathmandu</span>
-          </>
+          <span className="font-nepali normal-case tracking-normal text-base leading-none">
+            सम्पर्क
+          </span>
         }
-        title="Contact Bird Conservation Nepal."
-        description="Reach our Kathmandu secretariat for conservation enquiries, membership support, research collaborations, publications, or bird sighting reports across Nepal."
+        title="Contact Us"
+        description="Bird Conservation Nepal Secretariat · Uttardhoka, Lazimpat, Kathmandu."
         partnerCaption={
           <>
             Official{" "}

@@ -22,11 +22,11 @@ const LEFT_NAV = [
   { label: "Birds", href: "/birds" },
   { label: "Projects", href: "/our-work" },
   { label: "News", href: "/news-publications" },
-  { label: "Get Involved", href: "/get-involved" },
+  { label: "Publications", href: "/news-publications?type=publications" },
 ] as const;
 
 const RIGHT_NAV = [
-  { label: "Publications", href: "/news-publications?type=publications" },
+  { label: "Get Involved", href: "/get-involved" },
   { label: "Shop", href: "/shop" },
   { label: "Contact", href: "/contact" },
 ] as const;

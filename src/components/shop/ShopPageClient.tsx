@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { ShopHero } from "@/components/shop/ShopHero";
+import { ShopProductCard } from "@/components/shop/ShopProductDialog";
 import {
   SHOP_CATEGORIES,
   SHOP_PRODUCTS,
@@ -23,13 +24,6 @@ import {
   type ShopProduct,
 } from "@/data/shopProducts";
 import { BCN_ORGANIZATION } from "@/data/organization";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 interface CartLine {
@@ -54,10 +48,6 @@ export function ShopPageClient() {
   const [activeCategory, setActiveCategory] = useState<ShopCategory>("All");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(
-    null
-  );
-  const [selectedSize, setSelectedSize] = useState<string>("M");
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const [bagPulseKey, setBagPulseKey] = useState(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -106,7 +96,7 @@ export function ShopPageClient() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const addToCart = (product: ShopProduct, size?: string) => {
+  const addToCart = (product: ShopProduct, size?: string, quantity = 1) => {
     const resolvedSize = product.sizes
       ? (size ?? product.sizes[1] ?? "M")
       : undefined;
@@ -116,10 +106,12 @@ export function ShopPageClient() {
       const existing = prev.find((line) => line.key === key);
       if (existing) {
         return prev.map((line) =>
-          line.key === key ? { ...line, quantity: line.quantity + 1 } : line
+          line.key === key
+            ? { ...line, quantity: line.quantity + quantity }
+            : line
         );
       }
-      return [...prev, { key, product, size: resolvedSize, quantity: 1 }];
+      return [...prev, { key, product, size: resolvedSize, quantity }];
     });
 
     setOrderSubmitted(false);
@@ -161,11 +153,6 @@ export function ShopPageClient() {
 
   const removeLine = (key: string) => {
     setCart((prev) => prev.filter((line) => line.key !== key));
-  };
-
-  const openProductDetail = (product: ShopProduct) => {
-    setSelectedProduct(product);
-    setSelectedSize(product.sizes?.[1] ?? product.sizes?.[0] ?? "M");
   };
 
   const handleOrderSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -266,99 +253,16 @@ export function ShopPageClient() {
               </motion.button>
             </div>
 
-            {/* Compact 4-Column Square Product Grid */}
+            {/* Compact 4-Column Square Product Grid with MorphingDialog */}
             <div className="mt-9 sm:mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 sm:gap-x-6 gap-y-9 sm:gap-y-11">
-              {filteredProducts.map((product) => {
-                const isAdded = recentlyAddedId === product.id;
-
-                return (
-                  <article key={product.id} className="group flex flex-col">
-                    {/* Square 1:1 Photo Frame */}
-                    <button
-                      type="button"
-                      onClick={() => openProductDetail(product)}
-                      className="relative aspect-square w-full overflow-hidden bg-paper text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
-                    >
-                      <Image
-                        src={product.image}
-                        alt={product.imageAlt}
-                        fill
-                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                      />
-                    </button>
-
-                    {/* Compact Product Metadata */}
-                    <div className="pt-3 flex-1 flex flex-col justify-between">
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => openProductDetail(product)}
-                          className="text-left font-display text-[1.1rem] sm:text-[1.2rem] font-medium leading-[1.2] text-ink hover:text-forest transition-colors duration-200 cursor-pointer"
-                        >
-                          {product.name}
-                        </button>
-                        <p className="mt-1 line-clamp-1 text-[12.5px] text-mist">
-                          {product.shortNote}
-                        </p>
-                      </div>
-
-                      <div className="mt-3 pt-2.5 border-t border-ink/10 flex items-center justify-between gap-2">
-                        <span className="font-mono text-[12.5px] font-medium text-ink">
-                          {formatNpr(product.priceNpr)}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => addToCart(product)}
-                          className={cn(
-                            "inline-flex items-center gap-1 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer",
-                            isAdded
-                              ? "text-forest"
-                              : "text-ink hover:text-forest"
-                          )}
-                        >
-                          <AnimatePresence mode="wait" initial={false}>
-                            {isAdded ? (
-                              <motion.span
-                                key="added"
-                                initial={
-                                  prefersReducedMotion
-                                    ? { opacity: 1 }
-                                    : { opacity: 0, scale: 0.8 }
-                                }
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.8 }}
-                                transition={{ duration: 0.18 }}
-                                className="inline-flex items-center gap-1"
-                              >
-                                <Check className="h-3.5 w-3.5" />
-                                Added
-                              </motion.span>
-                            ) : (
-                              <motion.span
-                                key="add"
-                                initial={
-                                  prefersReducedMotion
-                                    ? { opacity: 1 }
-                                    : { opacity: 0, scale: 0.85 }
-                                }
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.85 }}
-                                transition={{ duration: 0.16 }}
-                                className="inline-flex items-center gap-1"
-                              >
-                                <Plus className="h-3.5 w-3.5" />
-                                Add
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              {filteredProducts.map((product) => (
+                <ShopProductCard
+                  key={product.id}
+                  product={product}
+                  isRecentlyAdded={recentlyAddedId === product.id}
+                  onAddToCart={addToCart}
+                />
+              ))}
             </div>
           </div>
         </section>
@@ -832,106 +736,6 @@ export function ShopPageClient() {
           ))}
         </AnimatePresence>
       </div>
-
-      {/* Product Detail Quick-View Modal */}
-      <Dialog
-        open={selectedProduct !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedProduct(null);
-        }}
-      >
-        <DialogContent
-          data-lenis-prevent
-          className="max-w-2xl bg-paper text-ink border border-ink/12 p-0 overflow-hidden gap-0"
-        >
-          {selectedProduct ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2">
-              <div className="relative aspect-square bg-parchment">
-                <Image
-                  src={selectedProduct.image}
-                  alt={selectedProduct.imageAlt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 340px"
-                  className="object-cover"
-                />
-              </div>
-
-              <div className="p-6 flex flex-col justify-between gap-5">
-                <div className="space-y-3.5">
-                  <DialogHeader className="text-left space-y-1">
-                    <p className="text-xs font-medium text-mist">
-                      {selectedProduct.category}
-                    </p>
-                    <DialogTitle className="font-display text-2xl font-medium leading-tight text-ink">
-                      {selectedProduct.name}
-                    </DialogTitle>
-                    <p className="font-mono text-sm font-medium text-forest pt-0.5">
-                      {formatNpr(selectedProduct.priceNpr)}
-                    </p>
-                  </DialogHeader>
-
-                  <DialogDescription className="text-[13.5px] leading-[1.6] text-ink/80">
-                    {selectedProduct.description}
-                  </DialogDescription>
-
-                  <ul className="space-y-1.5 pt-2 border-t border-ink/10">
-                    {selectedProduct.specs.map((spec) => (
-                      <li
-                        key={spec}
-                        className="text-xs text-mist flex items-start gap-2"
-                      >
-                        <span className="mt-1.5 h-1 w-1 rounded-full bg-forest shrink-0" />
-                        <span>{spec}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {selectedProduct.sizes ? (
-                    <div className="space-y-2 pt-1">
-                      <span className="block text-xs font-medium text-ink">
-                        Size
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {selectedProduct.sizes.map((size) => (
-                          <button
-                            key={size}
-                            type="button"
-                            onClick={() => setSelectedSize(size)}
-                            className={cn(
-                              "h-8 w-10 text-xs font-mono border transition-colors cursor-pointer",
-                              selectedSize === size
-                                ? "border-canopy bg-canopy text-paper"
-                                : "border-ink/15 text-ink hover:border-ink/40"
-                            )}
-                          >
-                            {size}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="space-y-3 pt-3 border-t border-ink/10">
-                  <p className="text-xs text-forest leading-relaxed">
-                    {selectedProduct.conservationNote}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addToCart(selectedProduct, selectedSize);
-                      setSelectedProduct(null);
-                    }}
-                    className="w-full py-2.5 px-5 bg-canopy text-paper text-[13px] font-semibold tracking-[0.03em] hover:bg-forest active:scale-[0.99] transition-all duration-150 cursor-pointer"
-                  >
-                    Add to bag · {formatNpr(selectedProduct.priceNpr)}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
