@@ -51,21 +51,35 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
     }
   };
 
-  const handleDesktopWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const stepSelectionRef = useRef(stepSelection);
 
-    const now = performance.now();
-    if (now - lastWheelStepRef.current < 105) return;
+  useEffect(() => {
+    stepSelectionRef.current = stepSelection;
+  }, [stepSelection]);
 
-    wheelAccumRef.current += e.deltaY;
-    if (Math.abs(wheelAccumRef.current) >= 30) {
-      const dir: 1 | -1 = wheelAccumRef.current > 0 ? 1 : -1;
-      wheelAccumRef.current = 0;
-      lastWheelStepRef.current = now;
-      stepSelection(dir);
-    }
-  };
+  useEffect(() => {
+    const el = desktopListRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const now = performance.now();
+      if (now - lastWheelStepRef.current < 105) return;
+
+      wheelAccumRef.current += e.deltaY;
+      if (Math.abs(wheelAccumRef.current) >= 30) {
+        const dir: 1 | -1 = wheelAccumRef.current > 0 ? 1 : -1;
+        wheelAccumRef.current = 0;
+        lastWheelStepRef.current = now;
+        stepSelectionRef.current(dir);
+      }
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown" || e.key === "ArrowRight") {
@@ -98,7 +112,6 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
         <div
           ref={desktopListRef}
           data-lenis-prevent
-          onWheel={handleDesktopWheel}
           onKeyDown={handleKeyDown}
           role="listbox"
           aria-label="Filter projects by year"
