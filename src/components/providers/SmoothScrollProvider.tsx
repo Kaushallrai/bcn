@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type LenisRef, ReactLenis, useLenis } from "lenis/react";
 import { MotionConfig } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -35,11 +36,30 @@ export function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   const lenisRef = useRef<LenisRef>(null);
+  const pathname = usePathname();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot
   );
+
+  // Always reset scroll to the top on client-side route navigation (unless targeting a hash anchor)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash) return;
+
+    const lenis = lenisRef.current?.lenis;
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true, force: true });
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname]);
 
   useEffect(() => {
     if (prefersReducedMotion) return;

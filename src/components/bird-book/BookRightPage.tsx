@@ -65,107 +65,111 @@ function PhotoLightRight({
         </span>
       </div>
 
-      {/* Layered Organic Stage: 3 Varied Cutout Slots (z-10) + Staggered Prose (z-20) */}
-      <div className="relative flex-1 min-h-0 flex flex-col justify-between gap-2 py-0.5">
-        {/* Flight Study Top-Right */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-6 -right-6 z-10 h-[50%] w-[58%]"
-        >
-          <CutoutSlot
-            birdSlug={bird.slug}
-            birdName={bird.commonName}
-            role="flight"
-            pose="soaring"
-            slotLabel="Flight Study"
-            compact
-            decorative
-            sizes="360px"
-          />
-        </div>
+      {/* Upper Band: Ecology & Flight + Wing Annotation (left) & Flight Cutout (right) */}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <div className="relative flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-3 pb-3 border-b border-ink/10">
+          {/* Left Column: Ecology & Flight + Italic Wing Annotation */}
+          <div className="relative z-20 flex flex-col justify-between gap-2 min-h-0">
+            <p className="font-sans text-[11px] xl:text-[11.5px] leading-[1.52] text-ink/90 line-clamp-6">
+              <strong className="font-semibold text-ink">
+                Ecology &amp; Flight.
+              </strong>{" "}
+              {bird.detailedDescription}
+            </p>
 
-        {/* Perched Specimen Bottom-Left */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 -left-2 z-10 h-[42%] w-[24%]"
-        >
-          <CutoutSlot
-            birdSlug={bird.slug}
-            birdName={bird.commonName}
-            role="vignette-2"
-            pose="standing"
-            slotLabel="Perched"
-            compact
-            decorative
-            sizes="160px"
-          />
-        </div>
+            <div className="hidden sm:block pointer-events-none max-w-[195px]">
+              <p className="font-display italic text-[11.5px] leading-[1.3] text-ink/70">
+                {bird.number === 1
+                  ? "Broad rounded primaries power rapid downhill glides across steep Himalayan ravines."
+                  : clampWords(bird.fieldMarks || bird.physical.plumage, 12)}
+              </p>
+              <svg
+                width="108"
+                height="14"
+                viewBox="0 0 108 14"
+                fill="none"
+                aria-hidden="true"
+                className="mt-1 text-ink/40"
+              >
+                <path
+                  d="M1 3 L78 3 L100 11"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                />
+                <circle cx="100" cy="11" r="2.2" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
 
-        {/* Rear / Back View Bottom-Right */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 -right-2 z-10 h-[26%] w-[20%]"
-        >
-          <CutoutSlot
-            birdSlug={bird.slug}
-            birdName={bird.commonName}
-            role="vignette-1"
-            pose="perched"
-            slotLabel="Rear View"
-            compact
-            decorative
-            sizes="140px"
-          />
-        </div>
-
-        {/* Wing Annotation */}
-        <div className="hidden sm:block pointer-events-none absolute left-0 top-[35%] z-20 max-w-[180px]">
-          <p className="font-display italic text-[11px] leading-[1.28] text-ink/75">
-            {bird.number === 1
-              ? "Broad rounded primaries power rapid downhill glides across steep ravines."
-              : clampWords(bird.fieldMarks || bird.physical.plumage, 12)}
-          </p>
-          <svg
-            width="92"
-            height="14"
-            viewBox="0 0 92 14"
-            fill="none"
+          {/* Right Column: Flight Study Cutout */}
+          <div
             aria-hidden="true"
-            className="mt-0.5 text-ink/40"
+            className="pointer-events-none relative z-10 min-h-[140px] sm:min-h-0 -mt-2 -mr-3 -mb-1"
           >
-            <path d="M2 3 L66 3 L86 11" stroke="currentColor" strokeWidth="0.9" />
-            <circle cx="86" cy="11" r="2.2" fill="currentColor" />
-          </svg>
+            <CutoutSlot
+              birdSlug={bird.slug}
+              birdName={bird.commonName}
+              role="flight"
+              pose="soaring"
+              slotLabel="Flight Study"
+              compact
+              decorative
+              sizes="360px"
+            />
+          </div>
         </div>
 
-        {/* Top-Left Ecology & Flight */}
-        <div className="relative z-20 sm:w-[54%] self-start pr-2">
-          <p className="font-sans text-[11px] xl:text-[11.4px] leading-[1.48] text-ink">
-            <strong className="font-semibold text-forest">
-              Ecology &amp; Flight.
-            </strong>{" "}
-            {bird.detailedDescription}
-          </p>
-        </div>
+        {/* Lower Band: Perched Cutout (left) + Foraging/Breeding/Conservation (center) + Rear Cutout (bottom-right) */}
+        <div className="relative flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-[22%_minmax(0,1fr)_20%] gap-3 pt-3 pb-1 items-stretch">
+          {/* Left: Perched Specimen */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden sm:block relative z-10 -ml-2 my-auto h-[92%] w-full"
+          >
+            <CutoutSlot
+              birdSlug={bird.slug}
+              birdName={bird.commonName}
+              role="vignette-2"
+              pose="standing"
+              slotLabel="Perched"
+              compact
+              decorative
+              sizes="160px"
+            />
+          </div>
 
-        {/* Mid-Right Dark Pine Card */}
-        <div className="relative z-20 sm:w-[56%] self-end bg-[#0B1912]/84 px-4 py-2.5 text-paper">
-          <p className="font-sans text-[10.8px] leading-[1.46] text-paper/95">
-            <strong className="font-semibold text-ochre-light">Foraging.</strong>{" "}
-            {bird.dietBehaviour}
-          </p>
-        </div>
+          {/* Center: Clean Stacked Editorial Notes */}
+          <div className="relative z-20 flex flex-col justify-between gap-2.5 min-h-0 py-0.5">
+            <p className="font-sans text-[10.8px] xl:text-[11.2px] leading-[1.5] text-ink/90 line-clamp-4">
+              <strong className="font-semibold text-ink">Foraging.</strong>{" "}
+              {bird.dietBehaviour}
+            </p>
+            <p className="font-sans text-[10.8px] xl:text-[11.2px] leading-[1.5] text-ink/90 line-clamp-3">
+              <strong className="font-semibold text-ink">Breeding.</strong>{" "}
+              {bird.breedingSeason}
+            </p>
+            <p className="font-sans text-[10.8px] xl:text-[11.2px] leading-[1.5] text-ink/90 line-clamp-3">
+              <strong className="font-semibold text-ink">Conservation.</strong>{" "}
+              {bird.conservationNotes}
+            </p>
+          </div>
 
-        {/* Lower-Center Breeding & Conservation */}
-        <div className="relative z-20 sm:w-[60%] self-center sm:ml-8 space-y-2 pb-1">
-          <p className="font-sans text-[10.6px] leading-[1.45] text-ink">
-            <strong className="font-semibold text-forest">Breeding.</strong>{" "}
-            {bird.breedingSeason}
-          </p>
-          <p className="font-sans text-[10.6px] leading-[1.45] text-ink">
-            <strong className="font-semibold text-forest">Conservation.</strong>{" "}
-            {bird.conservationNotes}
-          </p>
+          {/* Bottom-Right: Rear / Back View */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden sm:block relative z-10 self-end -mr-2 h-[66%] w-full"
+          >
+            <CutoutSlot
+              birdSlug={bird.slug}
+              birdName={bird.commonName}
+              role="vignette-1"
+              pose="perched"
+              slotLabel="Rear View"
+              compact
+              decorative
+              sizes="140px"
+            />
+          </div>
         </div>
       </div>
 

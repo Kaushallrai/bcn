@@ -149,7 +149,8 @@ export const FOOTER_CONSERVATION_LINKS: FooterLinkItem[] = [
   { label: "About BCN", href: "/about" },
   { label: "Nepal's Birds", href: "/birds" },
   { label: "Projects & IBAs", href: "/our-work" },
-  { label: "News & Publications", href: "/news-publications" },
+  { label: "News & Dispatches", href: "/news" },
+  { label: "Publications", href: "/publications" },
 ];
 
 export const FOOTER_PARTICIPATE_LINKS: FooterLinkItem[] = [

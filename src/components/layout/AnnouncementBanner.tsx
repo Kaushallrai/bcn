@@ -37,8 +37,8 @@ const ALLOWED_BANNER_PATHS = [
   "/",
   "/shop",
   "/contact",
-  "/news-publications",
   "/news",
+  "/publications",
   "/get-involved",
 ] as const;
 

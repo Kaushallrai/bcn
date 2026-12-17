@@ -21,8 +21,8 @@ const LEFT_NAV = [
   { label: "About", href: "/about" },
   { label: "Birds", href: "/birds" },
   { label: "Projects", href: "/our-work" },
-  { label: "News", href: "/news-publications" },
-  { label: "Publications", href: "/news-publications?type=publications" },
+  { label: "News", href: "/news" },
+  { label: "Publications", href: "/publications" },
 ] as const;
 
 const RIGHT_NAV = [

@@ -519,7 +519,7 @@ export function ProjectMorphingModalContent({
                       </p>
 
                       <Link
-                        href="/news-publications"
+                        href="/news"
                         onClick={() => setIsOpen(false)}
                         className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-forest underline underline-offset-4 hover:text-[#C87D32] transition-colors"
                       >
