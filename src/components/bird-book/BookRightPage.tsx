@@ -1,644 +1,896 @@
 "use client";
 
 import { memo } from "react";
-import Image from "next/image";
 import { MapPin } from "lucide-react";
 import type { BirdBookEntry } from "@/data/birdBookData";
-import { getSpreadBlueprint } from "@/components/bird-book/BookLeftPage";
 import { BirdCallPlayer } from "@/components/bird-book/BirdCallPlayer";
 import { cn } from "@/lib/utils";
+import {
+  BirdBadge,
+  CrossGutterCutoutSlot,
+  CutoutSlot,
+  ElevationBar,
+  LeaderNote,
+  MapLink,
+  StatusLine,
+} from "@/components/bird-book/BookTemplateParts";
+import {
+  buildAnnotations,
+  buildFlightStages,
+  clampWords,
+  cleanMetric,
+  formatShortSites,
+  getRelatedSpecies,
+  getSpeciesTemplate,
+  STATUS_META,
+} from "@/components/bird-book/bookTemplates";
 
 interface BookRightPageProps {
   bird: BirdBookEntry;
   isMapOpen: boolean;
   onToggleMap: () => void;
+  onSelectSpecies?: (index: number) => void;
 }
 
-const STATUS_DOT: Record<string, string> = {
-  CR: "bg-crimson",
-  EN: "bg-[#B85428]",
-  VU: "bg-ochre",
-  NT: "bg-[#4A6B82]",
-  LC: "bg-forest",
-  RE: "bg-[#4A4A4A]",
-};
-
-function RightSpineShadow({ dark: _dark }: { dark?: boolean } = {}) {
-  void _dark;
-  return null;
-}
-
-function SpeciesStatsRow({
-  bird,
-  dark = false,
-}: {
-  bird: BirdBookEntry;
-  dark?: boolean;
-}) {
-  const items = [
-    { label: "Length", value: bird.physical.length.replace(" to ", "–") },
-    { label: "Wingspan", value: bird.physical.wingspan.replace(" to ", "–") },
-    { label: "Weight", value: bird.physical.weight.replace(" to ", "–") },
-    { label: "Elevation", value: bird.elevationRange.replace(" to ", "–") },
-  ];
-
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-2 sm:grid-cols-5 gap-x-2.5 gap-y-1.5 border-y py-2 tabular-nums shrink-0",
-        dark ? "border-parchment/18" : "border-ink/12"
-      )}
-    >
-      {items.map((item) => (
-        <div key={item.label} className="min-w-0">
-          <p
-            className={cn(
-              "font-mono text-[8px] uppercase tracking-[0.14em]",
-              dark ? "text-parchment/65" : "text-mist"
-            )}
-          >
-            {item.label}
-          </p>
-          <p
-            className={cn(
-              "font-sans text-[11px] font-medium truncate",
-              dark ? "text-paper" : "text-ink"
-            )}
-          >
-            {item.value}
-          </p>
-        </div>
-      ))}
-
-      <div className="min-w-0">
-        <p
-          className={cn(
-            "font-mono text-[8px] uppercase tracking-[0.14em]",
-            dark ? "text-parchment/65" : "text-mist"
-          )}
-        >
-          IUCN
-        </p>
-        <p
-          className={cn(
-            "inline-flex items-center gap-1.5 font-sans text-[11px] font-medium truncate",
-            dark ? "text-paper" : "text-ink"
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "h-1.5 w-1.5 shrink-0 rounded-full",
-              STATUS_DOT[bird.conservationStatus] ?? STATUS_DOT.LC
-            )}
-          />
-          <span>{bird.conservationStatus}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function MinimalFooter({
-  bird,
-  isMapOpen,
-  onToggleMap,
-  dark = false,
-}: BookRightPageProps & { dark?: boolean }) {
-  return (
-    <footer className="relative z-20 shrink-0 pt-2 flex items-center justify-between gap-3">
-      <BirdCallPlayer
-        key={bird.slug}
-        birdSlug={bird.slug}
-        birdName={bird.commonName}
-        callProfile={bird.callProfile}
-        tone={dark ? "dark" : "light"}
-      />
-
-      <button
-        type="button"
-        onClick={onToggleMap}
-        aria-expanded={isMapOpen}
-        aria-controls="nepal-distribution-map-insert"
-        className={cn(
-          "inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] transition-colors underline-offset-4 hover:underline shrink-0",
-          dark
-            ? isMapOpen
-              ? "text-ochre-light underline"
-              : "text-paper/90 hover:text-ochre-light"
-            : isMapOpen
-              ? "text-ochre underline"
-              : "text-ink/85 hover:text-ochre"
-        )}
-      >
-        <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span>{isMapOpen ? "Close Map" : "Distribution Map"}</span>
-      </button>
-    </footer>
-  );
-}
-
-function FullMonographProseColumns({ bird }: { bird: BirdBookEntry }) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
-      <div className="space-y-2.5">
-        <p className="font-sans text-[12px] leading-[1.56] text-[#222D27]">
-          <strong className="font-semibold text-forest">Ecology.</strong>{" "}
-          {bird.detailedDescription}
-        </p>
-        <p className="font-sans text-[11.5px] leading-[1.54] text-[#35413A]">
-          <strong className="font-semibold text-forest">Foraging.</strong>{" "}
-          {bird.dietBehaviour}
-        </p>
-      </div>
-
-      <div className="space-y-2.5">
-        <p className="font-sans text-[11.5px] leading-[1.54] text-[#35413A]">
-          <strong className="font-semibold text-forest">Breeding.</strong>{" "}
-          {bird.breedingSeason}
-        </p>
-        <p className="font-sans text-[11.5px] leading-[1.54] text-[#35413A]">
-          <strong className="font-semibold text-forest">Conservation.</strong>{" "}
-          {bird.conservationNotes}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function BookRightPageInner({
+/* ============================================================================
+ * TEMPLATE 0: "photo-light" Right Page (Layered 3-Cutout Monograph + Zero-Overlap Footer)
+ * Preserves the exact signature Himalayan Monal right page while keeping clean
+ * clearance above the 5-col biometrics bar & audio footer.
+ * ========================================================================== */
+function PhotoLightRight({
   bird,
   isMapOpen,
   onToggleMap,
 }: BookRightPageProps) {
-  const { composition } = bird;
-  const blueprint = getSpreadBlueprint(bird);
   const pageNum = String(bird.rightPageNumber).padStart(3, "0");
+  const statusMeta = STATUS_META[bird.conservationStatus] ?? STATUS_META.LC;
 
-  /* =========================================================================
-     TEMPLATE 1A (CUTOUT-ENABLED): LAYERED ASYMMETRIC CUTOUT ENCYCLOPEDIA
-     3 varied-size transparent cutouts placed organically across the canvas
-     (BIG flying monochrome top-right, MEDIUM perched bottom-left, SMALL rear
-     accent bottom-right) passing softly behind 3 flow-staggered borderless
-     glass prose cards so text NEVER overlaps text!
-     ========================================================================= */
-  if (
-    composition.hasTransparentCutouts &&
-    composition.leftCutoutImage &&
-    composition.leftBackCutoutImage &&
-    composition.leftFlightBwCutoutImage
-  ) {
-    return (
-      <article
-        aria-label={`Right page: ${bird.commonName} anatomy, ecology, and stats`}
-        className="relative flex h-full w-full flex-col justify-between gap-2.5 overflow-hidden bg-paper text-ink px-6 py-5 sm:px-7 sm:py-5"
-      >
-        <RightSpineShadow />
+  const stats = [
+    { label: "Length", value: cleanMetric(bird.physical.length) },
+    { label: "Wingspan", value: cleanMetric(bird.physical.wingspan) },
+    { label: "Weight", value: cleanMetric(bird.physical.weight) },
+    { label: "Elevation", value: cleanMetric(bird.elevationRange) },
+  ];
 
-        {/* Running Folio */}
-        <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
-          <span>Birds of Nepal · {bird.scientificName}</span>
-          <span className="tabular-nums font-semibold text-ink/85">
-            {pageNum}
-          </span>
-        </div>
-
-        {/* Layered Organic Stage: Varied-Size Cutouts (z-10) + Flow-Staggered Prose (z-20) */}
-        <div className="relative flex-1 min-h-0 flex flex-col justify-between gap-2 py-0.5">
-          {/* BIG Cutout — Monochrome Flight Study Bleeding Off Top-Right Edge */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-9 -right-8 z-10 h-[56%] w-[64%]"
-          >
-            <Image
-              src={composition.leftFlightBwCutoutImage}
-              alt=""
-              fill
-              priority
-              sizes="380px"
-              className="object-contain object-right-top opacity-95"
-            />
-          </div>
-
-          {/* MEDIUM Cutout — Sculptural Perched Specimen Bottom-Left */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 -left-3 z-10 h-[44%] w-[25%]"
-          >
-            <Image
-              src={composition.leftCutoutImage}
-              alt=""
-              fill
-              priority
-              sizes="165px"
-              className="object-contain object-left-bottom drop-shadow-[0_10px_18px_rgba(19,26,22,0.14)]"
-            />
-          </div>
-
-          {/* SMALL Accent Cutout — Rear Plumage & White Rump Patch Bottom-Right */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-1 -right-2 z-10 h-[28%] w-[21%]"
-          >
-            <Image
-              src={composition.leftBackCutoutImage}
-              alt=""
-              fill
-              sizes="140px"
-              className="object-contain object-right-bottom drop-shadow-[0_8px_14px_rgba(19,26,22,0.12)]"
-            />
-          </div>
-
-          {/* Floating Wing Annotation (out of flex flow so it adds 0px height and never shifts blocks) */}
-          <div className="hidden sm:block pointer-events-none absolute left-0 top-[37%] z-20 max-w-[185px]">
-            <p className="font-display italic text-[11.5px] leading-[1.3] text-ink/75">
-              Broad rounded primaries power rapid downhill glides across steep ravines.
-            </p>
-            <svg
-              width="92"
-              height="14"
-              viewBox="0 0 92 14"
-              fill="none"
-              aria-hidden="true"
-              className="mt-0.5 text-ink/40"
-            >
-              <path
-                d="M2 3 L66 3 L86 11"
-                stroke="currentColor"
-                strokeWidth="0.9"
-              />
-              <circle cx="86" cy="11" r="2.2" fill="currentColor" />
-            </svg>
-          </div>
-
-          {/* Text Block 1 — Top-Left: Clean book-style prose directly on archival paper */}
-          <div className="relative z-20 sm:w-[54%] self-start pr-2">
-            <p className="font-sans text-[12px] leading-[1.54] text-ink">
-              <strong className="font-semibold text-forest">
-                Ecology &amp; Flight.
-              </strong>{" "}
-              {bird.detailedDescription}
-            </p>
-          </div>
-
-          {/* Text Block 2 — Mid-Right: High-contrast dark frosted glass card over monochrome wing */}
-          <div className="relative z-20 sm:w-[56%] self-end bg-[#0B1912]/82 px-4 py-2.5 text-paper">
-            <p className="font-sans text-[11.5px] leading-[1.52] text-paper/95">
-              <strong className="font-semibold text-ochre-light">
-                Foraging.
-              </strong>{" "}
-              {bird.dietBehaviour}
-            </p>
-          </div>
-
-          {/* Text Block 3 — Lower-Center: Pure unboxed book-style prose clearly separated from cutouts & stats */}
-          <div className="relative z-20 sm:w-[62%] self-center sm:ml-12 space-y-3 pb-2.5">
-            <p className="font-sans text-[11.5px] leading-[1.52] text-ink">
-              <strong className="font-semibold text-forest">Breeding.</strong>{" "}
-              {bird.breedingSeason}
-            </p>
-            <p className="font-sans text-[11.5px] leading-[1.52] text-ink">
-              <strong className="font-semibold text-forest">Conservation.</strong>{" "}
-              {bird.conservationNotes}
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom 5-Col Stats + Expanded Waveform Player + Distribution Map Link */}
-        <div className="relative z-20 space-y-1 shrink-0">
-          <SpeciesStatsRow bird={bird} />
-          <MinimalFooter
-            bird={bird}
-            isMapOpen={isMapOpen}
-            onToggleMap={onToggleMap}
-          />
-        </div>
-      </article>
-    );
-  }
-
-  /* =========================================================================
-     TEMPLATE 1B: `photo-light` RIGHT (Archival Paper Encyclopedia)
-     ========================================================================= */
-  if (blueprint === "photo-light") {
-    return (
-      <article
-        aria-label={`Right page: ${bird.commonName} natural history`}
-        className="relative flex h-full w-full flex-col justify-between gap-3 overflow-hidden bg-paper text-ink px-6 py-5 sm:px-7 sm:py-5"
-      >
-        <RightSpineShadow />
-
-        <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
-          <span>Birds of Nepal · {bird.scientificName}</span>
-          <span className="tabular-nums font-semibold text-ink/85">
-            {pageNum}
-          </span>
-        </div>
-
-        <div className="relative z-20 h-[34%] min-h-[175px] overflow-hidden bg-parchment-deep shrink-0">
-          <Image
-            src={composition.rightHeroImage}
-            alt={`${bird.commonName} field observation`}
-            fill
-            sizes="580px"
-            className="object-cover"
-            style={{
-              objectPosition: composition.rightHeroPosition ?? "center 28%",
-            }}
-          />
-        </div>
-
-        <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-center">
-          <FullMonographProseColumns bird={bird} />
-        </div>
-
-        <div className="relative z-20 space-y-1 shrink-0">
-          <SpeciesStatsRow bird={bird} />
-          <MinimalFooter
-            bird={bird}
-            isMapOpen={isMapOpen}
-            onToggleMap={onToggleMap}
-          />
-        </div>
-      </article>
-    );
-  }
-
-  /* =========================================================================
-     TEMPLATE 2: `stone-panorama` RIGHT (#EAE5D9 matching Left Page)
-     Seamless cross-gutter panoramic right half with generous 12px prose
-     above and below, 5-col stats, and minimal footer. Zero overlap!
-     ========================================================================= */
-  if (blueprint === "stone-panorama") {
-    return (
-      <article
-        aria-label={`Right page: ${bird.commonName} natural history`}
-        className="relative grid h-full w-full grid-rows-[auto_1fr_auto] overflow-hidden bg-parchment-deep text-ink"
-      >
-        <RightSpineShadow />
-
-        {/* Top Row: Folio + Full Ecology */}
-        <div className="relative z-20 px-6 pt-4 pb-3 sm:px-7 sm:pt-5 space-y-2 shrink-0">
-          <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
-            <span>Birds of Nepal</span>
-            <span className="tabular-nums font-semibold text-ink/85">
-              {pageNum}
-            </span>
-          </div>
-          <p className="font-sans text-[12px] leading-[1.56] text-[#222D27]">
-            <strong className="font-semibold text-forest">Ecology.</strong>{" "}
-            {bird.detailedDescription}
-          </p>
-        </div>
-
-        {/* Middle 1fr: Seamless Right Half of Cross-Gutter Panorama */}
-        <div className="relative z-20 w-full h-full min-h-[200px] overflow-hidden bg-canopy-mid">
-          <div className="relative h-full w-[200%] -left-full">
-            <Image
-              src={composition.panoramicImage}
-              alt={`${bird.commonName} panoramic spread (right half)`}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 1320px"
-              className="object-cover"
-              style={{ objectPosition: "center 38%" }}
-            />
-          </div>
-          <div className="absolute bottom-3 left-10 right-5 z-10 bg-[#0B1912]/64 px-4 py-2.5 text-paper">
-            <p className="font-sans text-[11.5px] leading-[1.5] text-paper/95">
-              <strong className="font-semibold text-ochre-light">
-                Foraging.
-              </strong>{" "}
-              {bird.dietBehaviour}
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom Row: Breeding + Conservation + Stats + Minimal Footer */}
-        <div className="relative z-20 px-6 py-4 sm:px-7 sm:py-4 space-y-2.5 shrink-0">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <p className="font-sans text-[11.5px] leading-[1.52] text-[#35413A]">
-              <strong className="font-semibold text-forest">Breeding.</strong>{" "}
-              {bird.breedingSeason}
-            </p>
-            <p className="font-sans text-[11.5px] leading-[1.52] text-[#35413A]">
-              <strong className="font-semibold text-forest">Conservation.</strong>{" "}
-              {bird.conservationNotes}
-            </p>
-          </div>
-          <SpeciesStatsRow bird={bird} />
-          <MinimalFooter
-            bird={bird}
-            isMapOpen={isMapOpen}
-            onToggleMap={onToggleMap}
-          />
-        </div>
-      </article>
-    );
-  }
-
-  /* =========================================================================
-     TEMPLATE 3: `dark-light-mosaic` RIGHT (Warm Parchment #F5F2EB)
-     Single crisp upper specimen photo (33% height) + generous 12px 2-column
-     book prose + 5-col stats + minimal footer. Zero overlap!
-     ========================================================================= */
-  if (blueprint === "dark-light-mosaic") {
-    return (
-      <article
-        aria-label={`Right page: ${bird.commonName} natural history`}
-        className="relative flex h-full w-full flex-col justify-between gap-3 overflow-hidden bg-parchment text-ink px-6 py-5 sm:px-7 sm:py-5"
-      >
-        <RightSpineShadow />
-
-        <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
-          <span>Birds of Nepal · {bird.scientificName}</span>
-          <span className="tabular-nums font-semibold text-ink/85">
-            {pageNum}
-          </span>
-        </div>
-
-        <div className="relative z-20 h-[33%] min-h-[175px] overflow-hidden bg-parchment-deep shrink-0">
-          <Image
-            src={composition.rightHeroImage}
-            alt={`${bird.commonName} portrait`}
-            fill
-            sizes="580px"
-            className="object-cover"
-            style={{
-              objectPosition: composition.rightHeroPosition ?? "center 28%",
-            }}
-          />
-        </div>
-
-        <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-center">
-          <FullMonographProseColumns bird={bird} />
-        </div>
-
-        <div className="relative z-20 space-y-1 shrink-0">
-          <SpeciesStatsRow bird={bird} />
-          <MinimalFooter
-            bird={bird}
-            isMapOpen={isMapOpen}
-            onToggleMap={onToggleMap}
-          />
-        </div>
-      </article>
-    );
-  }
-
-  /* =========================================================================
-     TEMPLATE 4 & 5 RIGHT: FULL-BLEED PHOTO + FLOW-STAGGERED GLASS POCKETS
-     (`moss-photo-ribbon` & `light-dark-split`)
-     Uses normal flex-column flow with staggered self-start / self-end pockets
-     so text is 100% IMPOSSIBLE to overlap, at crisp 12px readable book size!
-     ========================================================================= */
-  if (blueprint === "moss-photo-ribbon" || blueprint === "light-dark-split") {
-    const alignFirstRight = blueprint === "light-dark-split";
-
-    return (
-      <article
-        aria-label={`Right page: ${bird.commonName} natural history`}
-        className="relative flex h-full w-full flex-col justify-between gap-3 overflow-hidden bg-canopy text-paper px-6 py-5 sm:px-7 sm:py-5"
-      >
-        <RightSpineShadow dark />
-
-        <Image
-          src={composition.rightHeroImage}
-          alt={`${bird.commonName} full-bleed field photograph`}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 680px"
-          className="object-cover"
-          style={{
-            objectPosition: composition.rightHeroPosition ?? "52% 28%",
-          }}
-        />
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 45%, rgba(11,25,18,0.1) 14%, rgba(11,25,18,0.62) 88%)",
-          }}
-        />
-
-        {/* Row 1: Running Folio */}
-        <div className="relative z-20 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-paper/85 shrink-0">
-          <span>Birds of Nepal</span>
-          <span className="tabular-nums font-semibold text-paper">
-            {pageNum}
-          </span>
-        </div>
-
-        {/* Row 2: Staggered Ecology Pocket (12px) */}
-        <div
-          className={cn(
-            "relative z-20 sm:w-[74%] bg-[#0B1912]/66 px-4 py-3 text-paper",
-            alignFirstRight ? "self-end sm:text-right" : "self-start"
-          )}
-        >
-          <p className="font-sans text-[12px] leading-[1.56] text-paper/95">
-            <strong className="font-semibold text-ochre-light">Ecology.</strong>{" "}
-            {bird.detailedDescription}
-          </p>
-        </div>
-
-        {/* Row 3: Opposite-Side Foraging Pocket (11.5px) */}
-        <div
-          className={cn(
-            "relative z-20 sm:w-[68%] bg-[#0B1912]/66 px-4 py-2.5 text-paper",
-            alignFirstRight ? "self-start" : "self-end sm:text-right"
-          )}
-        >
-          <p className="font-sans text-[11.5px] leading-[1.52] text-paper/92">
-            <strong className="font-semibold text-ochre-light">
-              Foraging.
-            </strong>{" "}
-            {bird.dietBehaviour}
-          </p>
-        </div>
-
-        {/* Row 4: Side-by-Side Breeding & Conservation Pockets (Zero Overlap) */}
-        <div className="relative z-20 grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
-          <div className="bg-[#0B1912]/66 px-3.5 py-2.5 text-paper">
-            <p className="font-sans text-[11.5px] leading-[1.5] text-paper/92">
-              <strong className="font-semibold text-ochre-light">
-                Breeding.
-              </strong>{" "}
-              {bird.breedingSeason}
-            </p>
-          </div>
-          <div className="bg-[#0B1912]/66 px-3.5 py-2.5 text-paper">
-            <p className="font-sans text-[11.5px] leading-[1.5] text-paper/92">
-              <strong className="font-semibold text-ochre-light">
-                Conservation.
-              </strong>{" "}
-              {bird.conservationNotes}
-            </p>
-          </div>
-        </div>
-
-        {/* Row 5: Borderless Glass Stats + Minimal Footer */}
-        <div className="relative z-20 bg-[#0B1912]/72 px-4 py-2.5 shrink-0">
-          <SpeciesStatsRow bird={bird} dark />
-          <MinimalFooter
-            bird={bird}
-            isMapOpen={isMapOpen}
-            onToggleMap={onToggleMap}
-            dark
-          />
-        </div>
-      </article>
-    );
-  }
-
-  /* =========================================================================
-     TEMPLATE 6: `linen-vertical` RIGHT (Archival Paper Encyclopedia)
-     Single crisp upper wildlife photo (34% height) + generous 12px 2-column
-     monograph prose + 5-col stats + minimal footer.
-     ========================================================================= */
   return (
     <article
-      aria-label={`Right page: ${bird.commonName} natural history`}
-      className="relative flex h-full w-full flex-col justify-between gap-3 overflow-hidden bg-paper text-ink px-6 py-5 sm:px-7 sm:py-5"
+      aria-label={`Right page: ${bird.commonName} anatomy, ecology, and stats`}
+      className="relative flex h-full w-full flex-col justify-between gap-2 overflow-hidden bg-paper text-ink px-6 py-5 sm:px-7 sm:py-5"
     >
-      <RightSpineShadow />
-
-      <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
+      {/* Running Folio */}
+      <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
         <span>Birds of Nepal · {bird.scientificName}</span>
         <span className="tabular-nums font-semibold text-ink/85">
           {pageNum}
         </span>
       </div>
 
-      <div className="relative z-20 h-[34%] min-h-[175px] overflow-hidden bg-parchment-deep shrink-0">
-        <Image
-          src={composition.rightHeroImage}
-          alt={`${bird.commonName} portrait`}
-          fill
-          sizes="580px"
-          className="object-cover"
-          style={{
-            objectPosition: composition.rightHeroPosition ?? "center 28%",
-          }}
-        />
+      {/* Layered Organic Stage: 3 Varied Cutout Slots (z-10) + Staggered Prose (z-20) */}
+      <div className="relative flex-1 min-h-0 flex flex-col justify-between gap-2 py-0.5">
+        {/* Flight Study Top-Right */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -right-6 z-10 h-[50%] w-[58%]"
+        >
+          <CutoutSlot
+            birdSlug={bird.slug}
+            birdName={bird.commonName}
+            role="flight"
+            pose="soaring"
+            slotLabel="Flight Study"
+            compact
+            decorative
+            sizes="360px"
+          />
+        </div>
+
+        {/* Perched Specimen Bottom-Left */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 -left-2 z-10 h-[42%] w-[24%]"
+        >
+          <CutoutSlot
+            birdSlug={bird.slug}
+            birdName={bird.commonName}
+            role="vignette-2"
+            pose="standing"
+            slotLabel="Perched"
+            compact
+            decorative
+            sizes="160px"
+          />
+        </div>
+
+        {/* Rear / Back View Bottom-Right */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1 -right-2 z-10 h-[26%] w-[20%]"
+        >
+          <CutoutSlot
+            birdSlug={bird.slug}
+            birdName={bird.commonName}
+            role="vignette-1"
+            pose="perched"
+            slotLabel="Rear View"
+            compact
+            decorative
+            sizes="140px"
+          />
+        </div>
+
+        {/* Wing Annotation */}
+        <div className="hidden sm:block pointer-events-none absolute left-0 top-[35%] z-20 max-w-[180px]">
+          <p className="font-display italic text-[11px] leading-[1.28] text-ink/75">
+            {bird.number === 1
+              ? "Broad rounded primaries power rapid downhill glides across steep ravines."
+              : clampWords(bird.fieldMarks || bird.physical.plumage, 12)}
+          </p>
+          <svg
+            width="92"
+            height="14"
+            viewBox="0 0 92 14"
+            fill="none"
+            aria-hidden="true"
+            className="mt-0.5 text-ink/40"
+          >
+            <path d="M2 3 L66 3 L86 11" stroke="currentColor" strokeWidth="0.9" />
+            <circle cx="86" cy="11" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+
+        {/* Top-Left Ecology & Flight */}
+        <div className="relative z-20 sm:w-[54%] self-start pr-2">
+          <p className="font-sans text-[11px] xl:text-[11.4px] leading-[1.48] text-ink">
+            <strong className="font-semibold text-forest">
+              Ecology &amp; Flight.
+            </strong>{" "}
+            {bird.detailedDescription}
+          </p>
+        </div>
+
+        {/* Mid-Right Dark Pine Card */}
+        <div className="relative z-20 sm:w-[56%] self-end bg-[#0B1912]/84 px-4 py-2.5 text-paper">
+          <p className="font-sans text-[10.8px] leading-[1.46] text-paper/95">
+            <strong className="font-semibold text-ochre-light">Foraging.</strong>{" "}
+            {bird.dietBehaviour}
+          </p>
+        </div>
+
+        {/* Lower-Center Breeding & Conservation */}
+        <div className="relative z-20 sm:w-[60%] self-center sm:ml-8 space-y-2 pb-1">
+          <p className="font-sans text-[10.6px] leading-[1.45] text-ink">
+            <strong className="font-semibold text-forest">Breeding.</strong>{" "}
+            {bird.breedingSeason}
+          </p>
+          <p className="font-sans text-[10.6px] leading-[1.45] text-ink">
+            <strong className="font-semibold text-forest">Conservation.</strong>{" "}
+            {bird.conservationNotes}
+          </p>
+        </div>
       </div>
 
-      <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-center">
-        <FullMonographProseColumns bird={bird} />
-      </div>
+      {/* Bottom 5-Col Stats + Waveform Player + Distribution Map Link */}
+      <div className="relative z-20 space-y-1 shrink-0 bg-paper/95">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-2.5 gap-y-1 border-y border-ink/12 py-1.5 tabular-nums">
+          {stats.map((item) => (
+            <div key={item.label} className="min-w-0">
+              <p className="font-mono text-[7.8px] uppercase tracking-[0.14em] text-mist">
+                {item.label}
+              </p>
+              <p className="font-sans text-[10.5px] font-medium text-ink truncate">
+                {item.value}
+              </p>
+            </div>
+          ))}
+          <div className="min-w-0">
+            <p className="font-mono text-[7.8px] uppercase tracking-[0.14em] text-mist">
+              IUCN
+            </p>
+            <p className="inline-flex items-center gap-1.5 font-sans text-[10.5px] font-medium text-ink truncate">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: statusMeta.dot }}
+              />
+              <span>{bird.conservationStatus}</span>
+            </p>
+          </div>
+        </div>
 
-      <div className="relative z-20 space-y-1 shrink-0">
-        <SpeciesStatsRow bird={bird} />
-        <MinimalFooter
-          bird={bird}
-          isMapOpen={isMapOpen}
-          onToggleMap={onToggleMap}
-        />
+        <footer className="pt-1 flex items-center justify-between gap-3">
+          <BirdCallPlayer
+            key={bird.slug}
+            birdSlug={bird.slug}
+            birdName={bird.commonName}
+            callProfile={bird.callProfile}
+            tone="light"
+          />
+          <button
+            type="button"
+            onClick={onToggleMap}
+            aria-expanded={isMapOpen}
+            aria-controls="nepal-distribution-map-insert"
+            className={cn(
+              "cursor-pointer inline-flex min-h-[36px] lg:min-h-0 items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] transition-colors underline-offset-4 hover:underline shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              isMapOpen ? "text-ochre underline" : "text-ink/85 hover:text-ochre"
+            )}
+          >
+            <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{isMapOpen ? "Close Map" : "Distribution Map"}</span>
+          </button>
+        </footer>
       </div>
     </article>
   );
+}
+
+/* ============================================================================
+ * TEMPLATE 1: "portrait-sisters" (Ref: "14 La grive litorne" + "Les 3 sœurs")
+ * Pure white paper (~69%) + full-height warm ochre sidebar (#E0AC3D, ~31%)
+ * ========================================================================== */
+function PortraitSistersRight({
+  bird,
+  isMapOpen,
+  onToggleMap,
+  onSelectSpecies,
+}: BookRightPageProps) {
+  const related = getRelatedSpecies(bird);
+
+  return (
+    <article
+      aria-label={`Right page: ${bird.commonName} diet and related species`}
+      className="relative flex h-full w-full overflow-hidden bg-[#FCFCFA] text-[#171A17]"
+    >
+      <CrossGutterCutoutSlot bird={bird} pageSide="right" mode="portrait" />
+
+      <div className="relative z-20 grid h-full w-full grid-cols-1 sm:grid-cols-[1fr_31%]">
+        {/* MAIN PURE WHITE CANVAS (~69%) */}
+        <div className="relative flex h-full min-w-0 flex-col justify-between pl-8 pr-4 pt-5 pb-5 sm:pl-9 sm:pr-5 sm:pt-5 sm:pb-5">
+          <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+            <span className="truncate">{bird.family}</span>
+            <span className="font-semibold text-[#171A17] tabular-nums">
+              {bird.rightPageNumber}
+            </span>
+          </div>
+
+          {/* Upper-Right Diet Note (strictly in right 52% clear of cross-gutter bird) */}
+          <div className="relative z-20 shrink-0 mt-2.5 flex justify-end">
+            <LeaderNote
+              label="Diet & Foraging"
+              detail={clampWords(bird.dietBehaviour, 22)}
+              direction="left"
+              className="w-full lg:w-[54%]"
+            />
+          </div>
+
+          {/* Mid-Right Secondary Vignette Slot + Behaviour & Breeding */}
+          <div className="relative z-20 flex-1 min-h-0 flex justify-end py-2">
+            <figure className="w-full lg:w-[54%] flex flex-col justify-between min-h-0 gap-1.5">
+              <div className="relative flex-1 min-h-[84px] w-full">
+                <CutoutSlot
+                  birdSlug={bird.slug}
+                  birdName={bird.commonName}
+                  role="vignette-2"
+                  pose="perched"
+                  slotLabel="Branch Vignette"
+                  ratioHint="Perched / Feeding"
+                  compact
+                  sizes="190px"
+                />
+              </div>
+              <figcaption className="shrink-0 space-y-0.5">
+                <p className="font-display italic text-[12.5px] font-semibold leading-tight text-[#171A17]">
+                  Behaviour &amp; Nesting
+                </p>
+                <p className="font-sans text-[9.2px] leading-[1.4] text-[#353C38]">
+                  {clampWords(
+                    bird.breedingSeason || bird.detailedDescription,
+                    24
+                  )}
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+
+          {/* Bottom Elevation + Call + Map */}
+          <div className="relative z-20 shrink-0 border-t border-[#171A17]/12 pt-1.5 space-y-1.5 bg-[#FCFCFA]/95">
+            <ElevationBar
+              minM={bird.minElevationM}
+              maxM={bird.maxElevationM}
+              rangeLabel={bird.elevationRange}
+              accent="#C88636"
+            />
+            <BirdCallPlayer
+              key={bird.slug}
+              birdSlug={bird.slug}
+              birdName={bird.commonName}
+              callProfile={bird.callProfile}
+              tone="light"
+            />
+            <MapLink isMapOpen={isMapOpen} onToggleMap={onToggleMap} />
+          </div>
+        </div>
+
+        {/* FULL-HEIGHT WARM OCHRE SIDEBAR ("3 Related Species") */}
+        <aside
+          aria-label="3 Related Species"
+          className="relative z-20 flex h-full flex-col justify-between bg-[#E0AC3D] px-3.5 py-5 text-[#171A17]"
+        >
+          <div className="shrink-0">
+            <h2 className="font-display text-[18px] xl:text-[20px] font-semibold leading-tight text-[#151816]">
+              3 Related Species
+            </h2>
+            <p className="mt-1 font-sans text-[9.2px] leading-[1.36] text-[#242119]/85">
+              Close Nepal relatives sharing {bird.family} traits and habitats.
+            </p>
+          </div>
+
+          <div className="my-2 flex flex-1 min-h-0 flex-col gap-2">
+            {related.map((rel) => {
+              const st = STATUS_META[rel.conservationStatus] ?? STATUS_META.LC;
+              return (
+                <button
+                  key={rel.slug}
+                  type="button"
+                  onClick={() => onSelectSpecies?.(rel.number - 1)}
+                  className="cursor-pointer group flex flex-1 min-h-0 flex-col items-center justify-between text-center px-0.5 py-0.5 transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+                >
+                  <span className="flex shrink-0 items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: st.dot }}
+                    />
+                    <span className="font-display italic text-[12px] font-semibold leading-tight text-[#151816] group-hover:underline">
+                      {rel.commonName}
+                    </span>
+                  </span>
+
+                  <div className="relative my-0.5 flex-1 min-h-[68px] w-full">
+                    <CutoutSlot
+                      birdSlug={rel.slug}
+                      birdName={rel.commonName}
+                      role="hero"
+                      pose="standing"
+                      slotLabel={rel.commonName}
+                      onOchre
+                      compact
+                      decorative
+                      sizes="150px"
+                    />
+                  </div>
+
+                  <span
+                    lang="ne"
+                    className="shrink-0 font-nepali text-[9.2px] text-[#2B2416]/90 truncate max-w-full"
+                  >
+                    {rel.nepaliName} · {cleanMetric(rel.elevationRange)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="shrink-0 border-t border-[#171A17]/22 pt-1.5 font-mono text-[7.8px] uppercase tracking-[0.14em] text-[#242119]/80">
+            {bird.catalogueCode} · {bird.family}
+          </div>
+        </aside>
+      </div>
+    </article>
+  );
+}
+
+/* ============================================================================
+ * TEMPLATE 2: "flight-spread" (Ref: "226 Le Vol des Oiseaux" Right)
+ * Stages 3 & 4 · wide soaring right half · outer-right notes · bottom diagram deck
+ * ========================================================================== */
+function FlightSpreadRight({
+  bird,
+  isMapOpen,
+  onToggleMap,
+  onSelectSpecies,
+}: BookRightPageProps) {
+  const stages = buildFlightStages(bird);
+  const notes = buildAnnotations(bird);
+  const related = getRelatedSpecies(bird);
+
+  return (
+    <article
+      aria-label={`Right page: ${bird.commonName} flight mechanics and ecology`}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-8 pr-6 pt-5 pb-5 sm:pl-10 sm:pr-8 sm:pt-5 sm:pb-5"
+    >
+      <CrossGutterCutoutSlot bird={bird} pageSide="right" mode="flight" />
+
+      {/* BAND 1 (Top 22%): Folio + Stages 3 & 4 */}
+      <div className="relative z-20 shrink-0 space-y-1.5">
+        <div className="flex items-center justify-between border-b border-[#171A17]/12 pb-1 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+          <span className="truncate">{bird.family} · Nepal Field Study</span>
+          <span className="font-semibold text-[#171A17] tabular-nums">
+            {bird.rightPageNumber}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-12 gap-2.5 border-b border-[#171A17]/10 pb-2">
+          <div className="col-span-6 flex flex-col gap-1">
+            <div className="relative h-[46px] w-full">
+              <CutoutSlot
+                birdSlug={bird.slug}
+                birdName={bird.commonName}
+                role="vignette-2"
+                pose="soaring"
+                slotLabel={`Stage 3 · ${stages[2].poseHint}`}
+                compact
+                sizes="150px"
+              />
+            </div>
+            <div className="flex items-start gap-1">
+              <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-mono text-[7.5px] font-bold text-white">
+                3
+              </span>
+              <p className="font-sans text-[8.6px] leading-[1.3] text-[#2C312E]">
+                <strong className="uppercase">{stages[2].title}:</strong>{" "}
+                {stages[2].caption}
+              </p>
+            </div>
+          </div>
+
+          <div className="col-span-6 flex flex-col justify-between gap-1 border-l border-[#171A17]/10 pl-2.5">
+            <div className="relative h-[46px] w-full">
+              <CutoutSlot
+                birdSlug={bird.slug}
+                birdName={bird.commonName}
+                role="hero"
+                pose="soaring"
+                slotLabel={`Stage 4 · ${stages[3].poseHint}`}
+                compact
+                sizes="150px"
+              />
+            </div>
+            <div className="flex items-start gap-1">
+              <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-mono text-[7.5px] font-bold text-white">
+                4
+              </span>
+              <p className="font-sans text-[8.6px] leading-[1.3] text-[#2C312E]">
+                <strong className="uppercase">{stages[3].title}:</strong>{" "}
+                {stages[3].caption}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* BAND 2 (Middle 44%): Outer-right stacked notes (visible on mobile + desktop) */}
+      <div className="relative z-20 flex flex-1 min-h-0 flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-2 py-2 lg:py-3">
+        <LeaderNote
+          label={notes.foraging.label}
+          detail={clampWords(notes.foraging.detail, 13)}
+          direction="left"
+          className="w-full lg:w-[33%] lg:max-w-[162px] text-left lg:text-right"
+        />
+        <LeaderNote
+          label={notes.voice.label}
+          detail={clampWords(notes.voice.detail, 12)}
+          direction="left"
+          className="w-full lg:w-[31%] lg:max-w-[155px] text-left lg:text-right"
+        />
+      </div>
+
+      {/* BAND 3 (Bottom 32%): Breeding & Related (5 cols) | Altitude Diagram, Conservation & Audio (7 cols) */}
+      <div className="relative z-20 shrink-0 grid grid-cols-12 items-end gap-3 border-t border-[#171A17]/10 pt-2">
+        <div className="col-span-12 lg:col-span-5 space-y-2">
+          <div>
+            <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
+              Behaviour &amp; Breeding
+            </p>
+            <p className="mt-0.5 font-sans text-[9.4px] leading-[1.38] text-[#2C332E]">
+              {clampWords(
+                bird.breedingSeason || bird.detailedDescription,
+                22
+              )}
+            </p>
+          </div>
+
+          <div className="border-t border-[#171A17]/10 pt-1.5 space-y-1">
+            <span className="font-mono text-[7.5px] uppercase tracking-[0.14em] text-[#6B736E]">
+              Related in Nepal
+            </span>
+            <div className="flex flex-wrap gap-1">
+              {related.map((rel) => (
+                <button
+                  key={rel.slug}
+                  type="button"
+                  onClick={() => onSelectSpecies?.(rel.number - 1)}
+                  className="cursor-pointer border border-[#171A17]/16 px-2 py-1 lg:px-1.5 lg:py-0.5 font-sans text-[8.6px] font-medium text-[#171A17] transition-colors hover:bg-[#E0AC3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+                >
+                  {rel.commonName}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="col-span-12 lg:col-span-7 border-l border-[#171A17]/10 pl-3 space-y-1.5">
+          <ElevationBar
+            minM={bird.minElevationM}
+            maxM={bird.maxElevationM}
+            rangeLabel={bird.elevationRange}
+            accent="#8C5E08"
+          />
+          <StatusLine bird={bird} />
+          <p className="font-sans text-[9.2px] leading-[1.36] text-[#353C38]">
+            {clampWords(bird.conservationNotes, 20)}
+          </p>
+          <BirdCallPlayer
+            key={bird.slug}
+            birdSlug={bird.slug}
+            birdName={bird.commonName}
+            callProfile={bird.callProfile}
+            tone="light"
+          />
+          <MapLink isMapOpen={isMapOpen} onToggleMap={onToggleMap} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ============================================================================
+ * TEMPLATE 3: "male-female-pair" (Ref: "La merlette 11" Right)
+ * Right-aligned Female title + muted rose badge · Female cutout · Nest & Chick vignettes
+ * ========================================================================== */
+function MaleFemalePairRight({
+  bird,
+  isMapOpen,
+  onToggleMap,
+  onSelectSpecies,
+}: BookRightPageProps) {
+  const related = getRelatedSpecies(bird);
+
+  return (
+    <article
+      aria-label={`Right page: ${bird.commonName} female plumage and nesting`}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-8 pr-6 pt-5 pb-5 sm:pl-10 sm:pr-8 sm:pt-5 sm:pb-5"
+    >
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+        <span className="truncate">{bird.order} · Female &amp; Nesting</span>
+        <span className="font-semibold text-[#171A17] tabular-nums">
+          {bird.rightPageNumber}
+        </span>
+      </div>
+
+      {/* Right-aligned Female Title + Muted Rose Mirrored Badge */}
+      <header className="relative z-20 shrink-0 mt-2">
+        <div className="flex items-center justify-end gap-2.5">
+          <div className="text-right min-w-0">
+            <h2 className="font-display text-[29px] sm:text-[33px] xl:text-[37px] font-medium leading-[0.96] tracking-[-0.02em] text-[#141715]">
+              The Female
+            </h2>
+            <div className="mt-0.5 flex items-baseline justify-end gap-2">
+              <span
+                lang="ne"
+                className="font-nepali text-[13px] font-semibold text-[#B14E43]"
+              >
+                {bird.nepaliName} (पोथी)
+              </span>
+              <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#5C645E]">
+                {bird.conservationStatus} · {bird.residency}
+              </span>
+            </div>
+          </div>
+          <BirdBadge
+            label="♀"
+            color="#A8443A"
+            textColor="#FAF8F4"
+            variant="mirrored"
+          />
+        </div>
+
+        <p className="mt-1.5 font-serif text-[11.8px] xl:text-[12.2px] leading-[1.48] text-[#1E221F]">
+          {bird.detailedDescription}
+        </p>
+      </header>
+
+      {/* Center: Female Cutout Slot (7 cols) + Nest & Brood Vignette Slots (5 cols) */}
+      <div className="relative z-20 my-2 flex-1 min-h-[190px] grid grid-cols-12 items-stretch gap-3">
+        <div className="col-span-7 relative h-full min-h-[190px] w-full">
+          <CutoutSlot
+            birdSlug={bird.slug}
+            birdName={bird.commonName}
+            role="female"
+            pose="facing-left"
+            slotLabel={`${bird.commonName} · Female Cutout`}
+            ratioHint="Transparent PNG · Facing Left"
+            mirrored
+            sizes="(max-width: 1024px) 60vw, 360px"
+          />
+        </div>
+
+        <div className="col-span-5 flex flex-col justify-between min-h-0 gap-2 py-0.5">
+          <figure className="flex flex-1 min-h-[82px] flex-col gap-1">
+            <div className="relative flex-1 min-h-[56px] w-full">
+              <CutoutSlot
+                birdSlug={bird.slug}
+                birdName={bird.commonName}
+                role="vignette-2"
+                pose="nest"
+                slotLabel="Nest / Clutch Vignette"
+                compact
+                sizes="160px"
+              />
+            </div>
+            <figcaption className="font-sans text-[9px] leading-[1.36] text-[#353C38]">
+              {clampWords(bird.breedingSeason, 18)}
+            </figcaption>
+          </figure>
+
+          <LeaderNote
+            label="Habitat & Scrub"
+            detail={clampWords(bird.habitatSummary, 16)}
+            direction="left"
+          />
+        </div>
+      </div>
+
+      {/* Bottom: Altitude + Map (6 cols) | Conservation + Strongholds + Cousins (6 cols) */}
+      <div className="relative z-20 shrink-0 border-t border-[#171A17]/12 pt-2 grid grid-cols-12 gap-3 items-end">
+        <div className="col-span-6 space-y-1.5">
+          <ElevationBar
+            minM={bird.minElevationM}
+            maxM={bird.maxElevationM}
+            rangeLabel={bird.elevationRange}
+            accent="#C4574B"
+          />
+          <MapLink isMapOpen={isMapOpen} onToggleMap={onToggleMap} />
+        </div>
+
+        <div className="col-span-6 border-l border-[#171A17]/10 pl-3 space-y-1">
+          <StatusLine bird={bird} />
+          <p className="font-sans text-[9px] leading-[1.35] text-[#353C38]">
+            {clampWords(bird.conservationNotes, 18)}
+          </p>
+          <div className="flex flex-wrap gap-1 pt-0.5">
+            {related.map((rel) => (
+              <button
+                key={rel.slug}
+                type="button"
+                onClick={() => onSelectSpecies?.(rel.number - 1)}
+                className="cursor-pointer border border-[#171A17]/16 px-2 py-1 lg:px-1.5 lg:py-0.5 font-sans text-[8.5px] font-medium text-[#171A17] transition-colors hover:bg-[#E0AC3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+              >
+                {rel.commonName}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ============================================================================
+ * TEMPLATE 4: "bleed-cousin" (Ref: "16 Le pic vert" + "Bonjour cousin" Right)
+ * 2 stacked alternating cutout vignettes left | Inset warm ochre "Meet the Cousin" box right
+ * ========================================================================== */
+function BleedCousinRight({
+  bird,
+  isMapOpen,
+  onToggleMap,
+  onSelectSpecies,
+}: BookRightPageProps) {
+  const related = getRelatedSpecies(bird);
+  const cousin = related[0];
+  const others = related.slice(1);
+
+  return (
+    <article
+      aria-label={`Right page: ${bird.commonName} field vignettes and cousin`}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-8 pr-5 pt-5 pb-5 sm:pl-9 sm:pr-6 sm:pt-5 sm:pb-5"
+    >
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+        <span className="truncate">{bird.family} · Field Comparison</span>
+        <span className="font-semibold text-[#171A17] tabular-nums">
+          {bird.rightPageNumber}
+        </span>
+      </div>
+
+      <div className="relative z-20 mt-2.5 flex-1 min-h-0 grid grid-cols-12 gap-4 items-stretch">
+        {/* LEFT HALF (6 cols): 2 Stacked Alternating Vignettes + Conservation + Elevation & Voice */}
+        <div className="col-span-12 sm:col-span-6 flex flex-col justify-between min-h-0 gap-2">
+          <div className="flex-1 min-h-0 flex flex-col gap-2">
+            {/* Row 1: Identification + Upper Vignette Cutout Slot */}
+            <figure className="flex-1 min-h-[104px] grid grid-cols-12 items-center gap-2">
+              <figcaption className="col-span-6 space-y-0.5">
+                <p className="font-display italic text-[12.5px] font-semibold leading-tight text-[#171A17]">
+                  Field Identification
+                </p>
+                <p className="font-sans text-[9.2px] leading-[1.38] text-[#2E3430]">
+                  {clampWords(bird.fieldMarks || bird.physical.plumage, 20)}
+                </p>
+              </figcaption>
+              <div className="col-span-6 relative h-full min-h-[92px] w-full">
+                <CutoutSlot
+                  birdSlug={bird.slug}
+                  birdName={bird.commonName}
+                  role="vignette-1"
+                  pose="perched"
+                  slotLabel="Nest / Cavity Study"
+                  compact
+                  sizes="160px"
+                />
+              </div>
+            </figure>
+
+            {/* Row 2: Lower Vignette Cutout Slot + Diet & Foraging */}
+            <figure className="flex-1 min-h-[112px] grid grid-cols-12 items-center gap-2">
+              <div className="col-span-6 relative h-full min-h-[100px] w-full">
+                <CutoutSlot
+                  birdSlug={bird.slug}
+                  birdName={bird.commonName}
+                  role="vignette-2"
+                  pose="standing"
+                  slotLabel="Foraging Study"
+                  compact
+                  mirrored
+                  sizes="160px"
+                />
+              </div>
+              <figcaption className="col-span-6 space-y-0.5">
+                <p className="font-display italic text-[12.5px] font-semibold leading-tight text-[#171A17]">
+                  Diet &amp; Foraging
+                </p>
+                <p className="font-sans text-[9.2px] leading-[1.38] text-[#2E3430]">
+                  {clampWords(bird.dietBehaviour, 22)}
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="shrink-0 border-l-2 border-[#96B247] pl-2.5 space-y-0.5">
+            <StatusLine bird={bird} />
+            <p className="font-sans text-[9px] leading-[1.36] text-[#353C38]">
+              {clampWords(bird.conservationNotes, 20)}
+            </p>
+          </div>
+
+          <div className="shrink-0 border-t border-[#171A17]/12 pt-1.5 space-y-1.5">
+            <ElevationBar
+              minM={bird.minElevationM}
+              maxM={bird.maxElevationM}
+              rangeLabel={bird.elevationRange}
+              accent="#96B247"
+            />
+            <BirdCallPlayer
+              key={bird.slug}
+              birdSlug={bird.slug}
+              birdName={bird.commonName}
+              callProfile={bird.callProfile}
+              tone="light"
+            />
+            <MapLink isMapOpen={isMapOpen} onToggleMap={onToggleMap} />
+          </div>
+        </div>
+
+        {/* RIGHT HALF (6 cols): Inset Warm Ochre "Meet the Cousin" Panel */}
+        <aside
+          aria-label="Meet the Cousin"
+          className="col-span-12 sm:col-span-6 flex flex-col justify-between bg-[#E0AC3D] p-4 text-[#171A17]"
+        >
+          {cousin ? (
+            <>
+              <div className="shrink-0">
+                <h2 className="font-display text-[20px] xl:text-[22px] font-semibold leading-tight text-[#151816]">
+                  Meet the Cousin
+                </h2>
+                <p className="mt-1 font-display italic text-[13.5px] font-semibold text-[#171A17]">
+                  {cousin.commonName}{" "}
+                  <span
+                    lang="ne"
+                    className="font-nepali not-italic text-[11px] font-normal text-[#2B2416]"
+                  >
+                    ({cousin.nepaliName})
+                  </span>
+                </p>
+                <i lang="la" className="block font-display text-[11.5px] text-[#2B2416]/85">
+                  {cousin.scientificName}
+                </i>
+                <p className="mt-1.5 font-sans text-[9.4px] leading-[1.42] text-[#242119]/92">
+                  {clampWords(cousin.editorialIntro, 26)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onSelectSpecies?.(cousin.number - 1)}
+                aria-label={`Read ${cousin.commonName}`}
+                className="cursor-pointer group relative my-2 flex-1 min-h-[165px] w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+              >
+                <CutoutSlot
+                  birdSlug={cousin.slug}
+                  birdName={cousin.commonName}
+                  role="cousin"
+                  pose="perched"
+                  slotLabel={`${cousin.commonName} · Cousin Cutout`}
+                  ratioHint="Transparent PNG on Ochre"
+                  onOchre
+                  decorative
+                  sizes="260px"
+                />
+              </button>
+
+              <div className="shrink-0 space-y-2 border-t border-[#171A17]/22 pt-2">
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[8px] leading-tight text-[#242119]">
+                  <div>
+                    <dt className="uppercase tracking-[0.1em] text-[#242119]/70">
+                      Elevation
+                    </dt>
+                    <dd className="font-semibold truncate tabular-nums">
+                      {cleanMetric(cousin.elevationRange)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="uppercase tracking-[0.1em] text-[#242119]/70">
+                      Length
+                    </dt>
+                    <dd className="font-semibold truncate tabular-nums">
+                      {cleanMetric(cousin.physical.length)}
+                    </dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="uppercase tracking-[0.1em] text-[#242119]/70">
+                      Stronghold
+                    </dt>
+                    <dd className="font-semibold truncate">
+                      {formatShortSites(cousin, 2)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectSpecies?.(cousin.number - 1)}
+                  className="cursor-pointer inline-flex min-h-[36px] lg:min-h-0 items-center whitespace-nowrap border-b border-[#151816]/60 pb-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.12em] text-[#151816] hover:border-[#151816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+                >
+                  <span className="truncate">Read {cousin.commonName}</span>
+                </button>
+
+                {others.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {others.map((rel) => (
+                      <button
+                        key={rel.slug}
+                        type="button"
+                        onClick={() => onSelectSpecies?.(rel.number - 1)}
+                        className="cursor-pointer bg-[#171A17]/10 px-2 py-1 lg:px-1.5 lg:py-0.5 font-sans text-[8.5px] font-medium text-[#151816] hover:bg-[#171A17]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+                      >
+                        {rel.commonName}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          ) : null}
+        </aside>
+      </div>
+    </article>
+  );
+}
+
+function BookRightPageInner(props: BookRightPageProps) {
+  const template = getSpeciesTemplate(props.bird);
+
+  switch (template) {
+    case "photo-light":
+      return <PhotoLightRight {...props} />;
+    case "flight-spread":
+      return <FlightSpreadRight {...props} />;
+    case "male-female-pair":
+      return <MaleFemalePairRight {...props} />;
+    case "bleed-cousin":
+      return <BleedCousinRight {...props} />;
+    case "portrait-sisters":
+    default:
+      return <PortraitSistersRight {...props} />;
+  }
 }
 
 export const BookRightPage = memo(BookRightPageInner);

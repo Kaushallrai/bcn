@@ -475,9 +475,9 @@ export function BirdBookExperience() {
               disabled={isFirst}
               aria-label="Previous bird spread"
               className={cn(
-                "group inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/14 bg-paper/70 text-ink/80 transition-[color,background-color,border-color,transform] duration-200",
+                "cursor-pointer group inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/14 bg-paper/70 text-ink/80 transition-[color,background-color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                 isFirst
-                  ? "opacity-35"
+                  ? "opacity-35 cursor-not-allowed"
                   : "hover:border-ink/40 hover:bg-paper hover:text-ink active:scale-95"
               )}
             >
@@ -492,9 +492,9 @@ export function BirdBookExperience() {
               disabled={isLast}
               aria-label="Next bird spread"
               className={cn(
-                "group inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/14 bg-paper/70 text-ink/80 transition-[color,background-color,border-color,transform] duration-200",
+                "cursor-pointer group inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/14 bg-paper/70 text-ink/80 transition-[color,background-color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                 isLast
-                  ? "opacity-35"
+                  ? "opacity-35 cursor-not-allowed"
                   : "hover:border-ink/40 hover:bg-paper hover:text-ink active:scale-95"
               )}
             >
@@ -509,7 +509,7 @@ export function BirdBookExperience() {
             type="button"
             onClick={() => setIsIndexOpen(true)}
             aria-label={`Open ${TOTAL_BOOK_SPECIES} species index`}
-            className="group inline-flex h-9 xl:flex-1 items-center justify-between gap-2.5 rounded-full border border-ink/14 bg-paper/70 px-3.5 text-ink transition-[color,background-color,border-color,transform] duration-200 hover:border-ink/40 hover:bg-paper active:scale-[0.98]"
+            className="cursor-pointer group inline-flex h-9 xl:flex-1 items-center justify-between gap-2.5 rounded-full border border-ink/14 bg-paper/70 px-3.5 text-ink transition-[color,background-color,border-color,transform] duration-200 hover:border-ink/40 hover:bg-paper active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <span className="flex items-center gap-2">
               <span
@@ -559,6 +559,7 @@ export function BirdBookExperience() {
                       bird={baseRightBird}
                       isMapOpen={isMapOpen}
                       onToggleMap={handleToggleMap}
+                      onSelectSpecies={handleSelectFromList}
                     />
                   </div>
                 </div>
@@ -683,8 +684,8 @@ export function BirdBookExperience() {
           disabled={isFirst}
           aria-label="Previous species"
           className={cn(
-            "inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/16 bg-parchment text-ink transition-colors",
-            isFirst ? "opacity-35" : "active:bg-canopy active:text-paper"
+            "cursor-pointer inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/16 bg-parchment text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+            isFirst ? "opacity-35 cursor-not-allowed" : "active:bg-canopy active:text-paper"
           )}
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -705,8 +706,8 @@ export function BirdBookExperience() {
           disabled={isLast}
           aria-label="Next species"
           className={cn(
-            "inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/16 bg-parchment text-ink transition-colors",
-            isLast ? "opacity-35" : "active:bg-canopy active:text-paper"
+            "cursor-pointer inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/16 bg-parchment text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+            isLast ? "opacity-35 cursor-not-allowed" : "active:bg-canopy active:text-paper"
           )}
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
