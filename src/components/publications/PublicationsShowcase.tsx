@@ -49,33 +49,24 @@ function getDesktopServerSnapshot() {
   return true;
 }
 
-interface SlotMetrics {
-  x: number;
-  width: number;
-  height: number;
-  zIndex: number;
-  opacity: number;
-  pageThickness: number;
+interface StaircaseLayout {
+  baseBookWidth: number;
+  w0: number;
+  k: number;
+  gap: number;
+  startX: number;
 }
 
-/**
- * Swiss-editorial escalating staircase inspired by detroit.paris:
- * - 4 full volumes + 5th peeking gracefully at the right edge
- * - Closed-form quadratic X(slot) with a deliberate positive gallery gap
- * - Caps the tallest right-hand volume safely below the upper-right Newsletters & Index controls
- */
-function computeGalleryStaircaseSlot(
-  slot: number,
+function computeStaircaseLayout(
   viewportW: number,
   viewportH: number
-): SlotMetrics {
-  const rawW0 = viewportW * 0.095;
-  const rawK = viewportW * 0.053;
-  const rawGap = Math.max(20, Math.round(viewportW * 0.018));
+): StaircaseLayout {
+  const rawW0 = viewportW * 0.106;
+  const rawK = viewportW * 0.06;
+  const rawGap = Math.max(18, Math.round(viewportW * 0.016));
 
-  // Keep generous vertical clearance so even the tallest peeking book never touches Newsletters / Index
   const rawMaxHeight = (rawW0 + 4 * rawK) / BOOK_ASPECT;
-  const safeMaxHeight = Math.max(320, viewportH - 255);
+  const safeMaxHeight = Math.max(360, viewportH - 210);
   const scale = Math.min(1, safeMaxHeight / rawMaxHeight);
 
   const w0 = rawW0 * scale;
@@ -91,38 +82,14 @@ function computeGalleryStaircaseSlot(
       ? leftMargin + (viewportW - totalSpan) * 0.28
       : leftMargin;
 
-  // Exact closed-form continuous X(s) satisfying X(s + 1) - X(s) = width(s) + gap
-  const clampedSlot = Math.max(-1.15, slot);
-  const width = Math.max(34, w0 + clampedSlot * k);
-  const height = width / BOOK_ASPECT;
+  // Constant CSS width rendered once per book; all sizing during scroll uses GPU scale()
+  const baseBookWidth = Math.max(260, Math.round(widthAt4));
 
-  const x =
-    startX +
-    (w0 + gap - k / 2) * clampedSlot +
-    (k / 2) * clampedSlot * clampedSlot;
-
-  let opacity = 1;
-  if (slot < -0.15) {
-    opacity = Math.max(0, 1 - (-0.15 - slot) / 0.72);
-  } else if (slot > 4.9) {
-    opacity = Math.max(0, 1 - (slot - 4.9) / 0.6);
-  }
-
-  const zIndex = Math.round(10 + (slot + 2) * 10);
-  const pageThickness = Math.max(4, Math.min(11, Math.round(height / 48)));
-
-  return {
-    x,
-    width,
-    height,
-    zIndex,
-    opacity,
-    pageThickness,
-  };
+  return { baseBookWidth, w0, k, gap, startX };
 }
 
 export function PublicationsShowcase() {
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [selectedPublication, setSelectedPublication] =
     useState<PublicationItem | null>(null);
   const [isIndexOpen, setIsIndexOpen] = useState(false);
@@ -137,6 +104,15 @@ export function PublicationsShowcase() {
 
   const count = PUBLICATIONS.length;
 
+  const layout = useMemo(
+    () => computeStaircaseLayout(viewport.width, viewport.height),
+    [viewport.width, viewport.height]
+  );
+  const layoutRef = useRef(layout);
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
+
   const indexResults = useMemo(() => {
     const q = indexSearch.trim().toLowerCase();
     if (!q) return PUBLICATIONS;
@@ -150,12 +126,16 @@ export function PublicationsShowcase() {
     );
   }, [indexSearch]);
 
-  // Continuous free-gliding offset (detroit.paris silky lerp)
+  // 100% ref-driven 60/120fps physics — ZERO React re-renders during scroll, ZERO image swapping
   const targetOffsetRef = useRef(0);
   const currentOffsetRef = useRef(0);
-  const [renderOffset, setRenderOffset] = useState(0);
+  const bookElsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const hoveredIdxRef = useRef<number | null>(null);
+  useEffect(() => {
+    hoveredIdxRef.current = hoveredIdx;
+  }, [hoveredIdx]);
 
-  // Pointer drag tracking (captures only after 6px drag threshold so clicks always fire)
+  // Pointer drag tracking
   const isDraggingRef = useRef(false);
   const dragStartXRef = useRef(0);
   const dragStartOffsetRef = useRef(0);
@@ -166,6 +146,55 @@ export function PublicationsShowcase() {
   useEffect(() => {
     overlayOpenRef.current = selectedPublication !== null || isIndexOpen;
   }, [selectedPublication, isIndexOpen]);
+
+  // Position all 20 permanently mounted books directly on the GPU compositor (zero DOM recycling)
+  const applyBookTransforms = useCallback(
+    (offset: number) => {
+      const { baseBookWidth, w0, k, gap, startX } = layoutRef.current;
+
+      for (let pubIndex = 0; pubIndex < count; pubIndex++) {
+        const el = bookElsRef.current[pubIndex];
+        if (!el) continue;
+
+        // Wrap each book's continuous slot cleanly into [-1.5, count - 1.5)
+        // so pubIndex 0 starts in the prominent right slot (slot 3) at offset = 0
+        const slot = positiveMod(3 - pubIndex + offset + 1.5, count) - 1.5;
+
+        if (slot < -0.95 || slot > 5.45) {
+          el.style.visibility = "hidden";
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          continue;
+        }
+
+        const clampedSlot = Math.max(-1.15, slot);
+        const width = Math.max(34, w0 + clampedSlot * k);
+        const scaleVal = width / baseBookWidth;
+        const x =
+          startX +
+          (w0 + gap - k / 2) * clampedSlot +
+          (k / 2) * clampedSlot * clampedSlot;
+
+        let opacity = 1;
+        if (slot < -0.15) {
+          opacity = Math.max(0, 1 - (-0.15 - slot) / 0.72);
+        } else if (slot > 4.9) {
+          opacity = Math.max(0, 1 - (slot - 4.9) / 0.6);
+        }
+
+        const zIndex =
+          Math.round(10 + (slot + 2) * 10) +
+          (hoveredIdxRef.current === pubIndex ? 5 : 0);
+
+        el.style.visibility = "visible";
+        el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${scaleVal.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(zIndex);
+        el.style.pointerEvents = opacity > 0.05 ? "auto" : "none";
+      }
+    },
+    [count]
+  );
 
   useEffect(() => {
     const updateViewport = () => {
@@ -178,6 +207,12 @@ export function PublicationsShowcase() {
     window.addEventListener("resize", updateViewport, { passive: true });
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
+
+  // Re-apply transforms cleanly whenever viewport layout or hover changes
+  useEffect(() => {
+    if (!isDesktop) return;
+    applyBookTransforms(currentOffsetRef.current);
+  }, [isDesktop, layout, hoveredIdx, applyBookTransforms]);
 
   // Lock page scroll on desktop for a true single pinned 100svh archival room
   useEffect(() => {
@@ -193,41 +228,66 @@ export function PublicationsShowcase() {
     };
   }, [isDesktop]);
 
-  // Single restrained GSAP entrance (respects prefers-reduced-motion)
+  // Orchestrated GSAP entrance for masthead + visible ascending books (respects prefers-reduced-motion)
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-pub-reveal]", {
-          y: 16,
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        tl.from("[data-pub-reveal]", {
+          y: 18,
           opacity: 0,
-          duration: 0.72,
+          duration: 0.7,
           stagger: 0.07,
-          ease: "power3.out",
           clearProps: "transform,opacity",
         });
+
+        // Animate only the initially visible books in clean left-to-right staircase order (slots 0..4)
+        const visibleEntranceOrder = [3, 2, 1, 0, count - 1]
+          .map((idx) =>
+            bookElsRef.current[idx]?.querySelector("[data-pub-book-enter]")
+          )
+          .filter((el): el is Element => Boolean(el));
+
+        if (visibleEntranceOrder.length > 0) {
+          tl.from(
+            visibleEntranceOrder,
+            {
+              y: 96,
+              opacity: 0,
+              duration: 0.88,
+              stagger: 0.075,
+              ease: "power4.out",
+              clearProps: "transform,opacity",
+            },
+            0.14
+          );
+        }
       });
     },
     { scope: containerRef }
   );
 
-  // 60fps continuous smooth lerp loop
+  // Zero-rerender 60/120fps GPU transform loop
   useEffect(() => {
     if (!isDesktop) return;
     let rafId = 0;
 
+    applyBookTransforms(currentOffsetRef.current);
+
     const tick = () => {
       const diff = targetOffsetRef.current - currentOffsetRef.current;
-      if (Math.abs(diff) > 0.0003) {
-        currentOffsetRef.current += diff * 0.085;
-        setRenderOffset(currentOffsetRef.current);
+      if (Math.abs(diff) > 0.0002) {
+        currentOffsetRef.current += diff * 0.095;
+        applyBookTransforms(currentOffsetRef.current);
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isDesktop]);
+  }, [isDesktop, applyBookTransforms]);
 
   // Wheel scroll: scrolling DOWN (deltaY > 0) glides books LEFT -> RIGHT while growing in scale
   useEffect(() => {
@@ -312,37 +372,6 @@ export function PublicationsShowcase() {
       }, 40);
     }
   };
-
-  // Build visible staircase items: 4 full books + 5th peeking cleanly at right edge
-  const staircaseItems = useMemo(() => {
-    const baseInt = Math.floor(-renderOffset);
-    const items: Array<{
-      key: string;
-      pub: PublicationItem;
-      slot: number;
-      metrics: SlotMetrics;
-    }> = [];
-
-    for (let v = baseInt - 1; v <= baseInt + 6; v++) {
-      const slot = v + renderOffset;
-      if (slot < -0.95 || slot > 5.45) continue;
-
-      const pubIndex = positiveMod(3 - v, count);
-      const pub = PUBLICATIONS[pubIndex];
-
-      items.push({
-        key: `${pub.id}-${v}`,
-        pub,
-        slot,
-        metrics: computeGalleryStaircaseSlot(
-          slot,
-          viewport.width,
-          viewport.height
-        ),
-      });
-    }
-    return items;
-  }, [count, renderOffset, viewport]);
 
   const selectedModalIndex = selectedPublication
     ? PUBLICATIONS.findIndex((p) => p.id === selectedPublication.id)
@@ -438,7 +467,7 @@ export function PublicationsShowcase() {
             </div>
           </header>
 
-          {/* Escalating Bottom-Aligned Monograph Stage (isolated stacking context) */}
+          {/* Escalating Bottom-Aligned Monograph Stage (100% GPU-composited transform loop) */}
           <div
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -447,34 +476,35 @@ export function PublicationsShowcase() {
             aria-label="Publications exhibition shelf — scroll or drag horizontally to browse"
             className="relative z-10 isolate flex-1 w-full cursor-grab active:cursor-grabbing select-none"
           >
-            {staircaseItems.map(({ key, pub, slot, metrics }) => {
-              const isHovered = hoveredKey === key;
+            {PUBLICATIONS.map((pub, pubIndex) => {
+              const isHovered = hoveredIdx === pubIndex;
 
               return (
                 <div
-                  key={key}
+                  key={pub.id}
+                  ref={(el) => {
+                    bookElsRef.current[pubIndex] = el;
+                  }}
                   style={{
                     position: "absolute",
                     bottom: "12px",
                     left: 0,
-                    width: `${metrics.width}px`,
-                    transform: `translate3d(${metrics.x}px, 0, 0)`,
-                    zIndex: isHovered ? metrics.zIndex + 5 : metrics.zIndex,
-                    opacity: metrics.opacity,
-                    willChange: "transform",
+                    width: `${layout.baseBookWidth}px`,
+                    transformOrigin: "left bottom",
+                    visibility: "hidden",
+                    opacity: 0,
+                    willChange: "transform, opacity",
                   }}
-                  onMouseEnter={() => setHoveredKey(key)}
+                  onMouseEnter={() => setHoveredIdx(pubIndex)}
                   onMouseLeave={() =>
-                    setHoveredKey((prev) => (prev === key ? null : prev))
+                    setHoveredIdx((prev) => (prev === pubIndex ? null : prev))
                   }
                 >
                   {/* Hover-only editorial folio tag flush above the book's top-left corner */}
                   <div
                     className={cn(
-                      "pointer-events-none absolute -top-8 left-0 flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-all duration-200",
-                      isHovered
-                        ? "opacity-100 translate-y-0"
-                        : "opacity-0 translate-y-1"
+                      "pointer-events-none absolute -top-9 left-0 flex items-center gap-1.5 whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.14em] text-ink transition-opacity duration-200",
+                      isHovered ? "opacity-100" : "opacity-0"
                     )}
                   >
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-ochre" />
@@ -482,33 +512,31 @@ export function PublicationsShowcase() {
                     <span className="text-mist">· {pub.year}</span>
                   </div>
 
-                  {/* Tactile Bound Book Button (lifts cleanly on hover) */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (didDragMoveRef.current) return;
-                      setSelectedPublication(pub);
-                    }}
-                    aria-label={`Inspect ${pub.title} (${pub.publishedDate})`}
-                    className={cn(
-                      "block w-full text-left transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre",
-                      isHovered ? "-translate-y-3" : "translate-y-0"
-                    )}
-                  >
-                    <PublicationBookObject
-                      title={pub.title}
-                      coverImage={pub.coverImage}
-                      spineColor={pub.spineColor}
-                      sizes={
-                        slot >= 2.5
-                          ? "(min-width: 1280px) 460px, 360px"
-                          : "(min-width: 1280px) 280px, 210px"
-                      }
-                      priority={slot >= 1.5 && slot <= 4.5}
-                      pageThickness={metrics.pageThickness}
-                      elevated={isHovered}
-                    />
-                  </button>
+                  {/* Tactile Bound Book Button (lifts cleanly on hover; inner entrance wrapper avoids scroll transform conflict) */}
+                  <div data-pub-book-enter>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (didDragMoveRef.current) return;
+                        setSelectedPublication(pub);
+                      }}
+                      aria-label={`Inspect ${pub.title} (${pub.publishedDate})`}
+                      className={cn(
+                        "block w-full text-left transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre",
+                        isHovered ? "-translate-y-3" : "translate-y-0"
+                      )}
+                    >
+                      <PublicationBookObject
+                        title={pub.title}
+                        coverImage={pub.coverImage}
+                        spineColor={pub.spineColor}
+                        sizes="460px"
+                        priority
+                        pageThickness={9}
+                        elevated={isHovered}
+                      />
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -748,7 +776,8 @@ export function PublicationsShowcase() {
                                   src={pub.coverImage}
                                   alt=""
                                   fill
-                                  loading="lazy"
+                                  loading="eager"
+                                  unoptimized
                                   sizes="44px"
                                   className="object-cover"
                                 />

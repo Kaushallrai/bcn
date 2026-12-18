@@ -39,15 +39,17 @@ export function PublicationBookObject({
         paddingRight: `${pageThickness}px`,
       }}
     >
-      {/* Grounded directional studio shelf shadow */}
+      {/* Grounded directional studio shelf shadow (zero CSS blur filter for 120fps GPU compositing) */}
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute -bottom-[7px] left-[2%] right-[-4%] h-[14px] rounded-[50%] transition-all duration-300",
-          elevated
-            ? "bg-ink/26 blur-[9px] scale-x-[1.03]"
-            : "bg-ink/18 blur-[6px]"
+          "pointer-events-none absolute -bottom-[10px] left-[-2%] right-[-6%] h-[18px] transition-opacity duration-300",
+          elevated ? "opacity-95" : "opacity-75"
         )}
+        style={{
+          background:
+            "radial-gradient(ellipse 50% 45% at 50% 45%, rgba(19, 26, 22, 0.28) 0%, rgba(19, 26, 22, 0.12) 48%, rgba(19, 26, 22, 0) 76%)",
+        }}
       />
 
       {/* Crisp bottom contact line where the book base meets the gallery shelf */}
@@ -107,6 +109,8 @@ export function PublicationBookObject({
           fill
           sizes={sizes}
           priority={priority}
+          loading="eager"
+          unoptimized
           draggable={false}
           className="object-cover"
         />
