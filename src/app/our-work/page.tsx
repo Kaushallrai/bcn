@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { ProjectExplorerClient } from "@/components/projects/ProjectExplorerClient";
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function OurWorkPage() {
+  preload("/images/maps/nepal-satellite-full.webp", {
+    as: "image",
+    fetchPriority: "high",
+  });
+
   return (
     <>
       <Navbar tone="light" />

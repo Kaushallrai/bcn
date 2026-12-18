@@ -95,7 +95,7 @@ const SatelliteTerrainBackdrop = memo(function SatelliteTerrainBackdrop() {
 
       <g pointerEvents="none">
         <image
-          href="/images/maps/nepal-satellite-full.jpg"
+          href="/images/maps/nepal-satellite-full.webp"
           x={FULL_SAT_X}
           y={FULL_SAT_Y}
           width={FULL_SAT_W}
@@ -165,17 +165,16 @@ export function ProjectNepalMap({
     [projects]
   );
 
-  // Graceful initial map reveal
+  // Subtle initial map entrance (keeps map immediately visible for fast LCP)
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-nepal-map-stage]", {
-          opacity: 0,
-          scale: 0.97,
-          duration: 0.85,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
+          scale: 0.985,
+          duration: 0.35,
+          ease: "power2.out",
+          clearProps: "transform",
         });
       });
     },
