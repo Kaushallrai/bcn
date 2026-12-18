@@ -33,21 +33,8 @@ function dismissBanner() {
   listeners.forEach((listener) => listener());
 }
 
-const ALLOWED_BANNER_PATHS = [
-  "/",
-  "/shop",
-  "/contact",
-  "/news",
-  "/publications",
-  "/get-involved",
-] as const;
-
 function isBannerRoute(pathname: string | null): boolean {
-  if (!pathname) return false;
-  if (pathname === "/") return true;
-  return ALLOWED_BANNER_PATHS.some(
-    (route) => route !== "/" && (pathname === route || pathname.startsWith(`${route}/`))
-  );
+  return pathname === "/";
 }
 
 export function AnnouncementBanner() {

@@ -34,9 +34,7 @@ function matchesSearch(article: NewsArticle, query: string): boolean {
 
 export function NewsPageClient() {
   const containerRef = useRef<HTMLElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [tickerPaused, setTickerPaused] = useState(false);
 
@@ -224,18 +222,6 @@ export function NewsPageClient() {
     { scope: containerRef }
   );
 
-  const handleToggleSearch = () => {
-    setSearchOpen((prev) => {
-      const next = !prev;
-      if (next) {
-        window.setTimeout(() => searchInputRef.current?.focus(), 60);
-      } else {
-        setSearchQuery("");
-      }
-      return next;
-    });
-  };
-
   return (
     <>
       <Navbar tone="light" />
@@ -267,26 +253,43 @@ export function NewsPageClient() {
               </span>
             </div>
 
-            <div className="flex items-center gap-6 sm:gap-9">
+            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
               <Link
                 href="/publications"
-                className="inline-flex min-h-[44px] items-center text-sm text-ink/85 transition-colors hover:text-forest underline-offset-4 hover:underline"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-[14px] font-medium text-forest underline underline-offset-[5px] decoration-forest/45 transition-colors hover:text-forest-hover hover:decoration-forest"
               >
-                Publications
+                <span>Publications</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
-              <button
-                type="button"
-                onClick={handleToggleSearch}
-                aria-expanded={searchOpen}
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink/85 transition-colors hover:text-forest"
-              >
-                {searchOpen ? (
-                  <X className="size-3.5" aria-hidden="true" />
-                ) : (
-                  <Search className="size-3.5" aria-hidden="true" />
+
+              {/* Minimal Bottom-Border Inline Search Input */}
+              <div className="relative flex w-48 items-center border-b border-ink/25 pb-1.5 transition-colors focus-within:border-ink sm:w-64">
+                <label htmlFor="broadsheet-search" className="sr-only">
+                  Search BirdLife News by title, place, or species
+                </label>
+                <Search
+                  className="mr-2 size-3.5 shrink-0 text-mist"
+                  aria-hidden="true"
+                />
+                <input
+                  id="broadsheet-search"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search dispatches..."
+                  className="w-full bg-transparent text-[13.5px] font-normal text-ink placeholder:text-mist/70 focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="ml-1 p-0.5 text-mist transition-colors hover:text-ink"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
                 )}
-                <span>{searchOpen ? "Close" : "Search"}</span>
-              </button>
+              </div>
             </div>
           </div>
 
@@ -319,37 +322,6 @@ export function NewsPageClient() {
             aria-hidden="true"
             className="h-[3px] w-full bg-ink"
           />
-
-          {/* Optional Minimal Inline Newspaper Search Strip */}
-          {searchOpen && (
-            <div className="py-3.5 border-b border-ink/20 flex items-center gap-3">
-              <label htmlFor="broadsheet-search" className="sr-only">
-                Search BirdLife News by title, place, or species
-              </label>
-              <Search
-                className="size-4 text-mist shrink-0"
-                aria-hidden="true"
-              />
-              <input
-                ref={searchInputRef}
-                id="broadsheet-search"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search dispatches by bird species, district, or topic..."
-                className="h-9 flex-1 bg-transparent text-sm text-ink placeholder:text-mist/75 focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="text-xs font-medium text-mist hover:text-ink px-2 py-1"
-                >
-                  Clear ({visibleArticles.length})
-                </button>
-              )}
-            </div>
-          )}
         </section>
 
         {/* Primary 3-Column Newspaper Broadsheet Spread (All 15 Stories) */}

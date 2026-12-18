@@ -24,7 +24,7 @@ const STATUS_DOT: Record<string, string> = {
   RE: "bg-[#4A4A4A]",
 };
 
-const ROW_HEIGHT = 60;
+const ROW_HEIGHT = 68;
 const OVERSCAN_ROWS = 5;
 const FALLBACK_VIEWPORT_HEIGHT = 760;
 
@@ -137,23 +137,23 @@ function SpeciesIndexSheetInner({
       <SheetContent
         side="right"
         data-lenis-prevent
-        className="w-full sm:max-w-[380px] bg-paper text-ink border-l border-ink/10 flex flex-col p-0 shadow-[-8px_0_24px_rgba(19,26,22,0.12)] [contain:layout_paint]"
+        className="w-full sm:max-w-[420px] bg-paper text-ink border-l border-ink/10 flex flex-col p-0 shadow-[-8px_0_24px_rgba(19,26,22,0.12)] [contain:layout_paint]"
       >
         {/* Slim Editorial Header */}
         <SheetHeader className="px-6 pt-6 pb-0 border-b border-ink/10 space-y-4 text-left shrink-0">
           <div className="pr-8">
-            <SheetTitle className="font-display text-[26px] font-medium leading-[1.04] tracking-[-0.02em] text-ink">
+            <SheetTitle className="font-display text-[28px] font-medium leading-[1.04] tracking-[-0.02em] text-ink">
               Species Index
             </SheetTitle>
-            <SheetDescription className="mt-1 font-sans text-[12px] text-mist">
+            <SheetDescription className="mt-1 font-sans text-[13px] text-mist">
               {filteredSpecies.length} of {species.length} plates
             </SheetDescription>
           </div>
 
           {/* Minimal Bottom-Rule Search Field */}
-          <div className="relative flex items-center border-b border-ink/16 focus-within:border-ink transition-colors pb-2">
+          <div className="relative flex items-center border-b border-ink/20 focus-within:border-ink transition-colors pb-2">
             <Search
-              className="h-3.5 w-3.5 text-mist shrink-0 mr-2.5"
+              className="h-4 w-4 text-mist shrink-0 mr-2.5"
               aria-hidden="true"
             />
             <input
@@ -165,7 +165,7 @@ function SpeciesIndexSheetInner({
               }}
               placeholder="Search species, Nepali, or family..."
               aria-label="Search bird species index"
-              className="w-full bg-transparent font-sans text-[12.5px] text-ink placeholder:text-mist/70 focus:outline-none"
+              className="w-full bg-transparent font-sans text-[14px] text-ink placeholder:text-mist/70 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -201,14 +201,14 @@ function SpeciesIndexSheetInner({
                     resetScroll();
                   }}
                   className={cn(
-                    "relative pb-2.5 font-sans text-[11.5px] whitespace-nowrap transition-colors flex items-baseline gap-1",
+                    "relative pb-2.5 font-sans text-[12.5px] whitespace-nowrap transition-colors flex items-baseline gap-1.5",
                     active
                       ? "font-semibold text-ink"
                       : "font-normal text-mist hover:text-ink"
                   )}
                 >
                   <span>{tab.label}</span>
-                  <span className="font-mono text-[9px] tabular-nums opacity-55">
+                  <span className="font-mono text-[11px] tabular-nums opacity-60">
                     {tab.count}
                   </span>
                   {active && (
@@ -278,13 +278,13 @@ function SpeciesIndexSheetInner({
                         )}
                       >
                         {/* Crisp Thumbnail */}
-                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[2px] bg-parchment-deep">
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[2px] bg-parchment-deep">
                           <Image
                             src={item.composition.leftHeroImage}
                             alt=""
                             fill
                             loading="lazy"
-                            sizes="40px"
+                            sizes="44px"
                             className="object-cover"
                           />
                         </div>
@@ -294,30 +294,30 @@ function SpeciesIndexSheetInner({
                           <div className="flex items-baseline gap-2 min-w-0">
                             <span
                               className={cn(
-                                "shrink-0 font-mono text-[9px] tracking-[0.14em] tabular-nums",
+                                "shrink-0 font-mono text-[11px] tracking-[0.12em] tabular-nums",
                                 isActive ? "text-ochre-light" : "text-mist"
                               )}
                             >
                               {String(item.number).padStart(2, "0")}
                             </span>
-                            <span className="font-display text-[16px] font-medium leading-tight truncate">
+                            <span className="font-display text-[18px] font-medium leading-tight truncate">
                               {item.commonName}
                             </span>
                           </div>
 
-                          <div className="mt-0.5 flex items-baseline gap-1.5 pl-6 min-w-0">
+                          <div className="mt-0.5 flex items-baseline gap-2 pl-6 min-w-0">
                             <span
                               className={cn(
-                                "font-display italic text-[11.5px] truncate",
-                                isActive ? "text-paper/70" : "text-mist"
+                                "font-display italic text-[13px] truncate",
+                                isActive ? "text-paper/75" : "text-mist"
                               )}
                             >
                               {item.scientificName}
                             </span>
                             <span
                               className={cn(
-                                "font-nepali text-[10.5px] shrink-0",
-                                isActive ? "text-ochre-light/90" : "text-ink/55"
+                                "font-nepali text-[12px] shrink-0",
+                                isActive ? "text-ochre-light/90" : "text-ink/60"
                               )}
                             >
                               {item.nepaliName}
@@ -328,8 +328,8 @@ function SpeciesIndexSheetInner({
                         {/* Subtle IUCN Indicator */}
                         <span
                           className={cn(
-                            "shrink-0 inline-flex items-center gap-1 font-mono text-[8.5px] uppercase tracking-[0.12em]",
-                            isActive ? "text-paper/75" : "text-mist"
+                            "shrink-0 inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em]",
+                            isActive ? "text-paper/80" : "text-mist"
                           )}
                         >
                           <span

@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { AnnouncementBanner } from "@/components/layout/AnnouncementBanner";
+import { DonateDialog } from "@/components/layout/DonateDialog";
 import { cn } from "@/lib/utils";
 
 const LEFT_NAV = [
@@ -41,6 +42,7 @@ export function Navbar({
   onCartClick?: () => void;
 }) {
   const [scrolled, setScrolled] = useState(false);
+  const [donateOpen, setDonateOpen] = useState(false);
   const [observedTone, setObservedTone] = useState<"dark" | "light" | null>(
     null
   );
@@ -194,17 +196,18 @@ export function Navbar({
             </ul>
 
             <div className="flex items-center gap-4">
-              <Link
-                href="/donate"
+              <button
+                type="button"
+                onClick={() => setDonateOpen(true)}
                 className={cn(
-                  "inline-flex items-center justify-center rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300",
+                  "inline-flex items-center justify-center rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer",
                   isLight
                     ? "bg-forest text-white border border-forest hover:bg-forest-hover hover:border-forest-hover"
                     : "text-white bg-forest border border-white/25 hover:bg-forest-hover hover:border-white/50"
                 )}
               >
                 Donate
-              </Link>
+              </button>
 
               {onCartClick ? (
                 <button
@@ -314,12 +317,13 @@ export function Navbar({
 
                 <div className="pt-4 space-y-3 border-t border-parchment/15">
                   <SheetClose asChild>
-                    <Link
-                      href="/donate"
-                      className="flex w-full items-center justify-center py-3 bg-ochre text-paper text-xs font-semibold uppercase tracking-[0.22em] hover:bg-ochre-light hover:text-canopy transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => setDonateOpen(true)}
+                      className="flex w-full items-center justify-center py-3 bg-ochre text-paper text-xs font-semibold uppercase tracking-[0.22em] hover:bg-ochre-light hover:text-canopy transition-colors cursor-pointer"
                     >
                       Donate to Conservation
-                    </Link>
+                    </button>
                   </SheetClose>
                   <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/50">
                     Uttardhoka, Lazimpat, Kathmandu · 01-4517805
@@ -388,20 +392,22 @@ export function Navbar({
                 )}
               </Link>
             )}
-            <Link
-              href="/donate"
+            <button
+              type="button"
+              onClick={() => setDonateOpen(true)}
               className={cn(
-                "rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors",
+                "rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer",
                 isLight
                   ? "bg-forest text-white hover:bg-forest-hover"
                   : "bg-forest text-white border border-white/25 hover:bg-forest-hover"
               )}
             >
               Donate
-            </Link>
+            </button>
           </div>
         </div>
       </nav>
+      <DonateDialog open={donateOpen} onOpenChange={setDonateOpen} />
     </header>
   );
 }
