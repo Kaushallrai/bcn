@@ -4,6 +4,25 @@ All notable setup, architectural, design-system, and implementation milestones a
 
 ---
 
+## [0.3.0] — 2026-12-18 — Publications Archive, Global Donate Modal, Get Involved & Editorial Refinements
+
+### Added
+- **Pinned Publications Archive (`/publications`):**
+  - Optimized all 20 official BCN publication covers to `900×1153` sharp-YUV WebP in `public/images/publications/` (`22.65 MB → 2.40 MB`, 89.4% reduction).
+  - Built `PublicationsShowcase.tsx`, `PublicationBookObject.tsx`, `PublicationDetailModal.tsx`, `src/types/publications.ts`, and `src/data/publications.ts` featuring a single pinned `100svh` parchment gallery, `detroit.paris`-inspired escalating 4-to-5 book horizontal scroll physics, tactile bound book geometry (spine crease, ivory fore-edge page block, grounded studio shadow), hover-only folio metadata, `Newsletters ↗` link, rounded ghost `Index` button opening a searchable Publication Index drawer, and full monograph detail modal with verified BCN PDF / Read Online links.
+- **Global Donation Modal (`src/components/layout/DonateDialog.tsx`):**
+  - Wired to desktop, mobile bar, and mobile drawer `Donate` buttons in `Navbar.tsx`.
+  - Fixed-height 3-step flow modeled on the Shop checkout dialog: custom NPR amount + official QR code / Kathmandu office toggle, donor details with rounded ghost `Back` button, and a full-dialog confetti celebration on confirmation.
+- **Get Involved — Membership & Events Desk (`/get-involved`):**
+  - Built `src/data/membership.ts`, `GetInvolvedClient.tsx`, and `MembershipApplicationDialog.tsx` merging BCN's 5 verified membership tiers (`Student`, `General`, `NBCN`, `Corporate`, `Life`) with a sticky `Events & Notices` bulletin (*Mid-Winter Waterbird Census 2027*, *44th AGM*, *Agriculture Business & Marketing Officer Vacancy*, *BCN Research Grant 2026*), dual-pillar above-the-fold anchor strip with circular ghost down-arrow buttons, interactive notice detail dialog, and fixed-height 3-step membership application modal with celebration.
+
+### Changed
+- **News Masthead (`src/components/news/NewsPageClient.tsx`):** Updated `Publications ↗` with underline and arrow styling, and replaced the toggleable search strip with a minimal bottom-border inline search input.
+- **Bird Species Index (`src/components/bird-book/SpeciesIndexSheet.tsx`):** Balanced font sizes and row spacing (`68px` rows, `420px` sheet width) for improved legibility alongside the Publication Index.
+- **Announcement Banner (`src/components/layout/AnnouncementBanner.tsx`):** Restricted the top announcement strip to render on the homepage (`/`) only.
+
+---
+
 ## [0.2.0] — 2026-12-15 — Homepage 3D Transparent-Bird Preloader & Hero Sync
 
 ### Added

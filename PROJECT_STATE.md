@@ -1,7 +1,7 @@
 # PROJECT_STATE.md — Live Project State & Phase Tracker
 
-**Last Updated:** 2026-12-16  
-**Current Phase:** **Phase 2 In Progress — Homepage Shell, Birds Monograph Book, Conservation Projects Satellite Atlas & Editorial Work List Live**
+**Last Updated:** 2026-12-18  
+**Current Phase:** **Phase 2 Complete — Core Pages Live (Homepage, Birds Monograph, Projects Atlas, News, Publications Archive, Get Involved & Membership, Shop, Contact & Global Donate Modal)**
 
 ---
 
@@ -37,6 +37,13 @@
   - `/our-work` Conservation Projects Explorer (`src/components/projects/*`): full-page geo-aligned Esri World Imagery satellite map (`public/images/maps/nepal-satellite-full.jpg`, exact `EPSG:4326` alignment to 77 official MOFAGA districts), frosted-border zoom controls, bordered pulsing pins, and URL-synced **Map / List** toggle (`?view=map|list`) with a minimal editorial `ProjectListView` and pinned Map View (footer rendered in List View only).
   - Unified site-wide green accent (`--color-forest: #2e6b4e`, `--color-forest-hover: #24573e`) in `src/app/globals.css` and section-aware dynamic `Navbar` (`data-nav-theme="dark" | "light"` switching between Canopy Glass and Parchment Glass).
   - Glass & `MorphingDialog` GPU optimization pass: capped `backdrop-filter` blur at `10px` (`backdrop-blur-md`) without `saturate(180%)`, removed full-screen modal backdrop blur, added `transform-gpu`, and consolidated `ProjectListView` to 1 `MorphingDialog` per project row.
+- [x] **Phase 2 Core Editorial, Commerce & Support Pages (`/shop`, `/news`, `/publications`, `/get-involved`, Global `DonateDialog`):**
+  - `/shop` Conservation Shop (`src/components/shop/*`) with interactive cart drawer, multi-step checkout dialog (customer details, QR/COD/pickup payment, confirmation), and toast notifications.
+  - `/news` & `/news/[slug]` BirdLife News Broadsheet (`src/components/news/*`, `src/data/newsArticles.ts`) with GSAP editorial choreography, underlined `Publications ↗` link, and minimal bottom-border inline search bar.
+  - `/publications` Pinned Monograph Archive (`src/components/publications/*`, `src/data/publications.ts`, `public/images/publications/*.webp`): 20 official BCN covers optimized to sharp-YUV `900×1153` WebP (`22.65 MB → 2.40 MB`), single pinned `100svh` Swiss-editorial showcase with `detroit.paris`-inspired escalating 4-to-5 book scroll physics, studio-lit physical bound book styling, hover-only metadata tags, searchable `Publication Index` drawer, and interactive detail modal with verified PDF/Read Online links.
+  - `/get-involved` Membership & Events Desk (`src/components/get-involved/*`, `src/data/membership.ts`): dual-pillar above-the-fold signpost strip with circular ghost down-arrow buttons, side-by-side 7/5 layout pairing the 5 verified membership tiers (`Student`, `General`, `NBCN`, `Corporate`, `Life`) and `MembershipApplicationDialog` with a sticky `Events & Notices` bulletin (*Mid-Winter Waterbird Census 2027*, *44th AGM*, *Vacancy*, *BCN Research Grant 2026*) and notice detail dialog.
+  - Global `DonateDialog` (`src/components/layout/DonateDialog.tsx`) wired to all `Navbar` Donate buttons: fixed-height 3-step modal (custom NPR amount + official QR/office toggle, donor details with `Back` button, and full-dialog confetti celebration on confirmation).
+  - Scoped `AnnouncementBanner` (`src/components/layout/AnnouncementBanner.tsx`) to render on the homepage (`/`) only, and balanced typography in `SpeciesIndexSheet.tsx`.
 
 ---
 
@@ -52,7 +59,8 @@
 
 ---
 
-## 3. Ready for Next Phase (When User Gives the Green Light)
+## 3. Next Milestones
 
-1. Drop the custom **Danphe** hero image into `public/images/hero/` (or share its filename/layering preference).
-2. Begin **Step 1 of Development** ([docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)): Typed BCN content layer -> Centred-Logo Navbar & Editorial Footer -> Cinematic Layered Danphe Homepage Hero & 11-section Homepage -> Core Pages -> Commerce/Support -> Detail Templates -> QA.
+1. Build `/about` institutional history, governance council, and staff directory page (using verified records in `docs/CONTENT_ARCHITECTURE.md`).
+2. Complete full 11-section Homepage continuation below `HeroCinematic`.
+3. Run final cross-breakpoint accessibility, Core Web Vitals, and SEO QA pass before launch.
