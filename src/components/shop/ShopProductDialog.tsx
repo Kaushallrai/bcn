@@ -259,10 +259,10 @@ function ProductDialogBody({
                   <div className="space-y-3.5">
                     <div className="space-y-2 pr-9">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-mist">
+                        <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-mist">
                           {product.category}
                         </span>
-                        <span className="font-mono text-sm font-semibold text-forest">
+                        <span className="font-sans text-sm font-semibold text-forest">
                           {formatNpr(product.priceNpr)}
                         </span>
                       </div>
@@ -290,7 +290,7 @@ function ProductDialogBody({
                                 type="button"
                                 onClick={() => setSelectedSize(size)}
                                 className={cn(
-                                  "size-9 rounded-full text-xs font-mono border flex items-center justify-center transition-colors cursor-pointer",
+                                  "size-9 rounded-full text-xs font-sans border flex items-center justify-center transition-colors cursor-pointer",
                                   selectedSize === size
                                     ? "border-forest bg-forest text-paper"
                                     : "border-ink/18 text-ink hover:border-forest hover:text-forest"
@@ -318,7 +318,7 @@ function ProductDialogBody({
                           >
                             <Minus className="size-3.5" />
                           </button>
-                          <span className="w-8 text-center font-mono text-xs font-medium text-ink tabular-nums">
+                          <span className="w-8 text-center font-sans text-xs font-medium text-ink tabular-nums">
                             {quantity}
                           </span>
                           <button
@@ -342,7 +342,7 @@ function ProductDialogBody({
                       </span>
                       <RollingNpr
                         amount={subtotal}
-                        className="font-mono text-base font-semibold text-ink"
+                        className="font-sans text-base font-semibold text-ink"
                       />
                     </div>
 
@@ -492,7 +492,7 @@ function ProductDialogBody({
                       >
                         {quantity} × {product.name}
                       </span>
-                      <span className="font-mono text-sm font-semibold text-ink">
+                      <span className="font-sans text-sm font-semibold text-ink">
                         {formatNpr(subtotal)}
                       </span>
                     </div>
@@ -575,7 +575,7 @@ function ProductDialogBody({
                             </p>
                             <p className="text-[12.5px] text-mist leading-[1.7]">
                               Scan with eSewa, Fonepay, or mobile banking to pay{" "}
-                              <span className="mx-0.5 font-mono font-semibold text-forest">
+                              <span className="mx-0.5 font-sans font-semibold text-forest">
                                 {formatNpr(subtotal)}
                               </span>
                               . Add your name in remarks.
@@ -593,7 +593,7 @@ function ProductDialogBody({
                             {paymentMethod === "cod" ? (
                               <>
                                 Pay{" "}
-                                <span className="mx-0.5 font-mono font-semibold text-forest">
+                                <span className="mx-0.5 font-sans font-semibold text-forest">
                                   {formatNpr(subtotal)}
                                 </span>{" "}
                                 in cash when our team delivers your order to{" "}
@@ -605,7 +605,7 @@ function ProductDialogBody({
                             ) : (
                               <>
                                 Collect and pay{" "}
-                                <span className="mx-0.5 font-mono font-semibold text-forest">
+                                <span className="mx-0.5 font-sans font-semibold text-forest">
                                   {formatNpr(subtotal)}
                                 </span>{" "}
                                 at the BCN Secretariat in{" "}
@@ -760,7 +760,7 @@ export function ShopProductCard({
 
       {/* Bottom Price + Quick Add Row */}
       <div className="mt-3 pt-2.5 border-t border-ink/10 flex items-center justify-between gap-2">
-        <span className="font-mono text-[12.5px] font-medium text-ink">
+        <span className="font-sans text-[12.5px] font-medium text-ink">
           {formatNpr(product.priceNpr)}
         </span>
 

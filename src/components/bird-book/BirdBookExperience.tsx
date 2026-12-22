@@ -460,7 +460,7 @@ export function BirdBookExperience() {
               aria-hidden="true"
               className="hidden md:inline-block h-2.5 w-px bg-ink/15"
             />
-            <span className="font-mono text-[10px] tracking-[0.18em] text-ink/60 tabular-nums">
+            <span className="font-sans text-[10px] tracking-[0.18em] text-ink/60 tabular-nums">
               {String(activeBird.number).padStart(2, "0")} / {TOTAL_BOOK_SPECIES}
             </span>
           </div>
@@ -523,7 +523,7 @@ export function BirdBookExperience() {
                 Index
               </span>
             </span>
-            <span className="font-mono text-[9.5px] tabular-nums text-ink/45 transition-colors group-hover:text-ink/75">
+            <span className="font-sans text-[9.5px] tabular-nums text-ink/45 transition-colors group-hover:text-ink/75">
               {TOTAL_BOOK_SPECIES}
             </span>
           </button>
@@ -695,7 +695,7 @@ export function BirdBookExperience() {
           <p className="font-display text-sm font-medium text-ink truncate">
             {activeBird.commonName}
           </p>
-          <p className="font-mono text-[9px] tracking-[0.16em] text-mist tabular-nums">
+          <p className="font-sans text-[9px] tracking-[0.16em] text-mist tabular-nums">
             {String(activeBird.number).padStart(2, "0")} / {TOTAL_BOOK_SPECIES}
           </p>
         </div>

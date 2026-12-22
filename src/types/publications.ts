@@ -1,7 +1,10 @@
 export type PublicationCategory =
   | "Field Guides"
   | "Annual Reports"
-  | "Checklists & Plans";
+  | "Checklists & Plans"
+  | "Danphe Newsletter"
+  | "Munal Newsletter"
+  | "Vulture Bulletin";
 
 export type PublicationAccessType = "pdf" | "read-online" | "archive";
 

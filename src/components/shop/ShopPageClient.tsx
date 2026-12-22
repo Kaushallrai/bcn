@@ -298,7 +298,7 @@ export function ShopPageClient() {
                       )}
                     >
                       {category}
-                      <span className="ml-1.5 font-mono text-[11px] text-mist/80">
+                      <span className="ml-1.5 font-sans text-[11px] text-mist/80">
                         {count}
                       </span>
                       {isActive ? (

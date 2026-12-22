@@ -120,7 +120,7 @@ function VerticalBirdIndexInner({
 
                   <span
                     className={cn(
-                      "mt-[3px] shrink-0 font-mono text-[9px] tracking-[0.14em] tabular-nums transition-colors",
+                      "mt-[3px] shrink-0 font-sans text-[9px] tracking-[0.14em] tabular-nums transition-colors",
                       isActive
                         ? "text-ochre font-medium"
                         : "text-ink/40 group-hover:text-ink/70"

@@ -22,7 +22,7 @@ export default function OurWorkPage() {
       <Suspense
         fallback={
           <main className="min-h-svh w-full bg-[#F5F2EB] pt-[84px] flex items-center justify-center">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#58655E]">
+            <p className="font-sans text-xs uppercase tracking-[0.18em] text-[#58655E]">
               Loading Conservation Atlas...
             </p>
           </main>

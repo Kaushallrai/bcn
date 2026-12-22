@@ -105,7 +105,7 @@ function DistributionMapInsertInner({
         {/* Quiet Editorial Header */}
         <div className="relative z-10 flex items-start justify-between gap-3 border-b border-ink/10 pb-3">
           <div>
-            <p className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-mist">
+            <p className="font-sans text-[8.5px] uppercase tracking-[0.16em] text-mist">
               Distribution Plate
             </p>
             <h3 className="mt-0.5 font-display text-[22px] font-normal leading-tight text-ink">
@@ -160,7 +160,7 @@ function DistributionMapInsertInner({
             </g>
           </svg>
 
-          <div className="mt-2 flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.12em] text-mist">
+          <div className="mt-2 flex items-center justify-between font-sans text-[8.5px] uppercase tracking-[0.12em] text-mist">
             <span>{bird.residency}</span>
             <span>{bird.elevationRange.replace(" to ", "–")}</span>
           </div>
@@ -178,7 +178,7 @@ function DistributionMapInsertInner({
                 }}
               />
             </div>
-            <div className="mt-1.5 flex justify-between font-mono text-[8px] text-mist">
+            <div className="mt-1.5 flex justify-between font-sans text-[8px] text-mist">
               <span>Terai</span>
               <span>Mid-Hills</span>
               <span>High Himalaya</span>
@@ -186,7 +186,7 @@ function DistributionMapInsertInner({
           </div>
 
           <div>
-            <p className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-mist mb-2">
+            <p className="font-sans text-[8.5px] uppercase tracking-[0.16em] text-mist mb-2">
               Recorded Localities
             </p>
             <ul className="space-y-1.5">
@@ -196,7 +196,7 @@ function DistributionMapInsertInner({
                   className="flex items-baseline justify-between gap-3 border-b border-ink/8 pb-1.5 font-sans text-[11.5px] text-ink"
                 >
                   <span className="truncate">{site.name}</span>
-                  <span className="shrink-0 font-mono text-[9px] text-mist">
+                  <span className="shrink-0 font-sans text-[9px] text-mist">
                     {site.province}
                   </span>
                 </li>
@@ -206,7 +206,7 @@ function DistributionMapInsertInner({
         </div>
 
         {/* Minimal Footer */}
-        <div className="relative z-10 mt-3 pt-2 border-t border-ink/10 flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.14em] text-mist">
+        <div className="relative z-10 mt-3 pt-2 border-t border-ink/10 flex items-center justify-between font-sans text-[8px] uppercase tracking-[0.14em] text-mist">
           <span>Nepal Range</span>
           <span>Esc to close</span>
         </div>

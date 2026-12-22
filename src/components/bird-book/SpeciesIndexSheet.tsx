@@ -208,7 +208,7 @@ function SpeciesIndexSheetInner({
                   )}
                 >
                   <span>{tab.label}</span>
-                  <span className="font-mono text-[11px] tabular-nums opacity-60">
+                  <span className="font-sans text-[11px] tabular-nums opacity-60">
                     {tab.count}
                   </span>
                   {active && (
@@ -245,7 +245,7 @@ function SpeciesIndexSheetInner({
                   setIndexFilter("all");
                   resetScroll();
                 }}
-                className="inline-flex items-center rounded-full border border-ink/20 px-4 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink hover:bg-canopy hover:text-paper hover:border-canopy transition-colors"
+                className="inline-flex items-center rounded-full border border-ink/20 px-4 py-1.5 font-sans text-[9.5px] uppercase tracking-[0.16em] text-ink hover:bg-canopy hover:text-paper hover:border-canopy transition-colors"
               >
                 Reset
               </button>
@@ -294,7 +294,7 @@ function SpeciesIndexSheetInner({
                           <div className="flex items-baseline gap-2 min-w-0">
                             <span
                               className={cn(
-                                "shrink-0 font-mono text-[11px] tracking-[0.12em] tabular-nums",
+                                "shrink-0 font-sans text-[11px] tracking-[0.12em] tabular-nums",
                                 isActive ? "text-ochre-light" : "text-mist"
                               )}
                             >
@@ -328,7 +328,7 @@ function SpeciesIndexSheetInner({
                         {/* Subtle IUCN Indicator */}
                         <span
                           className={cn(
-                            "shrink-0 inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em]",
+                            "shrink-0 inline-flex items-center gap-1.5 font-sans text-[10.5px] uppercase tracking-[0.12em]",
                             isActive ? "text-paper/80" : "text-mist"
                           )}
                         >

@@ -163,14 +163,14 @@ export function CutoutSlot({
       <SilhouetteWatermark pose={pose} onOchre={onOchre} compact={compact} />
       <span
         className={cn(
-          "font-mono uppercase tracking-[0.14em] leading-tight",
+          "font-sans uppercase tracking-[0.14em] leading-tight",
           compact ? "text-[6.8px]" : "text-[8px] font-semibold"
         )}
       >
         {slotLabel}
       </span>
       {!compact && ratioHint && (
-        <span className="font-mono text-[7px] tracking-[0.1em] opacity-75">
+        <span className="font-sans text-[7px] tracking-[0.1em] opacity-75">
           {ratioHint}
         </span>
       )}
@@ -290,7 +290,7 @@ export function BirdBadge({
         )}
       </svg>
       <span
-        className="absolute inset-0 flex items-center justify-center pt-0.5 font-mono text-[10.5px] font-bold tracking-tight tabular-nums"
+        className="absolute inset-0 flex items-center justify-center pt-0.5 font-sans text-[10.5px] font-bold tracking-tight tabular-nums"
         style={{ color: textColor }}
       >
         {label}
@@ -372,7 +372,7 @@ export function ElevationBar({
       aria-label={`Nepal altitude band: ${rangeLabel}`}
       className="space-y-1"
     >
-      <div className="flex items-baseline justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em]">
+      <div className="flex items-baseline justify-between gap-2 font-sans text-[8px] uppercase tracking-[0.14em]">
         <span className="text-[#6B736E]">Nepal Altitude</span>
         <span className="font-semibold text-[#171A17] tabular-nums">
           {cleanMetric(rangeLabel)}
@@ -407,7 +407,7 @@ export function ElevationBar({
           }}
         />
       </div>
-      <div className="flex justify-between font-mono text-[7px] uppercase tracking-[0.12em] text-[#6B736E]">
+      <div className="flex justify-between font-sans text-[7px] uppercase tracking-[0.12em] text-[#6B736E]">
         <span>Terai 75m</span>
         <span>Mid-hills</span>
         <span>Alpine 5,000m</span>
@@ -422,7 +422,7 @@ export function ElevationBar({
 export function StatusLine({ bird }: { bird: BirdBookEntry }) {
   const meta = STATUS_META[bird.conservationStatus] ?? STATUS_META.LC;
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[8px] font-semibold uppercase tracking-[0.14em]">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-[8px] font-semibold uppercase tracking-[0.14em]">
       <span className="inline-flex items-center gap-1.5" style={{ color: meta.text }}>
         <span
           aria-hidden="true"
@@ -454,7 +454,7 @@ export function MapLink({
       aria-expanded={isMapOpen}
       aria-controls="nepal-distribution-map-insert"
       className={cn(
-        "cursor-pointer inline-flex w-fit min-h-[36px] lg:min-h-0 items-center gap-1.5 border-b pb-0.5 font-mono text-[8px] font-semibold uppercase tracking-[0.15em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]",
+        "cursor-pointer inline-flex w-fit min-h-[36px] lg:min-h-0 items-center gap-1.5 border-b pb-0.5 font-sans text-[8px] font-semibold uppercase tracking-[0.15em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]",
         isMapOpen
           ? "border-[#9A5828] text-[#9A5828]"
           : "border-[#171A17]/50 text-[#171A17] hover:border-[#9A5828] hover:text-[#9A5828]"

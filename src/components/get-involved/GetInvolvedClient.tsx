@@ -105,7 +105,7 @@ export function GetInvolvedClient() {
               सदस्यता र सहभागिता
             </span>
             <span className="text-ink/25">/</span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">
+            <span className="font-sans text-[11px] uppercase tracking-[0.2em] text-mist">
               Bird Conservation Nepal · Est. 1982
             </span>
           </div>
@@ -139,7 +139,7 @@ export function GetInvolvedClient() {
               className="group flex items-center justify-between gap-6 py-5 md:pr-8 transition-colors hover:text-forest"
             >
               <div className="space-y-1">
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ochre">
+                <p className="font-sans text-[10.5px] uppercase tracking-[0.18em] text-ochre">
                   01 · Membership · 5 Categories
                 </p>
                 <p className="font-display text-2xl font-medium text-ink group-hover:text-forest transition-colors">
@@ -159,7 +159,7 @@ export function GetInvolvedClient() {
               className="group flex items-center justify-between gap-6 py-5 md:pl-8 transition-colors hover:text-forest"
             >
               <div className="space-y-1">
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-forest">
+                <p className="font-sans text-[10.5px] uppercase tracking-[0.18em] text-forest">
                   02 · Events &amp; Notices · {GET_INVOLVED_NOTICES.length}{" "}
                   Active
                 </p>
@@ -190,7 +190,7 @@ export function GetInvolvedClient() {
               <div>
                 <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ochre">
+                    <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-ochre">
                       01 · Membership
                     </p>
                     <h2 className="mt-1.5 font-display text-3xl sm:text-[2.6rem] font-medium leading-[1.04] tracking-[-0.02em] text-ink">
@@ -217,7 +217,7 @@ export function GetInvolvedClient() {
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-baseline gap-3">
-                          <span className="font-mono text-[11px] tabular-nums text-mist">
+                          <span className="font-sans text-[11px] tabular-nums text-mist">
                             {tier.code}
                           </span>
                           <h3 className="font-display text-2xl font-medium leading-tight text-ink">
@@ -255,14 +255,14 @@ export function GetInvolvedClient() {
 
               {/* Member Benefits — Compact 2x2 Hairline Grid */}
               <div data-gi-reveal className="space-y-6">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-mist">
+                <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-mist">
                   What every member receives
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 border-t border-ink/12 pt-6">
                   {MEMBERSHIP_BENEFITS.map((benefit) => (
                     <div key={benefit.index} className="space-y-1.5">
                       <div className="flex items-baseline gap-2.5">
-                        <span className="font-mono text-[11px] text-ochre">
+                        <span className="font-sans text-[11px] text-ochre">
                           {benefit.index}
                         </span>
                         <h3 className="font-display text-[20px] font-medium text-ink">
@@ -283,7 +283,7 @@ export function GetInvolvedClient() {
                 className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 rounded-[24px] border border-ink/10 bg-paper p-5 sm:p-6"
               >
                 <div className="space-y-2">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-forest">
+                  <p className="font-sans text-[10.5px] uppercase tracking-[0.16em] text-forest">
                     Payment &amp; Verification
                   </p>
                   <p className="text-[13.5px] leading-relaxed text-mist max-w-[44ch]">
@@ -329,7 +329,7 @@ export function GetInvolvedClient() {
             >
               <div className="flex items-end justify-between gap-4 pb-6">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-forest">
+                  <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-forest">
                     02 · Field Bulletin
                   </p>
                   <h2 className="mt-1.5 font-display text-3xl sm:text-[2.6rem] font-medium leading-[1.04] tracking-[-0.02em] text-ink">
@@ -357,7 +357,7 @@ export function GetInvolvedClient() {
                     className="group block w-full text-left p-5 sm:p-6 transition-colors hover:bg-parchment/60 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-mist">
+                      <span className="inline-flex items-center gap-2 font-sans text-[10.5px] uppercase tracking-[0.16em] text-mist">
                         <span
                           aria-hidden="true"
                           className={cn(
@@ -385,7 +385,7 @@ export function GetInvolvedClient() {
                       {notice.summary}
                     </p>
 
-                    <div className="mt-3 flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist/85">
+                    <div className="mt-3 flex items-center gap-3 font-sans text-[10.5px] uppercase tracking-[0.14em] text-mist/85">
                       <span>{notice.location}</span>
                       {notice.status === "Open" && (
                         <>
@@ -410,7 +410,7 @@ export function GetInvolvedClient() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             <div data-gi-reveal className="flex flex-col justify-between gap-5">
               <div className="space-y-2.5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ochre">
+                <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-ochre">
                   Direct Support
                 </span>
                 <h3 className="font-display text-2xl font-medium text-ink">
@@ -435,7 +435,7 @@ export function GetInvolvedClient() {
 
             <div data-gi-reveal className="flex flex-col justify-between gap-5">
               <div className="space-y-2.5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ochre">
+                <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-ochre">
                   Citizen Science
                 </span>
                 <h3 className="font-display text-2xl font-medium text-ink">
@@ -459,7 +459,7 @@ export function GetInvolvedClient() {
 
             <div data-gi-reveal className="flex flex-col justify-between gap-5">
               <div className="space-y-2.5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ochre">
+                <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-ochre">
                   Conservation Shop
                 </span>
                 <h3 className="font-display text-2xl font-medium text-ink">
@@ -498,7 +498,7 @@ export function GetInvolvedClient() {
           {activeNotice && (
             <div className="space-y-6">
               <DialogHeader className="text-left space-y-2 pr-6">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ochre">
+                <div className="flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.16em] text-ochre">
                   <span>{activeNotice.category}</span>
                   <span className="text-ink/25">·</span>
                   <span className="text-mist">{activeNotice.status}</span>

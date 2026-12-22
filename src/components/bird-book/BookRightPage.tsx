@@ -58,7 +58,7 @@ function PhotoLightRight({
       className="relative flex h-full w-full flex-col justify-between gap-2 overflow-hidden bg-paper text-ink px-6 py-5 sm:px-7 sm:py-5"
     >
       {/* Running Folio */}
-      <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
+      <div className="relative z-20 flex items-center justify-between border-b border-ink/10 pb-1.5 font-sans text-[9px] uppercase tracking-[0.18em] text-mist shrink-0">
         <span>Birds of Nepal · {bird.scientificName}</span>
         <span className="tabular-nums font-semibold text-ink/85">
           {pageNum}
@@ -178,7 +178,7 @@ function PhotoLightRight({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-2.5 gap-y-1 border-y border-ink/12 py-1.5 tabular-nums">
           {stats.map((item) => (
             <div key={item.label} className="min-w-0">
-              <p className="font-mono text-[7.8px] uppercase tracking-[0.14em] text-mist">
+              <p className="font-sans text-[7.8px] uppercase tracking-[0.14em] text-mist">
                 {item.label}
               </p>
               <p className="font-sans text-[10.5px] font-medium text-ink truncate">
@@ -187,7 +187,7 @@ function PhotoLightRight({
             </div>
           ))}
           <div className="min-w-0">
-            <p className="font-mono text-[7.8px] uppercase tracking-[0.14em] text-mist">
+            <p className="font-sans text-[7.8px] uppercase tracking-[0.14em] text-mist">
               IUCN
             </p>
             <p className="inline-flex items-center gap-1.5 font-sans text-[10.5px] font-medium text-ink truncate">
@@ -215,7 +215,7 @@ function PhotoLightRight({
             aria-expanded={isMapOpen}
             aria-controls="nepal-distribution-map-insert"
             className={cn(
-              "cursor-pointer inline-flex min-h-[36px] lg:min-h-0 items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] transition-colors underline-offset-4 hover:underline shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              "cursor-pointer inline-flex min-h-[36px] lg:min-h-0 items-center gap-1.5 font-sans text-[9.5px] uppercase tracking-[0.16em] transition-colors underline-offset-4 hover:underline shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
               isMapOpen ? "text-ochre underline" : "text-ink/85 hover:text-ochre"
             )}
           >
@@ -250,7 +250,7 @@ function PortraitSistersRight({
       <div className="relative z-20 grid h-full w-full grid-cols-1 sm:grid-cols-[1fr_31%]">
         {/* MAIN PURE WHITE CANVAS (~69%) */}
         <div className="relative flex h-full min-w-0 flex-col justify-between pl-8 pr-4 pt-5 pb-5 sm:pl-9 sm:pr-5 sm:pt-5 sm:pb-5">
-          <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+          <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
             <span className="truncate">{bird.family}</span>
             <span className="font-semibold text-[#171A17] tabular-nums">
               {bird.rightPageNumber}
@@ -375,7 +375,7 @@ function PortraitSistersRight({
             })}
           </div>
 
-          <div className="shrink-0 border-t border-[#171A17]/22 pt-1.5 font-mono text-[7.8px] uppercase tracking-[0.14em] text-[#242119]/80">
+          <div className="shrink-0 border-t border-[#171A17]/22 pt-1.5 font-sans text-[7.8px] uppercase tracking-[0.14em] text-[#242119]/80">
             {bird.catalogueCode} · {bird.family}
           </div>
         </aside>
@@ -407,7 +407,7 @@ function FlightSpreadRight({
 
       {/* BAND 1 (Top 22%): Folio + Stages 3 & 4 */}
       <div className="relative z-20 shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between border-b border-[#171A17]/12 pb-1 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+        <div className="flex items-center justify-between border-b border-[#171A17]/12 pb-1 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
           <span className="truncate">{bird.family} · Nepal Field Study</span>
           <span className="font-semibold text-[#171A17] tabular-nums">
             {bird.rightPageNumber}
@@ -428,7 +428,7 @@ function FlightSpreadRight({
               />
             </div>
             <div className="flex items-start gap-1">
-              <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-mono text-[7.5px] font-bold text-white">
+              <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-sans text-[7.5px] font-bold text-white">
                 3
               </span>
               <p className="font-sans text-[8.6px] leading-[1.3] text-[#2C312E]">
@@ -451,7 +451,7 @@ function FlightSpreadRight({
               />
             </div>
             <div className="flex items-start gap-1">
-              <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-mono text-[7.5px] font-bold text-white">
+              <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-sans text-[7.5px] font-bold text-white">
                 4
               </span>
               <p className="font-sans text-[8.6px] leading-[1.3] text-[#2C312E]">
@@ -483,7 +483,7 @@ function FlightSpreadRight({
       <div className="relative z-20 shrink-0 grid grid-cols-12 items-end gap-3 border-t border-[#171A17]/10 pt-2">
         <div className="col-span-12 lg:col-span-5 space-y-2">
           <div>
-            <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
+            <p className="font-sans text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
               Behaviour &amp; Breeding
             </p>
             <p className="mt-0.5 font-sans text-[9.4px] leading-[1.38] text-[#2C332E]">
@@ -495,7 +495,7 @@ function FlightSpreadRight({
           </div>
 
           <div className="border-t border-[#171A17]/10 pt-1.5 space-y-1">
-            <span className="font-mono text-[7.5px] uppercase tracking-[0.14em] text-[#6B736E]">
+            <span className="font-sans text-[7.5px] uppercase tracking-[0.14em] text-[#6B736E]">
               Related in Nepal
             </span>
             <div className="flex flex-wrap gap-1">
@@ -555,7 +555,7 @@ function MaleFemalePairRight({
       aria-label={`Right page: ${bird.commonName} female plumage and nesting`}
       className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-8 pr-6 pt-5 pb-5 sm:pl-10 sm:pr-8 sm:pt-5 sm:pb-5"
     >
-      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
         <span className="truncate">{bird.order} · Female &amp; Nesting</span>
         <span className="font-semibold text-[#171A17] tabular-nums">
           {bird.rightPageNumber}
@@ -576,7 +576,7 @@ function MaleFemalePairRight({
               >
                 {bird.nepaliName} (पोथी)
               </span>
-              <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#5C645E]">
+              <span className="font-sans text-[8px] uppercase tracking-[0.14em] text-[#5C645E]">
                 {bird.conservationStatus} · {bird.residency}
               </span>
             </div>
@@ -689,7 +689,7 @@ function BleedCousinRight({
       aria-label={`Right page: ${bird.commonName} field vignettes and cousin`}
       className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-8 pr-5 pt-5 pb-5 sm:pl-9 sm:pr-6 sm:pt-5 sm:pb-5"
     >
-      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
         <span className="truncate">{bird.family} · Field Comparison</span>
         <span className="font-semibold text-[#171A17] tabular-nums">
           {bird.rightPageNumber}
@@ -821,7 +821,7 @@ function BleedCousinRight({
               </button>
 
               <div className="shrink-0 space-y-2 border-t border-[#171A17]/22 pt-2">
-                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[8px] leading-tight text-[#242119]">
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 font-sans text-[8px] leading-tight text-[#242119]">
                   <div>
                     <dt className="uppercase tracking-[0.1em] text-[#242119]/70">
                       Elevation
@@ -851,7 +851,7 @@ function BleedCousinRight({
                 <button
                   type="button"
                   onClick={() => onSelectSpecies?.(cousin.number - 1)}
-                  className="cursor-pointer inline-flex min-h-[36px] lg:min-h-0 items-center whitespace-nowrap border-b border-[#151816]/60 pb-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.12em] text-[#151816] hover:border-[#151816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
+                  className="cursor-pointer inline-flex min-h-[36px] lg:min-h-0 items-center whitespace-nowrap border-b border-[#151816]/60 pb-0.5 font-sans text-[8px] font-bold uppercase tracking-[0.12em] text-[#151816] hover:border-[#151816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A17]"
                 >
                   <span className="truncate">Read {cousin.commonName}</span>
                 </button>

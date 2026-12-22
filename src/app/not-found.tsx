@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <main className="min-h-svh bg-parchment text-ink flex flex-col items-center justify-center p-8 text-center">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist mb-4">
+      <p className="font-sans text-xs uppercase tracking-[0.2em] text-mist mb-4">
         404 · Uncharted Habitat
       </p>
       <h1 className="font-display text-5xl md:text-6xl mb-4">

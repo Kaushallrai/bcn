@@ -269,7 +269,7 @@ export function ProjectNepalMap({
                 </span>
               )}
             </div>
-            <span className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#2F3833]">
+            <span className="mt-1 font-sans text-[10.5px] uppercase tracking-[0.14em] text-[#2F3833]">
               {hoveredDistrict.provinceName} Province
             </span>
           </>

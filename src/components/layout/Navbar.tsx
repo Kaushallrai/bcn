@@ -228,7 +228,7 @@ export function Navbar({
                       initial={{ scale: 0.65 }}
                       animate={{ scale: 1 }}
                       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center"
+                      className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-sans font-semibold text-paper flex items-center justify-center"
                     >
                       {cartCount}
                     </motion.span>
@@ -247,7 +247,7 @@ export function Navbar({
                 >
                   <ShoppingBag className="size-4.5 stroke-[1.75]" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center">
+                    <span className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-sans font-semibold text-paper flex items-center justify-center">
                       {cartCount}
                     </span>
                   )}
@@ -325,7 +325,7 @@ export function Navbar({
                       Donate to Conservation
                     </button>
                   </SheetClose>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/50">
+                  <p className="font-sans text-[10px] uppercase tracking-[0.16em] text-parchment/50">
                     Uttardhoka, Lazimpat, Kathmandu · 01-4517805
                   </p>
                 </div>
@@ -367,7 +367,7 @@ export function Navbar({
                     initial={{ scale: 0.65 }}
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center"
+                    className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-sans text-paper flex items-center justify-center"
                   >
                     {cartCount}
                   </motion.span>
@@ -386,7 +386,7 @@ export function Navbar({
               >
                 <ShoppingBag className="size-4.5" />
                 {cartCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-sans text-paper flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}

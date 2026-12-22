@@ -9,8 +9,6 @@ export const PUBLICATION_CATEGORIES: readonly PublicationCategory[] = [
   "Checklists & Plans",
 ] as const;
 
-export const BCN_NEWSLETTERS_URL = "https://birdlifenepal.org/newsletter";
-
 export const PUBLICATIONS: readonly PublicationItem[] = [
   {
     id: "152",
@@ -22,9 +20,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2026,
     coverImage: "/images/publications/annual-report-2025-26.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/5bb6229df69a21a941c852b57ad2d255.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/152",
+    pdfUrl: "/pdfs/publications/annual-report-2025-26.pdf",
+    detailUrl: "/pdfs/publications/annual-report-2025-26.pdf",
     region: "National · Nepal",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -41,9 +38,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2026,
     coverImage: "/images/publications/birds-of-mai-valley.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/93ad9efa92684ebfa793db2cfae65fd6.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/150",
+    pdfUrl: "/pdfs/publications/birds-of-mai-valley.pdf",
+    detailUrl: "/pdfs/publications/birds-of-mai-valley.pdf",
     region: "Mai Valley IBA · Ilam",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -60,9 +56,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2026,
     coverImage: "/images/publications/annual-report-2024-25.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Annual_Report_2024-25_BCN.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/139",
+    pdfUrl: "/pdfs/publications/annual-report-2024-25.pdf",
+    detailUrl: "/pdfs/publications/annual-report-2024-25.pdf",
     region: "National · Nepal",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -79,9 +74,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2025,
     coverImage: "/images/publications/birds-of-madane-2025.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Birds_of_Madane_2025_final.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/146",
+    pdfUrl: "/pdfs/publications/birds-of-madane-2025.pdf",
+    detailUrl: "/pdfs/publications/birds-of-madane-2025.pdf",
     region: "Madane Forest · Gulmi",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -98,9 +92,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2025,
     coverImage: "/images/publications/birds-of-resunga-2025.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Birds_of_Resunga_2025_final.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/145",
+    pdfUrl: "/pdfs/publications/birds-of-resunga-2025.pdf",
+    detailUrl: "/pdfs/publications/birds-of-resunga-2025.pdf",
     region: "Resunga Forest IBA · Gulmi",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -117,9 +110,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2025,
     coverImage: "/images/publications/birds-of-nepal-checklist-2025.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Birds_of_Nepal_An_Official_Checklist_2025.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/142",
+    pdfUrl: "/pdfs/publications/birds-of-nepal-official-checklist-2025.pdf",
+    detailUrl: "/pdfs/publications/birds-of-nepal-official-checklist-2025.pdf",
     region: "National · Nepal",
     publisher: "DNPWC & Bird Conservation Nepal",
     summary:
@@ -136,9 +128,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2025,
     coverImage: "/images/publications/birds-of-bardiya-2025.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Birds_of_Bardia.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/141",
+    pdfUrl: "/pdfs/publications/birds-of-bardiya-2025.pdf",
+    detailUrl: "/pdfs/publications/birds-of-bardiya-2025.pdf",
     region: "Bardiya · Western Terai",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -155,9 +146,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2025,
     coverImage: "/images/publications/annual-report-2023-24.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Annual_Report_2023-24-_BCN.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/133",
+    pdfUrl: "/pdfs/publications/annual-report-2023-24.pdf",
+    detailUrl: "/pdfs/publications/annual-report-2023-24.pdf",
     region: "National · Nepal",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -175,9 +165,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     coverImage:
       "/images/publications/important-bird-and-biodiversity-areas-nepal.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Important_Bird_and_Biodiversity_Areas_in_Nepal_2025.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/132",
+    pdfUrl: "/pdfs/publications/important-bird-and-biodiversity-areas-in-nepal.pdf",
+    detailUrl: "/pdfs/publications/important-bird-and-biodiversity-areas-in-nepal.pdf",
     region: "National IBA Network",
     publisher: "Bird Conservation Nepal & BirdLife",
     summary:
@@ -194,8 +183,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2023,
     coverImage: "/images/publications/vulture-conservation-action-plan.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/123",
-    detailUrl: "https://birdlifenepal.org/publication/detail/123",
+    viewUrl: "/pdfs/publications/vulture-conservation-action-plan.pdf",
+    detailUrl: "/pdfs/publications/vulture-conservation-action-plan.pdf",
     region: "National · Vulture Safe Zones",
     publisher: "DNPWC & Bird Conservation Nepal",
     summary:
@@ -212,7 +201,7 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2022,
     coverImage: "/images/publications/birds-of-ghodaghodi-lake-area.webp",
     accessType: "archive",
-    detailUrl: "https://birdlifenepal.org/publication/detail/107",
+    detailUrl: "/contact",
     region: "Ghodaghodi Ramsar Site · Kailali",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -229,8 +218,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2022,
     coverImage: "/images/publications/birds-of-nepal-checklist-2022.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/113",
-    detailUrl: "https://birdlifenepal.org/publication/detail/113",
+    viewUrl: "/pdfs/publications/birds-of-nepal-official-checklist-2022.pdf",
+    detailUrl: "/pdfs/publications/birds-of-nepal-official-checklist-2022.pdf",
     region: "National · Nepal",
     publisher: "DNPWC & Bird Conservation Nepal",
     summary:
@@ -247,8 +236,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2022,
     coverImage: "/images/publications/birds-of-rara-national-park.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/11",
-    detailUrl: "https://birdlifenepal.org/publication/detail/11",
+    viewUrl: "/pdfs/publications/birds-of-rara-national-park.pdf",
+    detailUrl: "/pdfs/publications/birds-of-rara-national-park.pdf",
     region: "Rara National Park · Mugu",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -265,7 +254,7 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2022,
     coverImage: "/images/publications/bird-watchers-guide-kathmandu-valley.webp",
     accessType: "archive",
-    detailUrl: "https://birdlifenepal.org/publication/detail/10",
+    detailUrl: "/contact",
     region: "Kathmandu Valley · Bagmati",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -282,9 +271,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2022,
     coverImage: "/images/publications/birds-of-bardia-national-park-2022.webp",
     accessType: "pdf",
-    pdfUrl:
-      "https://birdlifenepal.org/public/uploads/files/Birds_of_Bardia_National_Park_Final_PDF_compressed.pdf",
-    detailUrl: "https://birdlifenepal.org/publication/detail/9",
+    pdfUrl: "/pdfs/publications/birds-of-bardia-national-park-2022.pdf",
+    detailUrl: "/pdfs/publications/birds-of-bardia-national-park-2022.pdf",
     region: "Bardia National Park · Lumbini",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -302,8 +290,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     coverImage:
       "/images/publications/birds-of-resunga-protection-forest-2021.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/112",
-    detailUrl: "https://birdlifenepal.org/publication/detail/112",
+    viewUrl: "/pdfs/publications/birds-of-resunga-protection-forest-2021.pdf",
+    detailUrl: "/pdfs/publications/birds-of-resunga-protection-forest-2021.pdf",
     region: "Resunga · Gulmi District",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -320,8 +308,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2021,
     coverImage: "/images/publications/birds-and-birding-hotspots-kailali.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/111",
-    detailUrl: "https://birdlifenepal.org/publication/detail/111",
+    viewUrl: "/pdfs/publications/birds-and-birding-hotspots-in-kailali.pdf",
+    detailUrl: "/pdfs/publications/birds-and-birding-hotspots-in-kailali.pdf",
     region: "Kailali · Sudurpashchim",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -338,8 +326,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2020,
     coverImage: "/images/publications/birds-of-madane-protected-forest-2020.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/109",
-    detailUrl: "https://birdlifenepal.org/publication/detail/109",
+    viewUrl: "/pdfs/publications/birds-of-madane-protected-forest-2020.pdf",
+    detailUrl: "/pdfs/publications/birds-of-madane-protected-forest-2020.pdf",
     region: "Madane · Gulmi District",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -356,7 +344,7 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2019,
     coverImage: "/images/publications/birds-of-langtang-national-park.webp",
     accessType: "archive",
-    detailUrl: "https://birdlifenepal.org/publication/detail/108",
+    detailUrl: "/contact",
     region: "Langtang National Park · Rasuwa",
     publisher: "Bird Conservation Nepal",
     summary:
@@ -373,8 +361,8 @@ export const PUBLICATIONS: readonly PublicationItem[] = [
     year: 2010,
     coverImage: "/images/publications/state-of-nepals-birds-2010.webp",
     accessType: "read-online",
-    viewUrl: "https://birdlifenepal.org/publication/viewPdf/6",
-    detailUrl: "https://birdlifenepal.org/publication/detail/6",
+    viewUrl: "/pdfs/publications/state-of-nepals-birds-2010.pdf",
+    detailUrl: "/pdfs/publications/state-of-nepals-birds-2010.pdf",
     region: "National · Nepal",
     publisher: "Bird Conservation Nepal & DNPWC",
     summary:

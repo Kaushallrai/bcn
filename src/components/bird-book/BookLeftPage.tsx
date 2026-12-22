@@ -88,7 +88,7 @@ function PhotoLightLeft({ bird }: BookLeftPageProps) {
       />
 
       {/* Running Folio */}
-      <div className="relative z-20 flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.18em] text-paper/85 shrink-0">
+      <div className="relative z-20 flex items-center justify-between font-sans text-[8.5px] uppercase tracking-[0.18em] text-paper/85 shrink-0">
         <div className="flex items-center gap-3">
           <span className="tabular-nums font-semibold text-paper">
             {pageNum}
@@ -144,7 +144,7 @@ function PhotoLightLeft({ bird }: BookLeftPageProps) {
         </div>
 
         <div className="sm:w-[46%] bg-paper text-ink px-4 py-3.5 shadow-[0_14px_30px_rgba(0,0,0,0.34)] space-y-2">
-          <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.13em]">
+          <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.13em]">
             <span className="inline-flex items-center gap-1.5 font-semibold text-forest">
               <Feather className="h-3 w-3 text-ochre" />
               {bird.family}
@@ -162,7 +162,7 @@ function PhotoLightLeft({ bird }: BookLeftPageProps) {
             {bird.callProfile.description}
           </p>
 
-          <p className="border-t border-ink/10 pt-1.5 font-mono text-[8.5px] tracking-[0.05em] text-mist">
+          <p className="border-t border-ink/10 pt-1.5 font-sans text-[8.5px] tracking-[0.05em] text-mist">
             {formatPhotoLightSites(bird)}
           </p>
         </div>
@@ -186,7 +186,7 @@ function PortraitSistersLeft({ bird }: BookLeftPageProps) {
       <CrossGutterCutoutSlot bird={bird} pageSide="left" mode="portrait" />
 
       {/* Top Running Folio */}
-      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-[#171A17] tabular-nums">
             {bird.leftPageNumber}
@@ -309,7 +309,7 @@ function FlightSpreadLeft({ bird }: BookLeftPageProps) {
 
       {/* BAND 1 (Top 22%): Folio + Numbered Flight Stages 1 & 2 */}
       <div className="relative z-20 shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between border-b border-[#171A17]/12 pb-1 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+        <div className="flex items-center justify-between border-b border-[#171A17]/12 pb-1 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[#171A17] tabular-nums">
               {bird.leftPageNumber}
@@ -321,7 +321,7 @@ function FlightSpreadLeft({ bird }: BookLeftPageProps) {
 
         <div className="grid grid-cols-12 gap-2.5 border-b border-[#171A17]/10 pb-2">
           <div className="col-span-4 pr-1 space-y-0.5">
-            <p className="font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-[#171A17]">
+            <p className="font-sans text-[8px] font-bold uppercase tracking-[0.14em] text-[#171A17]">
               {bird.family}
             </p>
             <p className="font-sans text-[9px] leading-[1.36] text-[#3B433E]">
@@ -344,7 +344,7 @@ function FlightSpreadLeft({ bird }: BookLeftPageProps) {
                 />
               </div>
               <div className="flex items-start gap-1">
-                <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-mono text-[7.5px] font-bold text-white">
+                <span className="mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#171A17] font-sans text-[7.5px] font-bold text-white">
                   {stage.step}
                 </span>
                 <p className="font-sans text-[8.6px] leading-[1.3] text-[#2C312E]">
@@ -390,7 +390,7 @@ function FlightSpreadLeft({ bird }: BookLeftPageProps) {
       <div className="relative z-20 shrink-0 grid grid-cols-12 items-end gap-3 border-t border-[#171A17]/10 pt-2">
         <div className="col-span-12 lg:col-span-7 space-y-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-mono text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#9A5828]">
+            <span className="font-sans text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#9A5828]">
               No. {String(bird.number).padStart(2, "0")}
             </span>
             <span lang="ne" className="font-nepali text-[13px] text-[#9A5828]">
@@ -417,7 +417,7 @@ function FlightSpreadLeft({ bird }: BookLeftPageProps) {
               {notes.secondary.detail}
             </p>
           </div>
-          <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-[#171A17]/12 pt-1.5 font-mono text-[8px] text-[#47504A]">
+          <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-[#171A17]/12 pt-1.5 font-sans text-[8px] text-[#47504A]">
             <div>
               <dt className="text-[#6B736E] uppercase">Len</dt>
               <dd className="font-semibold text-[#171A17] tabular-nums">
@@ -447,7 +447,7 @@ function MaleFemalePairLeft({ bird }: BookLeftPageProps) {
       aria-label={`Left page: ${bird.commonName} male portrait`}
       className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-6 pr-8 pt-5 pb-5 sm:pl-8 sm:pr-10 sm:pt-5 sm:pb-5"
     >
-      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-[#171A17] tabular-nums">
             {bird.leftPageNumber}
@@ -493,7 +493,7 @@ function MaleFemalePairLeft({ bird }: BookLeftPageProps) {
             direction="right"
           />
 
-          <dl className="grid grid-cols-2 gap-x-2 gap-y-1 border-y border-[#171A17]/12 py-1.5 font-mono text-[8px] text-[#47504A]">
+          <dl className="grid grid-cols-2 gap-x-2 gap-y-1 border-y border-[#171A17]/12 py-1.5 font-sans text-[8px] text-[#47504A]">
             <div>
               <dt className="text-[#6B736E] uppercase">Len</dt>
               <dd className="font-semibold text-[#171A17] tabular-nums">
@@ -596,7 +596,7 @@ function BleedCousinLeft({ bird }: BookLeftPageProps) {
       aria-label={`Left page: ${bird.commonName} portrait`}
       className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FCFCFA] text-[#171A17] pl-6 pr-8 pt-5 pb-5 sm:pl-8 sm:pr-9 sm:pt-5 sm:pb-5"
     >
-      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
+      <div className="relative z-20 shrink-0 flex items-center justify-between border-b border-[#171A17]/10 pb-1.5 font-sans text-[8px] uppercase tracking-[0.18em] text-[#6B736E]">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-[#171A17] tabular-nums">
             {bird.leftPageNumber}
@@ -649,7 +649,7 @@ function BleedCousinLeft({ bird }: BookLeftPageProps) {
           </div>
 
           <div className="border-t border-[#171A17]/12 pt-1.5 space-y-0.5">
-            <p className="font-mono text-[7.8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
+            <p className="font-sans text-[7.8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
               Behaviour &amp; Nesting
             </p>
             <p className="font-serif text-[11px] leading-[1.46] text-[#282E2A]">
@@ -665,7 +665,7 @@ function BleedCousinLeft({ bird }: BookLeftPageProps) {
         {/* Right 6 Cols: Habitat Header + Tall Vertical Cutout Slot + Strongholds Footer */}
         <div className="col-span-12 lg:col-span-6 flex flex-col justify-between min-h-[250px] gap-2">
           <div className="border-l-2 border-[#96B247] pl-2.5">
-            <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
+            <p className="font-sans text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
               Habitat &amp; Elevation
             </p>
             <p className="mt-0.5 font-sans text-[9.4px] leading-[1.4] text-[#2C332E]">
@@ -686,7 +686,7 @@ function BleedCousinLeft({ bird }: BookLeftPageProps) {
           </div>
 
           <div className="border-t border-[#171A17]/12 pt-1.5">
-            <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
+            <p className="font-sans text-[8px] font-semibold uppercase tracking-[0.14em] text-[#6B736E]">
               Nepal Strongholds
             </p>
             <p className="mt-0.5 font-sans text-[9.2px] leading-[1.36] text-[#2C332E]">
