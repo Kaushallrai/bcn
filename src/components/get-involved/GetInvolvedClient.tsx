@@ -336,15 +336,13 @@ export function GetInvolvedClient() {
                     Events &amp; Notices
                   </h2>
                 </div>
-                <a
-                  href="https://birdlifenepal.org/event"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/news"
                   className="inline-flex items-center gap-1 text-[13px] font-medium text-forest underline underline-offset-[5px] decoration-forest/45 transition-colors hover:text-forest-hover hover:decoration-forest pb-1"
                 >
-                  All notices
+                  All news
                   <ArrowUpRight className="size-3.5" />
-                </a>
+                </Link>
               </div>
 
               {/* Clean Paper Bulletin Board */}
@@ -536,17 +534,6 @@ export function GetInvolvedClient() {
                   <ArrowRight className="size-3.5" />
                 </Link>
 
-                {activeNotice.externalUrl && (
-                  <a
-                    href={activeNotice.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-forest underline underline-offset-4 hover:text-forest-hover"
-                  >
-                    Official BCN Notice
-                    <ArrowUpRight className="size-3.5" />
-                  </a>
-                )}
               </div>
             </div>
           )}

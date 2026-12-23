@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { DonateDialog } from "./DonateDialog";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -16,6 +17,7 @@ import {
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function Footer() {
+  const [donateOpen, setDonateOpen] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
   const currentYear = new Date().getFullYear();
 
@@ -89,24 +91,41 @@ export function Footer() {
             </div>
 
             <h2 className="font-display text-4xl sm:text-5xl xl:text-[3.5rem] leading-[1.06] tracking-[-0.015em] [word-spacing:0.16em] text-paper max-w-2xl">
-              Four decades of field science and community stewardship across
-              Nepal.
+              The next chapter belongs to all of us.
             </h2>
 
-            <div className="flex flex-wrap items-center gap-5 pt-3">
+            <p className="text-sm sm:text-base leading-relaxed text-parchment/80 max-w-xl">
+              Join us in saving birds and biodiversity. Your contribution today
+              helps protect Nepal&rsquo;s wildlife for future generations.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
-                href="/donate"
+                href="/get-involved#membership"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-ochre px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-paper transition-colors duration-300 hover:bg-ochre-light hover:text-canopy"
               >
-                Support Conservation
+                ACT — Become a Member
               </Link>
-              <Link
-                href="/contact"
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setDonateOpen(true)}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-parchment/30 px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-parchment transition-colors duration-300 hover:border-parchment hover:bg-parchment hover:text-canopy"
               >
-                Write to Secretariat
-              </Link>
+                Support Conservation
+              </button>
             </div>
+
+            <Link
+              href="/news/chhimeki-chara-neighbourhood-bird-count-nepal"
+              className="group inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] text-parchment/75 border-b border-parchment/35 pb-0.5 hover:text-ochre-light hover:border-ochre-light transition-colors"
+            >
+              <span>Learn about the neighbourhood bird count</span>
+              <ArrowUpRight
+                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
 
           <div
@@ -273,15 +292,26 @@ export function Footer() {
             <ul className="space-y-4">
               {FOOTER_PARTICIPATE_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="group inline-flex items-center gap-2 text-sm text-parchment/80 hover:text-paper transition-colors"
-                  >
-                    <span className="relative">
+                  {item.href === "/donate" ? (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => setDonateOpen(true)}
+                      className="cursor-pointer text-sm text-parchment/80 hover:text-paper"
+                    >
                       {item.label}
-                      <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                    </span>
-                  </Link>
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="group inline-flex items-center gap-2 text-sm text-parchment/80 hover:text-paper transition-colors"
+                    >
+                      <span className="relative">
+                        {item.label}
+                        <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                      </span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -357,6 +387,7 @@ export function Footer() {
           </div>
         </div>
       </div>
+      <DonateDialog open={donateOpen} onOpenChange={setDonateOpen} />
     </footer>
   );
 }

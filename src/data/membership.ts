@@ -155,7 +155,6 @@ export const GET_INVOLVED_NOTICES: readonly GetInvolvedNotice[] = [
     details:
       "All active Bird Conservation Nepal members are invited to participate in the 44th Annual General Meeting in Kathmandu. Members may contact the Lazimpat secretariat for agenda papers and attendance confirmation.",
     contactEmail: "member@birdlifenepal.org",
-    externalUrl: "https://birdlifenepal.org/event",
   },
   {
     id: "vacancy-agriculture-business-marketing-officer",
@@ -169,7 +168,6 @@ export const GET_INVOLVED_NOTICES: readonly GetInvolvedNotice[] = [
     details:
       "Bird Conservation Nepal invites applications from qualified candidates for the role of Agriculture Business and Marketing Officer to support sustainable forest-based livelihoods and benefit-sharing programmes with local farmer groups.",
     contactEmail: "bcn@birdlifenepal.org",
-    externalUrl: "https://birdlifenepal.org/event",
   },
   {
     id: "bcn-research-grant-2026",
@@ -183,6 +181,5 @@ export const GET_INVOLVED_NOTICES: readonly GetInvolvedNotice[] = [
     details:
       "The BCN Research Grant encourages university students and early-career Nepali biologists to conduct original field research on threatened birds, Important Bird and Biodiversity Areas, and community-based conservation across Nepal.",
     contactEmail: "bcn@birdlifenepal.org",
-    externalUrl: "https://birdlifenepal.org/event",
   },
 ] as const;

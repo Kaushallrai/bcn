@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
 import { Menu, ShoppingBag, ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import {
@@ -50,7 +51,14 @@ export function Navbar({
   const [observedTone, setObservedTone] = useState<"dark" | "light" | null>(
     null
   );
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const isLight = (observedTone ?? tone) === "light";
+
+  useLenis(({ progress }) => {
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    }
+  });
 
   useEffect(() => {
     const sections = Array.from(
@@ -61,6 +69,13 @@ export function Navbar({
     const evaluateNavState = () => {
       rafId = null;
       setScrolled(window.scrollY > 48);
+
+      if (progressBarRef.current) {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
 
       if (sections.length === 0) return;
       const probeY = 44;
@@ -283,7 +298,7 @@ export function Navbar({
                 <div className="py-6 flex-1 flex flex-col gap-1">
                   {[
                     ...LEFT_NAV,
-                    { label: "Chhimeki Chara", href: "/birds/chhimeki-chara" },
+                    { label: "Chhimeki Chara", href: "/news/chhimeki-chara-neighbourhood-bird-count-nepal" },
                     ...RIGHT_NAV,
                     { label: `Cart (${cartCount})`, href: "/cart" },
                   ].map((item) => (
@@ -372,6 +387,22 @@ export function Navbar({
         </div>
       </nav>
       <DonateDialog open={donateOpen} onOpenChange={setDonateOpen} />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
+          isLight ? "bg-black/10" : "bg-white/15"
+        )}
+      >
+        <div
+          ref={progressBarRef}
+          style={{ transform: "scaleX(0)" }}
+          className={cn(
+            "h-full w-full origin-left will-change-transform transition-colors duration-300",
+            isLight ? "bg-[#0B1912]" : "bg-[#E2A55E]"
+          )}
+        />
+      </div>
     </header>
   );
 }

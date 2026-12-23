@@ -21,7 +21,7 @@
 
 ## 2. Non-Negotiable Media & Fact Discipline
 
-1. **Zero AI-Generated Imagery:** Do **not** invoke AI image generators for wildlife, birds, landscapes, or people.
+
 2. **Hero Danphe Asset:** The Homepage Hero is built around the user's custom **Danphe (Himalayan Monal / डाँफे)** photography placed in `public/images/hero/`.
 3. **Photography Sources:** Use only:
    - User-provided photography in `public/images/hero/` and `public/images/`

@@ -1,0 +1,24 @@
+{
+  "width": 1440,
+  "height": 900,
+  "dpr": 1,
+  "total": 9090,
+  "dist": 4390.356846473029,
+  "overflow": 0,
+  "fps": 60,
+  "p95": 17,
+  "bytes": 3705414,
+  "files": [
+    "summits.webp",
+    "summits.webp",
+    "mist.webp",
+    "foothills.webp",
+    "foothills.webp",
+    "canopy.webp",
+    "river.webp",
+    "left.webp",
+    "right.webp",
+    "pine.webp",
+    "grove.webp"
+  ]
+}
