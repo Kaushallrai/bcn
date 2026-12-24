@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return Object.entries({
+      Advisor: "advisors",
+      Board: "council",
+      Staff: "staff",
+      Patron: "patrons",
+    }).map(([slug, group]) => ({
+      source: `/team_member/${slug}`,
+      destination: `/about#${group}`,
+      permanent: true,
+    }));
+  },
   experimental: {
     optimizePackageImports: ["lucide-react", "motion", "radix-ui"],
   },

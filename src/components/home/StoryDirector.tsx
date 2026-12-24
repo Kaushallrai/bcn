@@ -354,10 +354,14 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               e.preventDefault();
             }
           };
+          const scrollHintEl =
+            root.current?.querySelector<HTMLElement>(".story-scroll-hint") ??
+            null;
           const lockScroll = () => {
             if (isScrollLocked) return;
             isScrollLocked = true;
             lockedScrollY = window.scrollY;
+            scrollHintEl?.setAttribute("data-scroll-locked", "true");
             lenisRef.current?.stop();
             window.addEventListener("scroll", holdScrollPosition, {
               passive: true,
@@ -378,6 +382,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
           const unlockScroll = () => {
             if (!isScrollLocked) return;
             isScrollLocked = false;
+            scrollHintEl?.removeAttribute("data-scroll-locked");
             window.removeEventListener("scroll", holdScrollPosition);
             lenisRef.current?.start();
             window.removeEventListener("wheel", blockScrollEvent, {
@@ -486,26 +491,26 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               { autoAlpha: 0, duration: 0.25, ease: "none" },
               3.25,
             )
-            .from(".paper", { opacity: 0, duration: 0.72 }, 3.15)
-            .set(".clearing", { autoAlpha: 0 }, 3.9)
+            .from(".paper", { opacity: 0, duration: 0.72 }, 4.0)
+            .set(".clearing", { autoAlpha: 0 }, 4.75)
             // Reveal hope caption & buttons only after the white fade is completely opaque
             .fromTo(
               ".paper .turn h2",
               { autoAlpha: 0 },
               { autoAlpha: 1, duration: 0.22, ease: "none" },
-              3.92,
+              4.77,
             )
             .fromTo(
               ".paper .hope-note",
               { autoAlpha: 0 },
               { autoAlpha: 1, duration: 0.22, ease: "none" },
-              3.98,
+              4.83,
             )
             .fromTo(
               ".paper .hope-actions",
               { autoAlpha: 0 },
               { autoAlpha: 1, duration: 0.2, ease: "none" },
-              4.06,
+              4.91,
             )
             // Switch scroll hint to dark ink on the white hope section, then fade out after reveal completes
             .to(
@@ -516,15 +521,15 @@ export function StoryDirector({ children }: { children: ReactNode }) {
                 duration: 0.45,
                 ease: "none",
               },
-              3.3,
+              4.15,
             )
             .to(
               ".story-scroll-hint",
               { autoAlpha: 0, duration: 0.25, ease: "none" },
-              4.2,
+              5.05,
             )
             // Brief hold at 100% opacity before the hope section scrolls up into FieldNotes
-            .to({}, { duration: 0.35 }, 4.22);
+            .to({}, { duration: 0.35 }, 5.07);
 
           film
             .add(landscape.duration(landscapeTravel), 0)
@@ -584,34 +589,68 @@ export function StoryDirector({ children }: { children: ReactNode }) {
         <div className="stage">
           {children}
           <div className="story-scroll-hint" aria-hidden="true">
+            <div className="story-scroll-icon-slot">
+              <svg
+                className="story-scroll-mouse"
+                width="24"
+                height="38"
+                viewBox="0 0 24 38"
+                fill="none"
+              >
+                <rect
+                  x="1.25"
+                  y="1.25"
+                  width="21.5"
+                  height="35.5"
+                  rx="10.75"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <rect
+                  className="story-scroll-wheel"
+                  x="10.5"
+                  y="7"
+                  width="3"
+                  height="7"
+                  rx="1.5"
+                  fill="currentColor"
+                />
+              </svg>
+              <svg
+                className="story-scroll-lock"
+                width="24"
+                height="38"
+                viewBox="0 0 24 38"
+                fill="none"
+              >
+                <rect
+                  x="4"
+                  y="16.75"
+                  width="16"
+                  height="12.5"
+                  rx="2.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M7.5 16.75V12.75a4.5 4.5 0 0 1 9 0v4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="12" cy="23" r="1.4" fill="currentColor" />
+              </svg>
+            </div>
+            <div className="story-scroll-label-slot">
+              <span className="story-scroll-label story-scroll-label-explore">
+                Scroll to explore
+              </span>
+              <span className="story-scroll-label story-scroll-label-locked">
+                Scroll locked
+              </span>
+            </div>
             <svg
-              className="story-scroll-mouse"
-              width="24"
-              height="38"
-              viewBox="0 0 24 38"
-              fill="none"
-            >
-              <rect
-                x="1.25"
-                y="1.25"
-                width="21.5"
-                height="35.5"
-                rx="10.75"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <rect
-                className="story-scroll-wheel"
-                x="10.5"
-                y="7"
-                width="3"
-                height="7"
-                rx="1.5"
-                fill="currentColor"
-              />
-            </svg>
-            <span className="story-scroll-label">Scroll to explore</span>
-            <svg
+              className="story-scroll-chevron"
               width="14"
               height="8"
               viewBox="0 0 14 8"
