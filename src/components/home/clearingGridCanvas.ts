@@ -1,12 +1,12 @@
 /**
- * GPU-safe 2D canvas renderer for the `.clearing` Volt-style 5x3 hero-to-grid zoom-out.
+ * GPU-safe 2D canvas renderer for the `.clearing` Volt-style 7x7 hero-to-grid zoom-out.
  * Keeps the backing surface strictly at 1x viewport size (never creating a 5x DOM texture
  * that triggers browser compositor tile eviction / flickering).
  */
 
-const COLS = 7;
-const ROWS = 7;
-const HERO_INDEX = 24; // row 3 (middle), col 3 (center)
+const COLS = 11;
+const ROWS = 11;
+const HERO_INDEX = 60; // row 5 (middle), col 5 (center)
 const GAP_PX = 3;
 
 // Existing unique story photos (loss.webp stays dead-center; fire.webp placed near center)
@@ -19,7 +19,7 @@ const POOL: readonly string[] = [
 
 const TILE_SRCS: readonly string[] = Array.from({ length: COLS * ROWS }, (_, i) => {
   if (i === HERO_INDEX) return "/images/story/loss.webp";
-  if (i === 16) return "/images/story/fire.webp";
+  if (i === 48) return "/images/story/fire.webp";
   return POOL[(i * 7 + 3) % POOL.length];
 });
 
@@ -61,9 +61,10 @@ function drawImageCover(
 
 export function createClearingGridRenderer(
   canvas: HTMLCanvasElement,
+  phone: boolean,
 ): ClearingGridRenderer {
   const ctx = canvas.getContext("2d");
-  let lastZoom = 5.05;
+  let lastZoom = phone ? 11.05 : 11.05;
   let destroyed = false;
 
   const images: (HTMLImageElement | null)[] = TILE_SRCS.map((src) => {
@@ -78,8 +79,8 @@ export function createClearingGridRenderer(
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
+    canvas.width = Math.round((phone ? canvas.clientWidth : window.innerWidth) * dpr);
+    canvas.height = Math.round((phone ? canvas.clientHeight : window.innerHeight) * dpr);
     render(lastZoom);
   };
 
@@ -97,13 +98,24 @@ export function createClearingGridRenderer(
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, w, h);
 
-    // Zoom from viewport center so the center tile fills 100% at zoom=5.05 and settles into 5x3 at zoom=1
+    // Center a square mosaic over the phone viewport, cropping only the outer tiles.
+    const side = Math.max(w, h);
+    const square = (side - GAP_PX * (COLS - 1)) / COLS;
+    const tileW = phone ? square : (w - GAP_PX * (COLS + 1)) / COLS;
+    const tileH = phone ? square : (h - GAP_PX * (ROWS + 1)) / ROWS;
+    if (tileW <= 0 || tileH <= 0) {
+      ctx.restore();
+      return;
+    }
+    const openingScale = Math.max(w / tileW, h / tileH);
+    const scale = phone ? 1 + ((zoom - 1) / (11.05 - 1)) * (openingScale - 1) : zoom;
     ctx.translate(w * 0.5, h * 0.5);
-    ctx.scale(zoom, zoom);
-    ctx.translate(-w * 0.5, -h * 0.5);
-
-    const tileW = (w - GAP_PX * (COLS + 1)) / COLS;
-    const tileH = (h - GAP_PX * (ROWS + 1)) / ROWS;
+    ctx.scale(scale, scale);
+    if (phone) {
+      ctx.translate(-side / 2 - GAP_PX, -side / 2 - GAP_PX);
+    } else {
+      ctx.translate(-w / 2, -h / 2);
+    }
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {

@@ -105,7 +105,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
           const clearingCanvas =
             reel.querySelector<HTMLCanvasElement>(".clearing-canvas");
           const clearingGrid = clearingCanvas
-            ? createClearingGridRenderer(clearingCanvas)
+            ? createClearingGridRenderer(clearingCanvas, !!conditions.phone)
             : null;
           drawStars(stars);
           if (birdsSky) resizeBirdCanvas(birdsSky);
@@ -135,6 +135,9 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               scale: startScale,
               y: isSkyOrPeak ? 0 : () => innerHeight * 1.2,
             });
+          }
+          if (conditions.phone) {
+            gsap.set(".summits, .mist", { yPercent: 40 });
           }
           // Cue positions are percentages of the landscape journey.
           // Mountains are already present in dark silhouette; scrolling brings up the sun quickly.
@@ -186,7 +189,11 @@ export function StoryDirector({ children }: { children: ReactNode }) {
             .fromTo(
               ".sun",
               { y: () => innerHeight * 1.12 },
-              { y: 0, duration: 28, ease: "power2.out" },
+              {
+                y: () => conditions.phone ? innerHeight * 0.45 : 0,
+                duration: 28,
+                ease: "power2.out",
+              },
               2,
             )
             .fromTo(
@@ -220,6 +227,13 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               19.5,
             )
             .to(".sub-2", { autoAlpha: 0, duration: 2.5, ease: "none" }, 52);
+          // The first trees reach the frame after their offscreen approach.
+          if (conditions.phone) {
+            const forestRise = { duration: 20, ease: "power1.inOut" };
+            landscape
+              .to(".summits, .mist", { ...forestRise, yPercent: 0 }, 55)
+              .to(".sun", { ...forestRise, y: () => innerHeight * 0.04 }, "<");
+          }
           // Pure 2D GPU-composited pullback starting after sunrise narration holds (cue 34):
           // center/deep trees enter first, followed by mid trees, then side and outer edge trees last.
           landscape
@@ -441,7 +455,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
             },
           });
           // Canvas-backed uniform 5x5 rectangular grid zoom-out: zero DOM texture explosion, zero flickering
-          const clearingZoom = { value: 7.05 };
+          const clearingZoom = { value: 11.05 };
           clearingGrid?.render(clearingZoom.value);
           gsap.set(
             [
@@ -489,7 +503,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
             .to(
               ".clearing-words-2",
               { autoAlpha: 0, duration: 0.25, ease: "none" },
-              3.25,
+              3.7,
             )
             .from(".paper", { opacity: 0, duration: 0.72 }, 4.0)
             .set(".clearing", { autoAlpha: 0 }, 4.75)
