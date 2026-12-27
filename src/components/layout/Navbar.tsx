@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
 import { Menu, ShoppingBag, ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/sheet";
 import { AnnouncementBanner } from "@/components/layout/AnnouncementBanner";
 import { DonateDialog } from "@/components/layout/DonateDialog";
+import { useCart } from "@/components/providers/CartProvider";
 import { cn } from "@/lib/utils";
 
 const LEFT_NAV = [
@@ -33,7 +35,7 @@ const RIGHT_NAV = [
 ] as const;
 
 export function Navbar({
-  cartCount = 0,
+  cartCount,
   tone = "dark",
   onCartClick,
 }: {
@@ -41,12 +43,22 @@ export function Navbar({
   tone?: "dark" | "light";
   onCartClick?: () => void;
 }) {
+  const { totalItems, openBag } = useCart();
+  const resolvedCartCount = cartCount ?? totalItems;
+  const handleCartClick = onCartClick ?? openBag;
   const [scrolled, setScrolled] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
   const [observedTone, setObservedTone] = useState<"dark" | "light" | null>(
     null
   );
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const isLight = (observedTone ?? tone) === "light";
+
+  useLenis(({ progress }) => {
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    }
+  });
 
   useEffect(() => {
     const sections = Array.from(
@@ -57,6 +69,13 @@ export function Navbar({
     const evaluateNavState = () => {
       rafId = null;
       setScrolled(window.scrollY > 48);
+
+      if (progressBarRef.current) {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
 
       if (sections.length === 0) return;
       const probeY = 44;
@@ -209,50 +228,30 @@ export function Navbar({
                 Donate
               </button>
 
-              {onCartClick ? (
-                <button
-                  type="button"
-                  onClick={onCartClick}
-                  aria-label={`Open shopping bag with ${cartCount} items`}
-                  className={cn(
-                    "relative inline-flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer",
-                    isLight
-                      ? "text-[#1A1F24]/80 hover:text-forest"
-                      : "text-white/85 hover:text-ochre-light"
-                  )}
-                >
-                  <ShoppingBag className="size-4.5 stroke-[1.75]" />
-                  {cartCount > 0 && (
-                    <motion.span
-                      key={cartCount}
-                      initial={{ scale: 0.65 }}
-                      animate={{ scale: 1 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center"
-                    >
-                      {cartCount}
-                    </motion.span>
-                  )}
-                </button>
-              ) : (
-                <Link
-                  href="/shop"
-                  aria-label={`Visit shop (${cartCount} items in bag)`}
-                  className={cn(
-                    "relative inline-flex items-center justify-center transition-colors",
-                    isLight
-                      ? "text-[#1A1F24]/80 hover:text-forest"
-                      : "text-white/85 hover:text-ochre-light"
-                  )}
-                >
-                  <ShoppingBag className="size-4.5 stroke-[1.75]" />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-mono font-semibold text-paper flex items-center justify-center">
-                      {cartCount}
-                    </span>
-                  )}
-                </Link>
-              )}
+              <button
+                type="button"
+                onClick={handleCartClick}
+                aria-label={`Open shopping bag with ${resolvedCartCount} items`}
+                className={cn(
+                  "relative inline-flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer",
+                  isLight
+                    ? "text-[#1A1F24]/80 hover:text-forest"
+                    : "text-white/85 hover:text-ochre-light"
+                )}
+              >
+                <ShoppingBag className="size-4.5 stroke-[1.75]" />
+                {resolvedCartCount > 0 && (
+                  <motion.span
+                    key={resolvedCartCount}
+                    initial={{ scale: 0.65 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute -top-2 -right-2 size-4 rounded-full bg-ochre text-[9px] font-sans font-semibold text-paper flex items-center justify-center"
+                  >
+                    {resolvedCartCount}
+                  </motion.span>
+                )}
+              </button>
             </div>
           </div>
         </div>
@@ -299,7 +298,7 @@ export function Navbar({
                 <div className="py-6 flex-1 flex flex-col gap-1">
                   {[
                     ...LEFT_NAV,
-                    { label: "Chhimeki Chara", href: "/birds/chhimeki-chara" },
+                    { label: "Chhimeki Chara", href: "/news/chhimeki-chara-neighbourhood-bird-count-nepal" },
                     ...RIGHT_NAV,
                     { label: `Cart (${cartCount})`, href: "/cart" },
                   ].map((item) => (
@@ -325,7 +324,7 @@ export function Navbar({
                       Donate to Conservation
                     </button>
                   </SheetClose>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/50">
+                  <p className="font-sans text-[10px] uppercase tracking-[0.16em] text-parchment/50">
                     Uttardhoka, Lazimpat, Kathmandu · 01-4517805
                   </p>
                 </div>
@@ -348,50 +347,30 @@ export function Navbar({
           </Link>
 
           <div className="flex items-center gap-2.5">
-            {onCartClick ? (
-              <button
-                type="button"
-                onClick={onCartClick}
-                aria-label={`Open shopping bag with ${cartCount} items`}
-                className={cn(
-                  "relative inline-flex items-center justify-center size-9 transition-all duration-150 active:scale-95 cursor-pointer",
-                  isLight
-                    ? "text-[#1A1F24]/80 hover:text-forest"
-                    : "text-white/90 hover:text-ochre-light"
-                )}
-              >
-                <ShoppingBag className="size-4.5" />
-                {cartCount > 0 && (
-                  <motion.span
-                    key={cartCount}
-                    initial={{ scale: 0.65 }}
-                    animate={{ scale: 1 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center"
-                  >
-                    {cartCount}
-                  </motion.span>
-                )}
-              </button>
-            ) : (
-              <Link
-                href="/shop"
-                aria-label={`Visit shop (${cartCount} items in bag)`}
-                className={cn(
-                  "relative inline-flex items-center justify-center size-9 transition-colors",
-                  isLight
-                    ? "text-[#1A1F24]/80 hover:text-forest"
-                    : "text-white/90 hover:text-ochre-light"
-                )}
-              >
-                <ShoppingBag className="size-4.5" />
-                {cartCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-mono text-paper flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={handleCartClick}
+              aria-label={`Open shopping bag with ${resolvedCartCount} items`}
+              className={cn(
+                "relative inline-flex items-center justify-center size-9 transition-all duration-150 active:scale-95 cursor-pointer",
+                isLight
+                  ? "text-[#1A1F24]/80 hover:text-forest"
+                  : "text-white/90 hover:text-ochre-light"
+              )}
+            >
+              <ShoppingBag className="size-4.5" />
+              {resolvedCartCount > 0 && (
+                <motion.span
+                  key={resolvedCartCount}
+                  initial={{ scale: 0.65 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute top-0.5 right-0.5 size-4 rounded-full bg-ochre text-[10px] font-sans text-paper flex items-center justify-center"
+                >
+                  {resolvedCartCount}
+                </motion.span>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => setDonateOpen(true)}
@@ -408,6 +387,22 @@ export function Navbar({
         </div>
       </nav>
       <DonateDialog open={donateOpen} onOpenChange={setDonateOpen} />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
+          isLight ? "bg-black/10" : "bg-white/15"
+        )}
+      >
+        <div
+          ref={progressBarRef}
+          style={{ transform: "scaleX(0)" }}
+          className={cn(
+            "h-full w-full origin-left will-change-transform transition-colors duration-300",
+            isLight ? "bg-[#0B1912]" : "bg-[#E2A55E]"
+          )}
+        />
+      </div>
     </header>
   );
 }

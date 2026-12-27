@@ -109,7 +109,7 @@ export default async function NewsArticlePage({
               </Link>
 
               <div className="flex items-center gap-4 text-xs text-mist">
-                <span className="font-mono">{article.publishedDate}</span>
+                <span className="font-sans">{article.publishedDate}</span>
                 <span aria-hidden="true">/</span>
                 <span className="text-forest font-medium">
                   {article.category}
@@ -143,7 +143,7 @@ export default async function NewsArticlePage({
                 data-article-header-item
                 className="lg:col-span-3 lg:text-right space-y-1 text-xs text-mist"
               >
-                <p className="font-mono text-ink">{article.location}</p>
+                <p className="font-sans text-ink">{article.location}</p>
                 <p>{article.readTime}</p>
               </div>
             </header>
@@ -219,14 +219,14 @@ export default async function NewsArticlePage({
 
                   <dl className="divide-y divide-ink/15 text-sm">
                     <div className="py-3 flex flex-col gap-1">
-                      <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                      <dt className="font-sans text-[11px] uppercase tracking-[0.14em] text-mist">
                         Published
                       </dt>
                       <dd className="text-ink">{article.publishedDate}</dd>
                     </div>
 
                     <div className="py-3 flex flex-col gap-1">
-                      <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                      <dt className="font-sans text-[11px] uppercase tracking-[0.14em] text-mist">
                         Location
                       </dt>
                       <dd className="text-ink">{article.location}</dd>
@@ -234,7 +234,7 @@ export default async function NewsArticlePage({
 
                     {article.partners && (
                       <div className="py-3 flex flex-col gap-1">
-                        <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                        <dt className="font-sans text-[11px] uppercase tracking-[0.14em] text-mist">
                           Partners
                         </dt>
                         <dd className="text-ink">{article.partners}</dd>
@@ -243,7 +243,7 @@ export default async function NewsArticlePage({
 
                     {article.keySpecies && article.keySpecies.length > 0 && (
                       <div className="py-3 flex flex-col gap-1.5">
-                        <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                        <dt className="font-sans text-[11px] uppercase tracking-[0.14em] text-mist">
                           Focal Species
                         </dt>
                         <dd className="text-ink">
@@ -295,7 +295,7 @@ export default async function NewsArticlePage({
               />
               <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                  <p className="font-sans text-[11px] uppercase tracking-[0.14em] text-mist">
                     Continue Reading
                   </p>
                   <h2 className="mt-1 font-display text-3xl sm:text-4xl font-medium text-ink">
@@ -339,7 +339,7 @@ export default async function NewsArticlePage({
 
                       <div className="md:col-span-7 space-y-2">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                          <span className="font-mono text-mist">
+                          <span className="font-sans text-mist">
                             {related.publishedDate}
                           </span>
                           <span aria-hidden="true" className="text-ink/25">
@@ -364,7 +364,7 @@ export default async function NewsArticlePage({
                       </div>
 
                       <div className="md:col-span-2 flex md:flex-col items-center md:items-end justify-between gap-2 text-xs">
-                        <span className="font-mono text-mist">
+                        <span className="font-sans text-mist">
                           {related.readTime}
                         </span>
                         <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.12em] text-ink group-hover:text-forest transition-colors">

@@ -130,3 +130,100 @@ All PDF URLs reside under `https://birdlifenepal.org/public/uploads/files/`:
 
 - **BCN Executive Council (12):** Mr. Vimal Kumar Thapa (*President*), Prof. Karan Bahadur Shah (*Immediate Past President*), Ms. Sarita Jnawali (*Vice President*), Mr. Ashok Bahadur Malla (*General Secretary*), Prof. Dr. Prem Bahadur Budha (*Joint Secretary*), Mr. Sudarson Karki (*Treasurer*), Mr. Jaya Nath Bhandari, Mr. Deepak Shrestha, E. Mahesh Prasad Pandey, Ms. Ganga Devi Gurung, Mr. Prem Thapa, Mr. Dikpal Krishna Karmacharya.
 - **BCN Staff (25):** Led by **Ishana Thapa** (*Chief Executive Officer*), Pratikchha Srivastava (*Finance & Admin Head*), Khadananda Paudel (*Senior Program Manager*), Ankit Bilash Joshi (*Vulture Conservation Program Manager*), Sadiksha Basnet (*Senior Programme Development & Communication Officer*), Kiran Gosai (*Senior Research Officer*), Nabaraj Pokharel (*Conservation Education Officer*), plus 18 field officers, biologists, veterinary, finance, and support staff across Kathmandu and field stations.
+
+## About page records (24 December 2026)
+
+[BCN overview](https://birdlifenepal.org/about) confirms membership governance and public participation.
+
+Vision: "Bird and biodiversity thriving in Nepal and benefiting people".
+Mission: "Bird Conservation Nepal is dedicated to conserving bird and biodiversity while benefiting people".
+
+### [Executive Council](https://birdlifenepal.org/team_member/Board)
+
+- Mr. Vimal Kumar Thapa — President
+- Prof. Karan Bahadur Shah — Immediate Past President
+- Ms. Sarita Jnawali — Vice President
+- Mr. Ashok Bahadur Malla — General Secretary
+- Prof. Dr. Prem Bahadur Budha — Joint Secretary
+- Mr. Sudarson Karki — Treasurer
+- Mr. Jaya Nath Bhandari — Member
+- Mr. Deepak Shrestha — Member
+- E. Mahesh Prasad Pandey — Member
+- Ms. Ganga Devi Gurung — Member
+- Mr. Prem Thapa — Member
+- Mr. Dikpal Krishna Karmacharya — Member
+
+### [Staff](https://birdlifenepal.org/team_member/Staff)
+
+- Ishana Thapa — Chief Executive Officer
+- Pratikchha Srivastava — Finance & Admin Head
+- Khadananda Paudel — Senior Program Manager
+- Ankit Bilash Joshi — Vulture Conservation Program Manager
+- Sadiksha Basnet — Senior Programme Development & Communication Officer
+- Kiran Gosai — Senior Research Officer
+- Nabaraj Pokharel — Conservation Education Officer
+- Ananda Kumar Shrestha — Research Officer
+- Puja Gurung — Communication and Marketing Associate
+- John Rai — Finance Officer
+- Pooja Lama — Research Officer
+- Shambhu Bhattarai — Project Officer
+- Amrit Nepali — Project Officer
+- Bhupal Nepali — Project Officer
+- Hirulal Dangaura — Project Field Officer
+- Deelip Chand Thakuri — Project Officer
+- Ishwari Chaudhary — Field Officer- Vulture Program
+- Bikalpa Pandey — Veterinary Officer
+- Sanjay Chaudhary — Project Field Officer
+- Suraj Basnet — Field Biologist
+- Suban Chaudhary — Field Assistant-Vulture Conservation Nepal Programme
+- Prithivi Chaudhary — Project Assitant
+- Deepa Bista — Support Staff
+- Ram Krishna Maharjan — Driver
+- Yam Mahato — Driver
+
+### [Advisory Board](https://birdlifenepal.org/team_member/Advisor)
+
+- Dr. Hem Sagar Baral
+- Dr. Shant Raj Jnawali
+- Dr. Ganesh Gurung
+- Dr. Bhusan Raj Shrestha
+- Mr. Yub Raj Basnet
+
+### [Patrons](https://birdlifenepal.org/team_member/Patron)
+
+- Karna Shakya — Nepal
+- Rajendra Lal Shrestha — Nepal
+- Michie Kashiwabara — Japan
+- Shyam Khatri — Nepal
+- Sir John Chapple — UK
+- Nicole Nooren — Netherlands
+- Dr Yozo Koshiyama — Japan
+- Lalit J. Lalchan — Nepal
+- Bishwo Tuladhar — Nepal
+- Tara P Lama — USA
+- Krishna Karki — Germany
+- Uttam Raj Kayastha — Nepal
+- Sarbendra Pachhai — Nepal
+- Deepak K Chettri — Nepal
+- Dr Joel T Heinen — USA
+- Loknath Wosthi — Japan
+- Rajendra Gurung — Nepal
+- Shyam Krishna Prasai — Nepal
+- Ganga Jung Thapa — Nepal
+- Prof. David Simmone — New Zealand
+- Dr Guy Castley — Australia
+- Dr Jean-Marc Hero — Australia
+- Bikram Rai — Nepal
+- Dr. Shant Raj Jnawali — Nepal
+- Chungba Sherpa — Nepal
+- Umang Jung Thapa — Nepal
+- Additya Shrestha — Nepal
+- Bhogendra Rayamajhi — Nepal
+- Jaya N. Bhandari — Nepal
+- Rishi Shah — Nepal
+- Utsab Jung Thapa — Nepal
+- Pemba Sherpa — Nepal
+- Jyotendra Jyu Thakuri — Nepal
+- Babu Krishna Karki Brig Gen (Retd.) — Nepal
+- Sujan Kumar Shrestha
+- Deepak Kumar Singh

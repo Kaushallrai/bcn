@@ -28,7 +28,7 @@ type DonateMethod = "qr" | "office";
 const EASE_OUT_QUART = [0.22, 1, 0.36, 1] as const;
 
 const MINIMAL_INPUT_CLASS =
-  "w-full bg-transparent border-0 border-b border-ink/20 rounded-none px-0 py-2.5 text-[14.5px] text-ink placeholder:text-mist/50 focus:outline-none focus:border-forest transition-colors";
+  "w-full bg-transparent border-0 border-b border-ink/20 rounded-none px-0 py-3 text-[16px] text-ink placeholder:text-mist/50 focus:outline-none focus:border-forest transition-colors";
 
 const SLIDE_VARIANTS = {
   enter: (direction: number) => ({
@@ -130,7 +130,7 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         data-lenis-prevent
-        className="rounded-[28px] bg-paper text-ink border border-ink/12 shadow-xl sm:max-w-xl p-7 sm:p-9 overflow-hidden"
+        className="rounded-[28px] bg-paper text-ink border border-ink/12 shadow-xl sm:max-w-2xl p-8 sm:p-11 overflow-hidden"
       >
         <DialogHeader className="sr-only">
           <DialogTitle>Make a donation to Bird Conservation Nepal</DialogTitle>
@@ -141,7 +141,7 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
         </DialogHeader>
 
         {/* Fixed height container so dialog size never shifts across any step or payment toggle */}
-        <div className="h-[520px] sm:h-[500px] flex flex-col overflow-hidden">
+        <div className="h-[580px] flex flex-col overflow-hidden">
           <AnimatePresence mode="wait" custom={direction} initial={false}>
             {step === "give" ? (
               <motion.form
@@ -157,11 +157,11 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
               >
                 <div className="space-y-6">
                   {/* Header */}
-                  <div className="space-y-2 pr-8">
-                    <h2 className="font-display text-2xl sm:text-[2rem] font-medium leading-[1.08] text-ink">
+                  <div className="space-y-2.5 pr-8">
+                    <h2 className="font-display text-3xl sm:text-[2.4rem] font-medium leading-[1.08] text-ink">
                       Make a donation
                     </h2>
-                    <p className="text-[13.5px] leading-relaxed text-mist">
+                    <p className="text-[15px] leading-relaxed text-mist">
                       Every rupee goes into surveys, habitat work, and training
                       — from the vulture safe zones of the Terai to the forests
                       of the high Himalaya.
@@ -190,13 +190,13 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
                   </div>
 
                   {/* Payment Method Selector */}
-                  <div className="space-y-3.5">
-                    <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3.5">
                       <button
                         type="button"
                         onClick={() => setMethod("qr")}
                         className={cn(
-                          "flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-medium transition-colors cursor-pointer",
+                          "flex items-center justify-center gap-2 rounded-full border px-4 py-3 text-[14.5px] font-medium transition-colors cursor-pointer",
                           method === "qr"
                             ? "border-forest bg-forest/8 text-forest"
                             : "border-ink/14 bg-transparent text-ink/75 hover:border-ink/35"
@@ -210,7 +210,7 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
                         type="button"
                         onClick={() => setMethod("office")}
                         className={cn(
-                          "flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-medium transition-colors cursor-pointer",
+                          "flex items-center justify-center gap-2 rounded-full border px-4 py-3 text-[14.5px] font-medium transition-colors cursor-pointer",
                           method === "office"
                             ? "border-forest bg-forest/8 text-forest"
                             : "border-ink/14 bg-transparent text-ink/75 hover:border-ink/35"
@@ -225,32 +225,32 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
                     </div>
 
                     {/* Fixed-height Method Details Box so switching methods never shifts layout */}
-                    <div className="h-[152px] rounded-2xl border border-ink/10 bg-parchment/55 px-4 py-3.5 flex items-center">
+                    <div className="h-[188px] rounded-2xl border border-ink/10 bg-parchment/55 px-5 py-4 flex items-center">
                       {method === "qr" ? (
-                        <div className="flex items-center gap-5 w-full">
-                          <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 border border-ink/10 shadow-xs">
+                        <div className="flex items-center gap-6 w-full">
+                          <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 border border-ink/10 shadow-xs">
                             <Image
                               src="/images/bcn/brand/qr-code.png"
                               alt="Bird Conservation Nepal official QR code"
                               fill
-                              sizes="112px"
+                              sizes="144px"
                               className="object-contain p-1"
                             />
                           </div>
-                          <div className="space-y-1.5 text-left">
-                            <p className="text-[13.5px] font-medium text-ink">
+                          <div className="space-y-2 text-left">
+                            <p className="text-[15px] font-medium text-ink">
                               Scan with your mobile wallet
                             </p>
-                            <p className="text-[12.5px] leading-relaxed text-mist">
+                            <p className="text-[13.5px] leading-relaxed text-mist">
                               Verify the payee shows{" "}
                               <strong className="font-semibold text-ink">
                                 Bird Conservation Nepal
                               </strong>{" "}
                               before confirming.
                             </p>
-                            <p className="flex items-center gap-1.5 text-[11.5px] text-mist pt-0.5">
+                            <p className="flex items-center gap-1.5 text-[12.5px] text-mist pt-0.5">
                               <ShieldCheck
-                                className="size-3.5 shrink-0 text-forest"
+                                className="size-4 shrink-0 text-forest"
                                 aria-hidden="true"
                               />
                               <span>
@@ -260,14 +260,14 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
                           </div>
                         </div>
                       ) : (
-                        <div className="space-y-2 w-full px-1">
-                          <p className="text-[13.5px] font-medium text-ink">
+                        <div className="space-y-2.5 w-full px-1">
+                          <p className="text-[15px] font-medium text-ink">
                             BCN Secretariat, Kathmandu
                           </p>
-                          <p className="text-[12.5px] leading-relaxed text-mist">
+                          <p className="text-[13.5px] leading-relaxed text-mist">
                             {BCN_ORGANIZATION.address.full}
                           </p>
-                          <p className="text-[12.5px] text-mist">
+                          <p className="text-[13.5px] text-mist">
                             Phone:{" "}
                             <span className="text-ink font-medium">
                               {BCN_ORGANIZATION.phones
@@ -299,7 +299,7 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
                   <button
                     type="submit"
                     disabled={!isAmountValid}
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3 px-6 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] disabled:opacity-45 transition-[background-color,transform] duration-150 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3.5 px-7 bg-forest text-paper text-[15px] font-semibold hover:bg-forest-hover active:scale-[0.98] disabled:opacity-45 transition-[background-color,transform] duration-150 cursor-pointer"
                   >
                     {method === "qr" ? "I've paid — continue" : "Continue"}
                     <ArrowRight className="size-4 shrink-0" />
@@ -320,11 +320,11 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
               >
                 <div className="space-y-7">
                   {/* Header matches Step 1 position exactly — zero shift */}
-                  <div className="space-y-2 pr-8">
-                    <h2 className="font-display text-2xl sm:text-[2rem] font-medium leading-[1.08] text-ink">
+                  <div className="space-y-2.5 pr-8">
+                    <h2 className="font-display text-3xl sm:text-[2.4rem] font-medium leading-[1.08] text-ink">
                       Tell us about your donation
                     </h2>
-                    <p className="text-[13.5px] leading-relaxed text-mist">
+                    <p className="text-[15px] leading-relaxed text-mist">
                       Share your details so our office can match your{" "}
                       <span className="font-medium text-ink tabular-nums">
                         {formatNpr(parsedAmount)}
@@ -423,7 +423,7 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3 px-6 bg-forest text-paper text-[13.5px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full py-3.5 px-7 bg-forest text-paper text-[15px] font-semibold hover:bg-forest-hover active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
                   >
                     Send these details
                     <ArrowRight className="size-4 shrink-0" />
@@ -514,17 +514,17 @@ export function DonateDialog({ open, onOpenChange }: DonateDialogProps) {
                         stiffness: 320,
                         damping: 16,
                       }}
-                      className="relative z-10 inline-flex h-16 w-16 items-center justify-center rounded-full bg-forest text-paper shadow-lg"
+                      className="relative z-10 inline-flex h-20 w-20 items-center justify-center rounded-full bg-forest text-paper shadow-lg"
                     >
-                      <Check className="size-8 stroke-[2.25]" />
+                      <Check className="size-10 stroke-[2.25]" />
                     </motion.div>
                   </div>
 
-                  <div className="space-y-2 max-w-md">
-                    <h2 className="font-display text-2xl sm:text-[2rem] font-medium text-ink">
+                  <div className="space-y-2.5 max-w-md">
+                    <h2 className="font-display text-3xl sm:text-[2.4rem] font-medium text-ink">
                       Thank you, {fullName.trim().split(" ")[0]}!
                     </h2>
-                    <p className="text-[13.5px] leading-relaxed text-mist">
+                    <p className="text-[15px] leading-relaxed text-mist">
                       Your generosity helps protect Nepal&apos;s birds and
                       habitats. Our Lazimpat office will confirm your gift
                       {email.trim()

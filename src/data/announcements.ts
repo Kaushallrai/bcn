@@ -36,7 +36,7 @@ export const ANNOUNCEMENTS: AnnouncementItem[] = [
     date: "Jan 2027",
     href: "/get-involved",
     ctaLabel: "Details",
-    active: true,
+    active: false,
   },
 ];
 

@@ -1,0 +1,24 @@
+{
+  "width": 390,
+  "height": 844,
+  "dpr": 2,
+  "total": 5351,
+  "dist": 1772.4,
+  "overflow": 0,
+  "fps": 60,
+  "p95": 17,
+  "bytes": 2240954,
+  "files": [
+    "compact/peaks.webp",
+    "compact/foothills.webp",
+    "compact/peaks.webp",
+    "compact/foothills.webp",
+    "compact/mist.webp",
+    "compact/canopy.webp",
+    "compact/river.webp",
+    "compact/left.webp",
+    "compact/right.webp",
+    "compact/pine.webp",
+    "compact/grove.webp"
+  ]
+}

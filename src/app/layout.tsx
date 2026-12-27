@@ -6,6 +6,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { CartProvider } from "@/components/providers/CartProvider";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -46,6 +47,11 @@ export const metadata: Metadata = {
   },
   description:
     "Bird Conservation Nepal (BCN), the BirdLife International Partner in Nepal since 1982. Working to protect Nepal's birds, biodiversity and the ecosystems that sustain life.",
+  icons: {
+    icon: "/images/bcn/brand/favicon.png",
+    shortcut: "/images/bcn/brand/favicon.png",
+    apple: "/images/bcn/brand/favicon.png",
+  },
 };
 
 export default function RootLayout({
@@ -59,7 +65,9 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable} ${devanagari.variable}`}
     >
       <body>
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <SmoothScrollProvider>
+          <CartProvider>{children}</CartProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

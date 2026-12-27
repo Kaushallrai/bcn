@@ -9,23 +9,36 @@ import {
   useSyncExternalStore,
 } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowUpRight,
   BookOpen,
   Download,
   List,
   Mail,
+  Newspaper,
   Search,
   X,
 } from "lucide-react";
-import { BCN_NEWSLETTERS_URL, PUBLICATIONS } from "@/data/publications";
+import { PUBLICATIONS } from "@/data/publications";
+import { NEWSLETTERS } from "@/data/newsletters";
 import { PublicationBookObject } from "@/components/publications/PublicationBookObject";
 import { PublicationDetailModal } from "@/components/publications/PublicationDetailModal";
 import type { PublicationItem } from "@/types/publications";
 import { cn } from "@/lib/utils";
+
+const NewsletterArchiveGrid = dynamic(
+  () =>
+    import("@/components/publications/NewsletterArchiveGrid").then(
+      (m) => m.NewsletterArchiveGrid
+    ),
+  {
+    ssr: false,
+    loading: () => <div className="min-h-[70svh]" aria-hidden="true" />,
+  }
+);
 
 gsap.registerPlugin(useGSAP);
 
@@ -49,33 +62,24 @@ function getDesktopServerSnapshot() {
   return true;
 }
 
-interface SlotMetrics {
-  x: number;
-  width: number;
-  height: number;
-  zIndex: number;
-  opacity: number;
-  pageThickness: number;
+interface StaircaseLayout {
+  baseBookWidth: number;
+  w0: number;
+  k: number;
+  gap: number;
+  startX: number;
 }
 
-/**
- * Swiss-editorial escalating staircase inspired by detroit.paris:
- * - 4 full volumes + 5th peeking gracefully at the right edge
- * - Closed-form quadratic X(slot) with a deliberate positive gallery gap
- * - Caps the tallest right-hand volume safely below the upper-right Newsletters & Index controls
- */
-function computeGalleryStaircaseSlot(
-  slot: number,
+function computeStaircaseLayout(
   viewportW: number,
   viewportH: number
-): SlotMetrics {
-  const rawW0 = viewportW * 0.095;
-  const rawK = viewportW * 0.053;
-  const rawGap = Math.max(20, Math.round(viewportW * 0.018));
+): StaircaseLayout {
+  const rawW0 = viewportW * 0.106;
+  const rawK = viewportW * 0.06;
+  const rawGap = Math.max(18, Math.round(viewportW * 0.016));
 
-  // Keep generous vertical clearance so even the tallest peeking book never touches Newsletters / Index
   const rawMaxHeight = (rawW0 + 4 * rawK) / BOOK_ASPECT;
-  const safeMaxHeight = Math.max(320, viewportH - 255);
+  const safeMaxHeight = Math.max(360, viewportH - 210);
   const scale = Math.min(1, safeMaxHeight / rawMaxHeight);
 
   const w0 = rawW0 * scale;
@@ -91,40 +95,43 @@ function computeGalleryStaircaseSlot(
       ? leftMargin + (viewportW - totalSpan) * 0.28
       : leftMargin;
 
-  // Exact closed-form continuous X(s) satisfying X(s + 1) - X(s) = width(s) + gap
-  const clampedSlot = Math.max(-1.15, slot);
-  const width = Math.max(34, w0 + clampedSlot * k);
-  const height = width / BOOK_ASPECT;
+  // Constant CSS width rendered once per book; all sizing during scroll uses GPU scale()
+  const baseBookWidth = Math.max(260, Math.round(widthAt4));
 
-  const x =
-    startX +
-    (w0 + gap - k / 2) * clampedSlot +
-    (k / 2) * clampedSlot * clampedSlot;
-
-  let opacity = 1;
-  if (slot < -0.15) {
-    opacity = Math.max(0, 1 - (-0.15 - slot) / 0.72);
-  } else if (slot > 4.9) {
-    opacity = Math.max(0, 1 - (slot - 4.9) / 0.6);
-  }
-
-  const zIndex = Math.round(10 + (slot + 2) * 10);
-  const pageThickness = Math.max(4, Math.min(11, Math.round(height / 48)));
-
-  return {
-    x,
-    width,
-    height,
-    zIndex,
-    opacity,
-    pageThickness,
-  };
+  return { baseBookWidth, w0, k, gap, startX };
 }
 
 export function PublicationsShowcase() {
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [activeCollection, setActiveCollection] = useState<
+    "publications" | "newsletters"
+  >("publications");
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [activeIdx, setActiveIdx] = useState<number>(0);
+  const activeIdxRef = useRef<number>(0);
+  const isListHoveredRef = useRef<boolean>(false);
+  const listContainerRef = useRef<HTMLDivElement>(null);
+  const listItemElsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const [selectedPublication, setSelectedPublication] =
     useState<PublicationItem | null>(null);
+  const [modalTriggerEl, setModalTriggerEl] = useState<HTMLElement | null>(
+    null
+  );
+  const [modalInitialMode, setModalInitialMode] = useState<
+    "details" | "reader"
+  >("details");
+
+  const openPublicationModal = useCallback(
+    (
+      pub: PublicationItem,
+      triggerEl?: HTMLElement | null,
+      mode: "details" | "reader" = "details"
+    ) => {
+      setModalTriggerEl(triggerEl ?? null);
+      setModalInitialMode(mode);
+      setSelectedPublication(pub);
+    },
+    []
+  );
   const [isIndexOpen, setIsIndexOpen] = useState(false);
   const [indexSearch, setIndexSearch] = useState("");
   const [viewport, setViewport] = useState({ width: 1440, height: 900 });
@@ -135,12 +142,37 @@ export function PublicationsShowcase() {
     getDesktopServerSnapshot
   );
 
+  const isNewsletters = activeCollection === "newsletters";
   const count = PUBLICATIONS.length;
+  const activeItems = isNewsletters ? NEWSLETTERS : PUBLICATIONS;
+  const activeCount = activeItems.length;
+
+  const handleSwitchCollection = useCallback(
+    (next: "publications" | "newsletters") => {
+      setActiveCollection(next);
+      setSelectedPublication(null);
+      setIsIndexOpen(false);
+      setIndexSearch("");
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
+    },
+    []
+  );
+
+  const layout = useMemo(
+    () => computeStaircaseLayout(viewport.width, viewport.height),
+    [viewport.width, viewport.height]
+  );
+  const layoutRef = useRef(layout);
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
 
   const indexResults = useMemo(() => {
     const q = indexSearch.trim().toLowerCase();
-    if (!q) return PUBLICATIONS;
-    return PUBLICATIONS.filter(
+    if (!q) return activeItems;
+    return activeItems.filter(
       (pub) =>
         pub.title.toLowerCase().includes(q) ||
         pub.region.toLowerCase().includes(q) ||
@@ -148,14 +180,18 @@ export function PublicationsShowcase() {
         pub.publishedDate.toLowerCase().includes(q) ||
         pub.publisher.toLowerCase().includes(q)
     );
-  }, [indexSearch]);
+  }, [activeItems, indexSearch]);
 
-  // Continuous free-gliding offset (detroit.paris silky lerp)
+  // 100% ref-driven 60/120fps physics — ZERO React re-renders during scroll, ZERO image swapping
   const targetOffsetRef = useRef(0);
   const currentOffsetRef = useRef(0);
-  const [renderOffset, setRenderOffset] = useState(0);
+  const bookElsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const hoveredIdxRef = useRef<number | null>(null);
+  useEffect(() => {
+    hoveredIdxRef.current = hoveredIdx;
+  }, [hoveredIdx]);
 
-  // Pointer drag tracking (captures only after 6px drag threshold so clicks always fire)
+  // Pointer drag tracking
   const isDraggingRef = useRef(false);
   const dragStartXRef = useRef(0);
   const dragStartOffsetRef = useRef(0);
@@ -166,6 +202,79 @@ export function PublicationsShowcase() {
   useEffect(() => {
     overlayOpenRef.current = selectedPublication !== null || isIndexOpen;
   }, [selectedPublication, isIndexOpen]);
+
+  // Position all 20 permanently mounted books directly on the GPU compositor (zero DOM recycling)
+  const applyBookTransforms = useCallback(
+    (offset: number) => {
+      const { baseBookWidth, w0, k, gap, startX } = layoutRef.current;
+
+      for (let pubIndex = 0; pubIndex < count; pubIndex++) {
+        const el = bookElsRef.current[pubIndex];
+        if (!el) continue;
+
+        // Wrap each book's continuous slot cleanly into [-1.5, count - 1.5)
+        // so pubIndex 0 starts in the prominent right slot (slot 3) at offset = 0
+        const slot = positiveMod(3 - pubIndex + offset + 1.5, count) - 1.5;
+
+        if (slot < -0.95 || slot > 5.45) {
+          el.style.visibility = "hidden";
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          continue;
+        }
+
+        const clampedSlot = Math.max(-1.15, slot);
+        const width = Math.max(34, w0 + clampedSlot * k);
+        const scaleVal = width / baseBookWidth;
+        const x =
+          startX +
+          (w0 + gap - k / 2) * clampedSlot +
+          (k / 2) * clampedSlot * clampedSlot;
+
+        let opacity = 1;
+        if (slot < -0.15) {
+          opacity = Math.max(0, 1 - (-0.15 - slot) / 0.72);
+        } else if (slot > 4.9) {
+          opacity = Math.max(0, 1 - (slot - 4.9) / 0.6);
+        }
+
+        const zIndex =
+          Math.round(10 + (slot + 2) * 10) +
+          (hoveredIdxRef.current === pubIndex ? 5 : 0);
+
+        el.style.visibility = "visible";
+        el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${scaleVal.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(zIndex);
+        el.style.pointerEvents = opacity > 0.05 ? "auto" : "none";
+      }
+
+      // Sync the pinned left-side list active index (only triggers React state when integer index changes)
+      const nextActive = Math.max(0, Math.min(count - 1, Math.round(offset)));
+      if (nextActive !== activeIdxRef.current) {
+        activeIdxRef.current = nextActive;
+        setActiveIdx(nextActive);
+      }
+
+      // Smoothly scroll the pinned left-side list in sync with continuous page scroll
+      // Pause auto-scroll while hovered so the user can freely scroll the list
+      const listEl = listContainerRef.current;
+      const itemEl = listItemElsRef.current[nextActive];
+      if (listEl && itemEl && !isListHoveredRef.current) {
+        const targetScrollTop =
+          itemEl.offsetTop - listEl.clientHeight / 2 + itemEl.offsetHeight / 2;
+        listEl.scrollTop += (targetScrollTop - listEl.scrollTop) * 0.14;
+      }
+    },
+    [count]
+  );
+
+  const jumpToPublication = useCallback(
+    (pubIndex: number) => {
+      targetOffsetRef.current = Math.max(0, Math.min(count - 1, pubIndex));
+    },
+    [count]
+  );
 
   useEffect(() => {
     const updateViewport = () => {
@@ -179,9 +288,15 @@ export function PublicationsShowcase() {
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
-  // Lock page scroll on desktop for a true single pinned 100svh archival room
+  // Re-apply transforms cleanly whenever viewport layout, collection, or hover changes
   useEffect(() => {
-    if (!isDesktop) return;
+    if (!isDesktop || isNewsletters) return;
+    applyBookTransforms(currentOffsetRef.current);
+  }, [isDesktop, isNewsletters, layout, hoveredIdx, applyBookTransforms]);
+
+  // Lock page scroll on desktop for a true single pinned 100svh archival room (publications shelf only)
+  useEffect(() => {
+    if (!isDesktop || isNewsletters) return;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = "hidden";
@@ -191,52 +306,84 @@ export function PublicationsShowcase() {
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
     };
-  }, [isDesktop]);
+  }, [isDesktop, isNewsletters]);
 
-  // Single restrained GSAP entrance (respects prefers-reduced-motion)
+  // Orchestrated GSAP entrance for masthead + visible ascending books (respects prefers-reduced-motion)
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-pub-reveal]", {
-          y: 16,
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        tl.from("[data-pub-reveal]", {
+          y: 18,
           opacity: 0,
-          duration: 0.72,
+          duration: 0.7,
           stagger: 0.07,
-          ease: "power3.out",
           clearProps: "transform,opacity",
         });
+
+        // Animate only the initially visible books in clean left-to-right staircase order (slots 0..4)
+        const visibleEntranceOrder = [3, 2, 1, 0, count - 1]
+          .map((idx) =>
+            bookElsRef.current[idx]?.querySelector("[data-pub-book-enter]")
+          )
+          .filter((el): el is Element => Boolean(el));
+
+        if (visibleEntranceOrder.length > 0) {
+          tl.from(
+            visibleEntranceOrder,
+            {
+              y: 96,
+              opacity: 0,
+              duration: 0.88,
+              stagger: 0.075,
+              ease: "power4.out",
+              clearProps: "transform,opacity",
+            },
+            0.14
+          );
+        }
       });
     },
     { scope: containerRef }
   );
 
-  // 60fps continuous smooth lerp loop
+  // Zero-rerender 60/120fps GPU transform loop
   useEffect(() => {
-    if (!isDesktop) return;
+    if (!isDesktop || isNewsletters) return;
     let rafId = 0;
+
+    applyBookTransforms(currentOffsetRef.current);
 
     const tick = () => {
       const diff = targetOffsetRef.current - currentOffsetRef.current;
-      if (Math.abs(diff) > 0.0003) {
-        currentOffsetRef.current += diff * 0.085;
-        setRenderOffset(currentOffsetRef.current);
+      if (Math.abs(diff) > 0.0002) {
+        currentOffsetRef.current += diff * 0.095;
+        applyBookTransforms(currentOffsetRef.current);
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isDesktop]);
+  }, [isDesktop, isNewsletters, applyBookTransforms]);
 
   // Wheel scroll: scrolling DOWN (deltaY > 0) glides books LEFT -> RIGHT while growing in scale
   useEffect(() => {
-    if (!isDesktop) return;
+    if (!isDesktop || isNewsletters) return;
     const el = containerRef.current;
     if (!el) return;
 
     const onWheel = (event: WheelEvent) => {
       if (overlayOpenRef.current) return;
+      if (
+        isListHoveredRef.current ||
+        (listContainerRef.current &&
+          listContainerRef.current.contains(event.target as Node))
+      ) {
+        return;
+      }
       event.preventDefault();
 
       const raw =
@@ -250,12 +397,15 @@ export function PublicationsShowcase() {
             ? raw * 400
             : raw;
 
-      targetOffsetRef.current += normalized / 380;
+      targetOffsetRef.current = Math.max(
+        0,
+        Math.min(count - 1, targetOffsetRef.current + normalized / 380)
+      );
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [isDesktop]);
+  }, [isDesktop, isNewsletters, count]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -266,19 +416,19 @@ export function PublicationsShowcase() {
         setIsIndexOpen(false);
         return;
       }
-      if (overlayOpenRef.current) return;
+      if (overlayOpenRef.current || isNewsletters) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        targetOffsetRef.current += 1;
+        targetOffsetRef.current = Math.min(count - 1, targetOffsetRef.current + 1);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        targetOffsetRef.current -= 1;
+        targetOffsetRef.current = Math.max(0, targetOffsetRef.current - 1);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isDesktop, isIndexOpen]);
+  }, [isDesktop, isIndexOpen, isNewsletters, count]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -297,7 +447,10 @@ export function PublicationsShowcase() {
     }
     if (!didDragMoveRef.current) return;
 
-    targetOffsetRef.current = dragStartOffsetRef.current + dx / 240;
+    targetOffsetRef.current = Math.max(
+      0,
+      Math.min(count - 1, dragStartOffsetRef.current + dx / 240)
+    );
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -313,51 +466,20 @@ export function PublicationsShowcase() {
     }
   };
 
-  // Build visible staircase items: 4 full books + 5th peeking cleanly at right edge
-  const staircaseItems = useMemo(() => {
-    const baseInt = Math.floor(-renderOffset);
-    const items: Array<{
-      key: string;
-      pub: PublicationItem;
-      slot: number;
-      metrics: SlotMetrics;
-    }> = [];
-
-    for (let v = baseInt - 1; v <= baseInt + 6; v++) {
-      const slot = v + renderOffset;
-      if (slot < -0.95 || slot > 5.45) continue;
-
-      const pubIndex = positiveMod(3 - v, count);
-      const pub = PUBLICATIONS[pubIndex];
-
-      items.push({
-        key: `${pub.id}-${v}`,
-        pub,
-        slot,
-        metrics: computeGalleryStaircaseSlot(
-          slot,
-          viewport.width,
-          viewport.height
-        ),
-      });
-    }
-    return items;
-  }, [count, renderOffset, viewport]);
-
   const selectedModalIndex = selectedPublication
-    ? PUBLICATIONS.findIndex((p) => p.id === selectedPublication.id)
+    ? activeItems.findIndex((p) => p.id === selectedPublication.id)
     : -1;
 
   const handleModalStep = useCallback(
     (delta: -1 | 1) => {
       if (!selectedPublication) return;
-      const currentIdx = PUBLICATIONS.findIndex(
+      const currentIdx = activeItems.findIndex(
         (p) => p.id === selectedPublication.id
       );
-      const nextIdx = positiveMod(currentIdx + delta, count);
-      setSelectedPublication(PUBLICATIONS[nextIdx]);
+      const nextIdx = positiveMod(currentIdx + delta, activeCount);
+      setSelectedPublication(activeItems[nextIdx]);
     },
-    [count, selectedPublication]
+    [activeCount, activeItems, selectedPublication]
   );
 
   return (
@@ -365,7 +487,10 @@ export function PublicationsShowcase() {
       <section
         ref={containerRef}
         data-nav-theme="light"
-        className="relative min-h-svh w-full bg-parchment text-ink lg:h-svh lg:overflow-hidden"
+        className={cn(
+          "relative min-h-svh w-full bg-parchment text-ink",
+          !isNewsletters && "lg:h-svh lg:overflow-hidden"
+        )}
       >
         {/* Subtle uncoated archival paper warm skylight wash */}
         <div
@@ -378,9 +503,14 @@ export function PublicationsShowcase() {
         />
 
         {/* ============================================================
-            DESKTOP PINNED SWISS-EDITORIAL MONOGRAPH ARCHIVE
+            DESKTOP ARCHIVE (PINNED SHELF FOR PUBLICATIONS / GRID FOR NEWSLETTERS)
            ============================================================ */}
-        <div className="relative hidden h-full w-full lg:flex lg:flex-col">
+        <div
+          className={cn(
+            "relative hidden w-full lg:flex lg:flex-col",
+            !isNewsletters ? "h-full" : "min-h-svh"
+          )}
+        >
           {/* Upper Architectural Editorial Header Band */}
           <header className="relative z-20 mx-auto w-full max-w-[1560px] px-10 pt-[104px] xl:px-14 xl:pt-[112px]">
             <div className="flex items-start justify-between gap-8 border-b border-ink/10 pb-5">
@@ -391,11 +521,13 @@ export function PublicationsShowcase() {
                   className="flex items-center gap-2.5 text-xs"
                 >
                   <span className="font-nepali text-[15px] text-forest">
-                    प्रकाशन संग्रह
+                    {isNewsletters ? "समाचारपत्र संग्रह" : "प्रकाशन संग्रह"}
                   </span>
                   <span className="text-ink/20">/</span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-mist">
-                    Bird Conservation Nepal · 2010–2026
+                  <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-mist">
+                    {isNewsletters
+                      ? "Bird Conservation Nepal · 2007–2026"
+                      : "Bird Conservation Nepal · 2010–2026"}
                   </span>
                 </div>
 
@@ -403,25 +535,84 @@ export function PublicationsShowcase() {
                   data-pub-reveal
                   className="mt-1.5 font-display text-[clamp(2.85rem,4.3vw,4.3rem)] font-medium leading-[0.94] tracking-[-0.025em] text-ink"
                 >
-                  Field Guides, Reports{" "}
-                  <span className="italic text-ink/78">&amp; Archive.</span>
+                  {isNewsletters ? (
+                    <>
+                      Newsletters{" "}
+                      <span className="italic text-ink/78">&amp; Bulletins.</span>
+                    </>
+                  ) : (
+                    <>
+                      Field Guides, Reports{" "}
+                      <span className="italic text-ink/78">&amp; Archive.</span>
+                    </>
+                  )}
                 </h1>
               </div>
 
-              {/* Right: Side-by-Side Newsletters Link (underlined + arrow) & Friendly Rounded Ghost Index Button */}
+              {/* Right: Sliding Pill Toggle (Publications / Newsletters) + Index Button */}
               <div
                 data-pub-reveal
-                className="flex shrink-0 items-center gap-6 pt-1"
+                className="flex shrink-0 items-center gap-4 pt-1"
               >
-                <a
-                  href={BCN_NEWSLETTERS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-forest underline underline-offset-[5px] decoration-forest/45 transition-colors hover:text-forest-hover hover:decoration-forest"
+                <div
+                  role="tablist"
+                  aria-label="Archive collection"
+                  className="relative inline-flex items-center rounded-full border border-[#131A16]/12 bg-[#FAF8F3]/90 p-1 shadow-[0_4px_16px_rgba(19,26,22,0.05)]"
                 >
-                  <span>Newsletters</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={!isNewsletters}
+                    onClick={() => handleSwitchCollection("publications")}
+                    className={cn(
+                      "relative z-10 inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors duration-200",
+                      !isNewsletters
+                        ? "text-[#FAF8F3]"
+                        : "text-[#4A554F] hover:text-[#131A16]"
+                    )}
+                  >
+                    {!isNewsletters && (
+                      <motion.span
+                        layoutId="publications-collection-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 440,
+                          damping: 34,
+                        }}
+                        className="absolute inset-0 -z-10 rounded-full bg-forest"
+                      />
+                    )}
+                    <BookOpen className="size-3.5" aria-hidden="true" />
+                    <span>Publications</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isNewsletters}
+                    onClick={() => handleSwitchCollection("newsletters")}
+                    className={cn(
+                      "relative z-10 inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors duration-200",
+                      isNewsletters
+                        ? "text-[#FAF8F3]"
+                        : "text-[#4A554F] hover:text-[#131A16]"
+                    )}
+                  >
+                    {isNewsletters && (
+                      <motion.span
+                        layoutId="publications-collection-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 440,
+                          damping: 34,
+                        }}
+                        className="absolute inset-0 -z-10 rounded-full bg-forest"
+                      />
+                    )}
+                    <Newspaper className="size-3.5" aria-hidden="true" />
+                    <span>Newsletters</span>
+                  </button>
+                </div>
 
                 <button
                   type="button"
@@ -430,51 +621,153 @@ export function PublicationsShowcase() {
                 >
                   <List className="h-3.5 w-3.5 text-ink/75" aria-hidden="true" />
                   <span>Index</span>
-                  <span className="font-mono text-[11.5px] text-mist">
-                    ({count})
+                  <span className="font-sans text-[11.5px] text-mist">
+                    ({activeCount})
                   </span>
                 </button>
               </div>
             </div>
           </header>
 
-          {/* Escalating Bottom-Aligned Monograph Stage (isolated stacking context) */}
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            aria-label="Publications exhibition shelf — scroll or drag horizontally to browse"
-            className="relative z-10 isolate flex-1 w-full cursor-grab active:cursor-grabbing select-none"
-          >
-            {staircaseItems.map(({ key, pub, slot, metrics }) => {
-              const isHovered = hoveredKey === key;
+          {isNewsletters ? (
+            <NewsletterArchiveGrid
+              newsletters={NEWSLETTERS}
+              onSelect={openPublicationModal}
+            />
+          ) : (
+            /* Escalating Bottom-Aligned Monograph Stage (100% GPU-composited transform loop) */
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              aria-label="Publications exhibition shelf — scroll or drag horizontally to browse"
+              className="relative z-30 isolate flex-1 w-full cursor-grab active:cursor-grabbing select-none"
+            >
+            {/* Pinned Left-Side Scroll-Synced Index List */}
+            <aside
+              data-pub-reveal
+              aria-label="Pinned publications list"
+              onMouseEnter={() => {
+                isListHoveredRef.current = true;
+              }}
+              onMouseLeave={() => {
+                isListHoveredRef.current = false;
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onWheel={(e) => e.stopPropagation()}
+              className="absolute top-6 left-10 z-30 flex w-[236px] flex-col xl:top-7 xl:left-14 xl:w-[264px]"
+            >
+              <div className="mb-2 flex items-center justify-between border-b border-ink/10 pb-1.5 font-sans text-[10px] uppercase tracking-[0.18em] text-mist">
+                <span>Archive</span>
+                <span className="tabular-nums">
+                  {String(activeIdx + 1).padStart(2, "0")} /{" "}
+                  {String(count).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div className="relative">
+                {/* Soft top/bottom fade masks so the pinned list feels tucked into the paper */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5 bg-gradient-to-b from-parchment to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-parchment to-transparent"
+                />
+
+                <div
+                  ref={listContainerRef}
+                  data-lenis-prevent
+                  className="max-h-[196px] overflow-y-auto overscroll-contain pr-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  <ul className="space-y-0.5">
+                    {PUBLICATIONS.map((pub, pubIndex) => {
+                      const isActive = activeIdx === pubIndex;
+                      return (
+                        <li key={pub.id}>
+                          <button
+                            ref={(el) => {
+                              listItemElsRef.current[pubIndex] = el;
+                            }}
+                            type="button"
+                            onClick={() => jumpToPublication(pubIndex)}
+                            onMouseEnter={() => setHoveredIdx(pubIndex)}
+                            onMouseLeave={() =>
+                              setHoveredIdx((prev) =>
+                                prev === pubIndex ? null : prev
+                              )
+                            }
+                            className={cn(
+                              "group flex w-full items-baseline gap-2.5 rounded-[4px] px-1.5 py-1 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ochre",
+                              isActive
+                                ? "text-ink"
+                                : "text-ink/42 hover:text-ink/80"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "inline-block h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full transition-opacity duration-200",
+                                isActive
+                                  ? "bg-ochre opacity-100"
+                                  : "bg-ink/25 opacity-0 group-hover:opacity-60"
+                              )}
+                            />
+                            <span className="shrink-0 font-sans text-[10.5px] tabular-nums text-mist">
+                              {String(pubIndex + 1).padStart(2, "0")}
+                            </span>
+                            <span
+                              className={cn(
+                                "truncate font-sans text-[12.5px] leading-snug transition-colors",
+                                isActive ? "font-medium" : "font-normal"
+                              )}
+                            >
+                              {pub.shortTitle}
+                            </span>
+                            <span className="ml-auto shrink-0 font-sans text-[10px] tabular-nums text-mist/80">
+                              {pub.year}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </aside>
+
+            {PUBLICATIONS.map((pub, pubIndex) => {
+              const isHighlighted =
+                hoveredIdx === pubIndex ||
+                (hoveredIdx === null && activeIdx === pubIndex);
 
               return (
                 <div
-                  key={key}
+                  key={pub.id}
+                  ref={(el) => {
+                    bookElsRef.current[pubIndex] = el;
+                  }}
                   style={{
                     position: "absolute",
                     bottom: "12px",
                     left: 0,
-                    width: `${metrics.width}px`,
-                    transform: `translate3d(${metrics.x}px, 0, 0)`,
-                    zIndex: isHovered ? metrics.zIndex + 5 : metrics.zIndex,
-                    opacity: metrics.opacity,
-                    willChange: "transform",
+                    width: `${layout.baseBookWidth}px`,
+                    transformOrigin: "left bottom",
+                    visibility: "hidden",
+                    opacity: 0,
+                    willChange: "transform, opacity",
                   }}
-                  onMouseEnter={() => setHoveredKey(key)}
+                  onMouseEnter={() => setHoveredIdx(pubIndex)}
                   onMouseLeave={() =>
-                    setHoveredKey((prev) => (prev === key ? null : prev))
+                    setHoveredIdx((prev) => (prev === pubIndex ? null : prev))
                   }
                 >
-                  {/* Hover-only editorial folio tag flush above the book's top-left corner */}
+                  {/* Hover/active editorial folio tag flush above the book's top-left corner */}
                   <div
                     className={cn(
-                      "pointer-events-none absolute -top-8 left-0 flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-all duration-200",
-                      isHovered
-                        ? "opacity-100 translate-y-0"
-                        : "opacity-0 translate-y-1"
+                      "pointer-events-none absolute -top-9 left-0 flex items-center gap-1.5 whitespace-nowrap font-sans text-[12px] uppercase tracking-[0.14em] text-ink transition-opacity duration-200",
+                      isHighlighted ? "opacity-100" : "opacity-0"
                     )}
                   >
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-ochre" />
@@ -482,85 +775,151 @@ export function PublicationsShowcase() {
                     <span className="text-mist">· {pub.year}</span>
                   </div>
 
-                  {/* Tactile Bound Book Button (lifts cleanly on hover) */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (didDragMoveRef.current) return;
-                      setSelectedPublication(pub);
-                    }}
-                    aria-label={`Inspect ${pub.title} (${pub.publishedDate})`}
-                    className={cn(
-                      "block w-full text-left transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre",
-                      isHovered ? "-translate-y-3" : "translate-y-0"
-                    )}
-                  >
-                    <PublicationBookObject
-                      title={pub.title}
-                      coverImage={pub.coverImage}
-                      spineColor={pub.spineColor}
-                      sizes={
-                        slot >= 2.5
-                          ? "(min-width: 1280px) 460px, 360px"
-                          : "(min-width: 1280px) 280px, 210px"
-                      }
-                      priority={slot >= 1.5 && slot <= 4.5}
-                      pageThickness={metrics.pageThickness}
-                      elevated={isHovered}
-                    />
-                  </button>
+                  {/* Tactile Bound Book Button (lifts cleanly on hover/active; inner entrance wrapper avoids scroll transform conflict) */}
+                  <div data-pub-book-enter>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        if (didDragMoveRef.current) return;
+                        openPublicationModal(pub, e.currentTarget);
+                      }}
+                      aria-label={`Inspect ${pub.title} (${pub.publishedDate})`}
+                      className={cn(
+                        "block w-full text-left transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre",
+                        isHighlighted ? "-translate-y-3" : "translate-y-0"
+                      )}
+                    >
+                      <PublicationBookObject
+                        title={pub.title}
+                        coverImage={pub.coverImage}
+                        spineColor={pub.spineColor}
+                        sizes="460px"
+                        priority
+                        pageThickness={9}
+                        elevated={isHighlighted}
+                      />
+                    </button>
+                  </div>
                 </div>
               );
             })}
           </div>
+          )}
         </div>
 
         {/* ============================================================
-            MOBILE & TABLET RESPONSIVE BOOK SHELF (< 1024px)
+            MOBILE & TABLET RESPONSIVE ARCHIVE (< 1024px)
            ============================================================ */}
-        <div className="relative z-10 mx-auto max-w-[1024px] px-5 pt-28 pb-20 sm:px-8 lg:hidden">
-          <div className="flex items-center gap-2">
-            <span className="font-nepali text-sm text-forest">
-              प्रकाशन संग्रह
-            </span>
-            <span className="text-ink/20">/</span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-mist">
-              Bird Conservation Nepal
-            </span>
+        <div className="relative z-10 lg:hidden">
+          <div className="mx-auto max-w-[1024px] px-5 pt-28 sm:px-8">
+            <div className="flex items-center gap-2">
+              <span className="font-nepali text-sm text-forest">
+                {isNewsletters ? "समाचारपत्र संग्रह" : "प्रकाशन संग्रह"}
+              </span>
+              <span className="text-ink/20">/</span>
+              <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-mist">
+                Bird Conservation Nepal
+              </span>
+            </div>
+
+            <h1 className="mt-2 font-display text-4xl font-medium leading-[0.96] tracking-[-0.02em] text-ink sm:text-5xl">
+              {isNewsletters ? (
+                <>
+                  Newsletters{" "}
+                  <span className="italic text-ink/78">&amp; Bulletins.</span>
+                </>
+              ) : (
+                <>
+                  Field Guides, Reports{" "}
+                  <span className="italic text-ink/78">&amp; Archive.</span>
+                </>
+              )}
+            </h1>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-ink/12 pb-4">
+              <div
+                role="tablist"
+                aria-label="Archive collection"
+                className="relative inline-flex items-center rounded-full border border-[#131A16]/12 bg-[#FAF8F3]/90 p-1 shadow-[0_4px_16px_rgba(19,26,22,0.05)]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isNewsletters}
+                  onClick={() => handleSwitchCollection("publications")}
+                  className={cn(
+                    "relative z-10 inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors duration-200",
+                    !isNewsletters
+                      ? "text-[#FAF8F3]"
+                      : "text-[#4A554F] hover:text-[#131A16]"
+                  )}
+                >
+                  {!isNewsletters && (
+                    <motion.span
+                      layoutId="publications-collection-pill-mobile"
+                      transition={{
+                        type: "spring",
+                        stiffness: 440,
+                        damping: 34,
+                      }}
+                      className="absolute inset-0 -z-10 rounded-full bg-forest"
+                    />
+                  )}
+                  <BookOpen className="size-3.5" aria-hidden="true" />
+                  <span>Publications</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isNewsletters}
+                  onClick={() => handleSwitchCollection("newsletters")}
+                  className={cn(
+                    "relative z-10 inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors duration-200",
+                    isNewsletters
+                      ? "text-[#FAF8F3]"
+                      : "text-[#4A554F] hover:text-[#131A16]"
+                  )}
+                >
+                  {isNewsletters && (
+                    <motion.span
+                      layoutId="publications-collection-pill-mobile"
+                      transition={{
+                        type: "spring",
+                        stiffness: 440,
+                        damping: 34,
+                      }}
+                      className="absolute inset-0 -z-10 rounded-full bg-forest"
+                    />
+                  )}
+                  <Newspaper className="size-3.5" aria-hidden="true" />
+                  <span>Newsletters</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsIndexOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-ink/22 px-3.5 py-1.5 text-xs font-medium text-ink"
+              >
+                <List className="h-3.5 w-3.5 text-ink/75" aria-hidden="true" />
+                <span>Index ({activeCount})</span>
+              </button>
+            </div>
           </div>
 
-          <h1 className="mt-2 font-display text-4xl font-medium leading-[0.96] tracking-[-0.02em] text-ink sm:text-5xl">
-            Field Guides, Reports{" "}
-            <span className="italic text-ink/78">&amp; Archive.</span>
-          </h1>
-
-          <div className="mt-5 flex items-center gap-5 border-b border-ink/12 pb-4">
-            <a
-              href={BCN_NEWSLETTERS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-forest underline underline-offset-4 decoration-forest/45"
-            >
-              <span>Newsletters</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setIsIndexOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-ink/22 px-4 py-1.5 text-sm font-medium text-ink"
-            >
-              <List className="h-3.5 w-3.5 text-ink/75" aria-hidden="true" />
-              <span>Index ({count})</span>
-            </button>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-7">
+          {isNewsletters ? (
+            <NewsletterArchiveGrid
+              newsletters={NEWSLETTERS}
+              onSelect={openPublicationModal}
+            />
+          ) : (
+          <div className="mx-auto mt-8 grid max-w-[1024px] grid-cols-2 gap-x-5 gap-y-10 px-5 pb-20 sm:grid-cols-3 sm:gap-x-7 sm:px-8">
             {PUBLICATIONS.map((pub, index) => (
               <article key={pub.id} className="flex flex-col">
                 <button
                   type="button"
-                  onClick={() => setSelectedPublication(pub)}
+                  onClick={(e) => openPublicationModal(pub, e.currentTarget)}
                   className="block w-full text-left"
                 >
                   <PublicationBookObject
@@ -575,13 +934,15 @@ export function PublicationsShowcase() {
 
                 <div className="mt-3.5 flex flex-1 flex-col justify-between">
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ochre">
+                    <p className="font-sans text-[11px] uppercase tracking-[0.12em] text-ochre">
                       {pub.publishedDate}
                     </p>
                     <h2 className="mt-1 font-display text-lg font-medium leading-tight text-ink">
                       <button
                         type="button"
-                        onClick={() => setSelectedPublication(pub)}
+                        onClick={(e) =>
+                          openPublicationModal(pub, e.currentTarget)
+                        }
                         className="text-left hover:text-forest"
                       >
                         {pub.title}
@@ -593,23 +954,23 @@ export function PublicationsShowcase() {
                     {pub.accessType === "pdf" && pub.pdfUrl ? (
                       <a
                         href={pub.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        download={`${pub.slug}.pdf`}
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-forest"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download PDF
                       </a>
                     ) : pub.accessType === "read-online" && pub.viewUrl ? (
-                      <a
-                        href={pub.viewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={(e) =>
+                          openPublicationModal(pub, e.currentTarget, "reader")
+                        }
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-forest"
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         Read Online
-                      </a>
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -625,6 +986,7 @@ export function PublicationsShowcase() {
               </article>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -660,10 +1022,11 @@ export function PublicationsShowcase() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h2 className="font-display text-[28px] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
-                      Publication Index
+                      {isNewsletters ? "Newsletter Index" : "Publication Index"}
                     </h2>
                     <p className="mt-1 font-sans text-[13px] text-mist">
-                      {indexResults.length} of {count} volumes
+                      {indexResults.length} of {activeCount}{" "}
+                      {isNewsletters ? "issues" : "volumes"}
                     </p>
                   </div>
 
@@ -712,10 +1075,12 @@ export function PublicationsShowcase() {
                 {indexResults.length === 0 ? (
                   <div className="space-y-3 py-16 text-center">
                     <p className="font-display text-xl text-ink">
-                      No matching publications
+                      No matching {isNewsletters ? "newsletters" : "publications"}
                     </p>
                     <p className="mx-auto max-w-[260px] text-[13px] text-mist">
-                      Try another title, district, or publication year.
+                      {isNewsletters
+                        ? "Try another issue title, series, or year."
+                        : "Try another title, district, or publication year."}
                     </p>
                     <button
                       type="button"
@@ -728,7 +1093,7 @@ export function PublicationsShowcase() {
                 ) : (
                   <ul className="divide-y divide-ink/8">
                     {indexResults.map((pub) => {
-                      const originalIndex = PUBLICATIONS.findIndex(
+                      const originalIndex = activeItems.findIndex(
                         (p) => p.id === pub.id
                       );
                       return (
@@ -748,7 +1113,8 @@ export function PublicationsShowcase() {
                                   src={pub.coverImage}
                                   alt=""
                                   fill
-                                  loading="lazy"
+                                  loading="eager"
+                                  unoptimized
                                   sizes="44px"
                                   className="object-cover"
                                 />
@@ -756,7 +1122,7 @@ export function PublicationsShowcase() {
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline gap-2">
-                                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-mist">
+                                  <span className="shrink-0 font-sans text-[11px] tabular-nums text-mist">
                                     {String(originalIndex + 1).padStart(2, "0")}
                                   </span>
                                   <p className="truncate font-display text-[19px] font-medium leading-snug text-ink transition-colors group-hover:text-forest">
@@ -773,8 +1139,7 @@ export function PublicationsShowcase() {
                               {pub.accessType === "pdf" && pub.pdfUrl ? (
                                 <a
                                   href={pub.pdfUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                  download={`${pub.slug}.pdf`}
                                   className="inline-flex items-center gap-1 rounded-full border border-forest/25 px-3 py-1.5 text-[11.5px] font-medium text-forest transition-colors hover:bg-forest hover:text-paper"
                                 >
                                   <Download className="h-3 w-3" />
@@ -782,15 +1147,21 @@ export function PublicationsShowcase() {
                                 </a>
                               ) : pub.accessType === "read-online" &&
                                 pub.viewUrl ? (
-                                <a
-                                  href={pub.viewUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    setIsIndexOpen(false);
+                                    openPublicationModal(
+                                      pub,
+                                      e.currentTarget,
+                                      "reader"
+                                    );
+                                  }}
                                   className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-[11.5px] font-medium text-ink/80 transition-colors hover:border-ink hover:text-ink"
                                 >
                                   <BookOpen className="h-3 w-3" />
                                   Read
-                                </a>
+                                </button>
                               ) : (
                                 <button
                                   type="button"
@@ -819,8 +1190,11 @@ export function PublicationsShowcase() {
       {/* Tactile Book Inspection Overlay */}
       <PublicationDetailModal
         publication={selectedPublication}
+        triggerEl={modalTriggerEl}
+        initialMode={modalInitialMode}
         currentIndex={selectedModalIndex >= 0 ? selectedModalIndex : 0}
-        totalCount={count}
+        totalCount={activeCount}
+        variant={isNewsletters ? "newsletter" : "publication"}
         onClose={() => setSelectedPublication(null)}
         onStep={handleModalStep}
       />

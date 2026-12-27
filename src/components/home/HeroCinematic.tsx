@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -34,6 +34,47 @@ export function HeroCinematic() {
   const solidTitleRef = useRef<HTMLDivElement>(null);
   const invertedTitleRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
+  const stickyPartnersRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = stickyPartnersRef.current;
+    if (!el) return;
+    let rafId: number | null = null;
+
+    const update = () => {
+      rafId = null;
+      const reel = document.querySelector<HTMLElement>(".reel");
+      if (!reel) return;
+      const rect = reel.getBoundingClientRect();
+      // Keep sticky logos visible only while the StoryDirector reel fills the bottom viewport
+      // (fades out before "Across Nepal, people are..." enters)
+      const visible = rect.bottom > window.innerHeight * 0.98;
+      el.style.opacity = visible ? "1" : "0";
+      el.style.pointerEvents = visible ? "auto" : "none";
+
+      // Switch sticky logos to black when the white `.paper` hope section is visible
+      const paper = document.querySelector<HTMLElement>(".reel .paper");
+      const paperOpacity = paper
+        ? Number.parseFloat(getComputedStyle(paper).opacity || "0")
+        : 0;
+      const onLight = paperOpacity > 0.5;
+      el.style.filter = onLight ? "brightness(0)" : "none";
+    };
+
+    const schedule = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -52,14 +93,14 @@ export function HeroCinematic() {
             [bgLayerRef.current, fgLayerRef.current],
             { scale: 1.08 },
             { scale: 1, duration: 1.35, ease: "power3.out" },
-            0
+            0,
           );
         } else {
           tl.fromTo(
             curtainRef.current,
             { opacity: 0.72 },
             { opacity: 0, duration: 1.35, ease: "power2.out" },
-            0
+            0,
           );
         }
 
@@ -71,7 +112,7 @@ export function HeroCinematic() {
             duration: 1.0,
             ease: "power3.out",
           },
-          waitingForPreloader ? 0.15 : 0.2
+          waitingForPreloader ? 0.15 : 0.2,
         )
           .from(
             "[data-hero-line]",
@@ -82,7 +123,7 @@ export function HeroCinematic() {
               stagger: 0.14,
               ease: "power4.out",
             },
-            waitingForPreloader ? 0.25 : 0.3
+            waitingForPreloader ? 0.25 : 0.3,
           )
           .from(
             "[data-hero-hud]",
@@ -93,7 +134,7 @@ export function HeroCinematic() {
               stagger: 0.1,
               ease: "power3.out",
             },
-            waitingForPreloader ? 0.55 : 0.7
+            waitingForPreloader ? 0.55 : 0.7,
           );
 
         let fallbackTimer: number | undefined;
@@ -111,9 +152,9 @@ export function HeroCinematic() {
           fallbackTimer = window.setTimeout(onPreloaderReveal, 3800);
         }
 
-        // Scroll-linked multi-plane parallax (both title layers move identically)
+        // Scroll-linked multi-plane parallax (photo drifts deeper while title stays lifted)
         gsap.to([bgLayerRef.current, fgLayerRef.current], {
-          yPercent: 7,
+          yPercent: 10,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -123,17 +164,20 @@ export function HeroCinematic() {
           },
         });
 
-        gsap.to([solidTitleRef.current, invertedTitleRef.current], {
-          yPercent: 22,
-          opacity: 0.2,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.9,
+        gsap.to(
+          [solidTitleRef.current, invertedTitleRef.current, "[data-controls]"],
+          {
+            yPercent: -6,
+            opacity: 0.15,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.9,
+            },
           },
-        });
+        );
 
         // Subtle pointer camera drift — typography stays anchored while Danphe glides
         if (window.matchMedia("(pointer: fine)").matches) {
@@ -161,7 +205,7 @@ export function HeroCinematic() {
             sectionEl?.removeEventListener("pointermove", onPointerMove);
             window.removeEventListener(
               PRELOADER_REVEAL_EVENT,
-              onPreloaderReveal
+              onPreloaderReveal,
             );
             if (fallbackTimer !== undefined) {
               window.clearTimeout(fallbackTimer);
@@ -170,22 +214,20 @@ export function HeroCinematic() {
         }
 
         return () => {
-          window.removeEventListener(
-            PRELOADER_REVEAL_EVENT,
-            onPreloaderReveal
-          );
+          window.removeEventListener(PRELOADER_REVEAL_EVENT, onPreloaderReveal);
           if (fallbackTimer !== undefined) {
             window.clearTimeout(fallbackTimer);
           }
         };
       });
     },
-    { scope: sectionRef }
+    { scope: sectionRef },
   );
 
   return (
     <section
       ref={sectionRef}
+      data-poster
       data-nav-theme="dark"
       aria-label="BirdLife Nepal — Where the wild still belongs."
       className="relative h-svh min-h-[680px] max-h-[1100px] w-full overflow-hidden bg-canopy text-white select-none"
@@ -202,7 +244,7 @@ export function HeroCinematic() {
           priority
           quality={94}
           sizes="100vw"
-          className="object-cover object-[62%_center] md:object-[54%_center]"
+          className="object-cover object-[70%_center] md:object-[54%_center]"
         />
       </div>
 
@@ -215,16 +257,20 @@ export function HeroCinematic() {
       {/* LAYER 3 (z-20): Solid White Eyebrow + "VOICES" & "THE" */}
       <div
         ref={solidTitleRef}
+        data-title
         className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 sm:px-10 -translate-y-[8%] md:-translate-y-[7%] text-center will-change-transform"
       >
         <p
           data-hero-eyebrow
-          className="mb-3 sm:mb-4 text-sm sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] text-white/95 [text-shadow:0_2px_12px_rgba(0,0,0,0.55)]"
+          className="mb-3 sm:mb-4 text-[11px] sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] text-white/95 [text-shadow:0_2px_12px_rgba(0,0,0,0.55)]"
         >
           Protecting Nepal&apos;s Birds &amp; Biodiversity
         </p>
 
-        <h1 className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(2.6rem,7.2vw,6.8rem)] text-white [text-shadow:0_6px_24px_rgba(0,0,0,0.36)]">
+        <h1
+          aria-label="Where the wild still belongs."
+          className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(1.6rem,8vw,3.6rem)] md:text-[clamp(2.6rem,7.2vw,6.8rem)] text-white [text-shadow:0_6px_24px_rgba(0,0,0,0.36)]"
+        >
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
               <span>WHERE </span>
@@ -247,6 +293,7 @@ export function HeroCinematic() {
       {/* LAYER 4 (z-30): Pixel-Exact Foreground Danphe Cutout */}
       <div
         ref={fgLayerRef}
+        data-bird
         aria-hidden="true"
         className="pointer-events-none absolute -inset-4 z-30 will-change-transform"
       >
@@ -257,21 +304,22 @@ export function HeroCinematic() {
           priority
           quality={95}
           sizes="100vw"
-          className="object-cover object-[62%_center] md:object-[54%_center]"
+          className="object-cover object-[70%_center] md:object-[54%_center]"
         />
       </div>
 
       {/* LAYER 4B (z-32): Color-Inverted "WILD" and "BELONGS." Only (100% Pixel-Aligned) */}
       <div
         ref={invertedTitleRef}
+        data-title
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[32] flex flex-col items-center justify-center px-6 sm:px-10 -translate-y-[8%] md:-translate-y-[7%] text-center mix-blend-difference"
       >
-        <p className="mb-3 sm:mb-4 text-sm sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] opacity-0">
+        <p className="mb-3 sm:mb-4 text-[11px] sm:text-base md:text-[17px] font-medium uppercase tracking-[0.26em] [word-spacing:0.3em] opacity-0">
           Protecting Nepal&apos;s Birds &amp; Biodiversity
         </p>
 
-        <div className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(2.6rem,7.2vw,6.8rem)] text-white">
+        <div className="font-display font-semibold uppercase leading-[0.9] tracking-[0.06em] [word-spacing:0.22em] text-[clamp(1.6rem,8vw,3.6rem)] md:text-[clamp(2.6rem,7.2vw,6.8rem)] text-white">
           <span className="block overflow-hidden py-0.5">
             <span data-hero-line className="block will-change-transform">
               <span className="opacity-0">WHERE </span>
@@ -290,38 +338,40 @@ export function HeroCinematic() {
       {/* Strong Bottom Legibility Scrim (z-35) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-68 z-[35] bg-gradient-to-t from-black/92 via-black/64 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-80 sm:h-96 z-[35] bg-gradient-to-t from-black via-black/80 to-transparent"
       />
 
       {/* LAYER 5 (z-40): Clean, High-Contrast Documentary Bottom Bar */}
-      <div className="absolute inset-x-0 bottom-0 z-40 mx-auto max-w-[1440px] px-6 sm:px-8 xl:px-12 pb-16 sm:pb-20 lg:pb-24">
+      <div
+        data-controls
+        className="absolute inset-x-0 bottom-0 z-40 mx-auto max-w-[1440px] px-6 sm:px-8 xl:px-12 pb-6 sm:pb-20 lg:pb-24"
+      >
         <div className="grid grid-cols-1 md:grid-cols-[1.2fr_auto_1fr] items-end gap-7 md:gap-8">
           {/* Bottom Left: Partner Identity + Merged Neighbourhood Bird Count & Conservation Description */}
           <div data-hero-hud className="max-w-sm space-y-2">
-            <p className="relative whitespace-nowrap text-xs sm:text-[13px] font-semibold uppercase tracking-[0.18em] [word-spacing:0.22em] text-white/80">
+            <p className="relative text-[10px] sm:text-[13px] font-semibold uppercase tracking-[0.18em] [word-spacing:0.22em] text-white/80">
               <span
                 className="hidden sm:block absolute -left-7 top-1/2 -translate-y-1/2 h-px w-5 bg-white/60"
                 aria-hidden="true"
               />
               <span>BirdLife International Partner in Nepal</span>
             </p>
-            <p className="text-base sm:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
-              Join the nationwide neighbourhood bird count. We work to conserve
-              birds, their habitats and the wider biodiversity of Nepal
-              alongside the people who live with them.
+            <p className="text-sm sm:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+              Join Nepal’s neighbourhood bird count. Help us learn which birds
+              live alongside you.
             </p>
           </div>
 
           {/* Bottom Centre: Equal-Width Ghost Rounded Button + Link with Arrow Icon */}
           <div
             data-hero-hud
-            className="flex flex-wrap items-center justify-start md:justify-center gap-5"
+            className="flex flex-wrap items-center justify-start md:justify-center gap-1 sm:gap-5"
           >
             <Link
-              href="/birds/chhimeki-chara"
+              href="/news/chhimeki-chara-neighbourhood-bird-count-nepal"
               className="inline-flex min-w-[205px] items-center justify-center rounded-full border border-white/75 bg-transparent px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white hover:border-white hover:text-canopy"
             >
-              Join The Count
+              About the count
             </Link>
 
             <Link
@@ -336,12 +386,26 @@ export function HeroCinematic() {
             </Link>
           </div>
 
-          {/* Bottom Right: 2 Real Partner Logos (BirdLife International & ZEISS) */}
-          <div
-            data-hero-hud
-            aria-label="Conservation Partners"
-            className="hidden md:flex items-center justify-end gap-8"
-          >
+          {/* Spacer to preserve 3-column grid alignment while partner logos float sticky */}
+          <div className="hidden md:block" aria-hidden="true" />
+        </div>
+      </div>
+
+      {/* Opening Cinema Curtain Veil */}
+      <div
+        ref={curtainRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[45] bg-canopy opacity-0"
+      />
+
+      {/* Sticky Conservation Partner Logos (visible from Hero through Hope section) */}
+      <div
+        ref={stickyPartnersRef}
+        aria-label="Conservation Partners"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 hidden md:block transition-[opacity,filter] duration-500 ease-out"
+      >
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-8 xl:px-12 pb-6 sm:pb-20 lg:pb-24 flex justify-end">
+          <div className="flex items-center gap-8 pointer-events-auto">
             {PARTNER_LOGOS.map((partner) => (
               <Image
                 key={partner.name}
@@ -355,13 +419,6 @@ export function HeroCinematic() {
           </div>
         </div>
       </div>
-
-      {/* Opening Cinema Curtain Veil */}
-      <div
-        ref={curtainRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[45] bg-canopy opacity-0"
-      />
     </section>
   );
 }

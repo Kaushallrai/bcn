@@ -360,7 +360,7 @@ export function NewsPageClient() {
                     <h2 className="text-xs font-medium text-mist">
                       Events &amp; Fieldwork
                     </h2>
-                    <span className="font-mono text-[11px] text-mist">
+                    <span className="font-sans text-[11px] text-mist">
                       {(leadVisual ? 1 : 0) +
                         companionVisuals.length +
                         leftBriefs.length}{" "}
@@ -398,7 +398,7 @@ export function NewsPageClient() {
                         />
                         <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-paper">
                           <div className="flex items-center justify-between gap-2 text-[11px] text-paper/80 mb-2">
-                            <span className="font-mono">
+                            <span className="font-sans">
                               {leadVisual.shortDate}
                             </span>
                             <span>{leadVisual.category}</span>
@@ -442,7 +442,7 @@ export function NewsPageClient() {
                             <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
                               <div>
                                 <div className="flex items-center justify-between gap-2 text-[11px] text-mist">
-                                  <span className="font-mono">
+                                  <span className="font-sans">
                                     {item.shortDate}
                                   </span>
                                   <span className="text-forest font-medium">
@@ -493,7 +493,7 @@ export function NewsPageClient() {
                               />
                             </div>
                             <div className="mt-3 flex items-center justify-between gap-3 text-[11.5px]">
-                              <span className="font-mono text-mist">
+                              <span className="font-sans text-mist">
                                 {item.shortDate}
                               </span>
                               <span className="text-forest font-medium underline underline-offset-4 decoration-forest/35 group-hover:text-ink">
@@ -525,7 +525,7 @@ export function NewsPageClient() {
                     <h2 className="text-xs font-medium text-mist">
                       Field dispatch &amp; reports
                     </h2>
-                    <span className="font-mono text-[11px] text-mist">
+                    <span className="font-sans text-[11px] text-mist">
                       {(featureInterview ? 1 : 0) + centerReports.length}{" "}
                       stories
                     </span>
@@ -603,7 +603,7 @@ export function NewsPageClient() {
                             className="block focus-visible:outline-offset-4"
                           >
                             <div className="flex items-center justify-between gap-3 text-[11.5px]">
-                              <span className="font-mono text-mist">
+                              <span className="font-sans text-mist">
                                 {report.shortDate}
                               </span>
                               <span className="text-forest font-medium underline underline-offset-4 decoration-forest/35 group-hover:text-ink">
@@ -621,7 +621,7 @@ export function NewsPageClient() {
 
                             <div className="mt-3 flex items-center justify-between gap-3 text-[11.5px] text-mist">
                               <span>{report.location}</span>
-                              <span className="font-mono">
+                              <span className="font-sans">
                                 {report.readTime}
                               </span>
                             </div>
@@ -641,7 +641,7 @@ export function NewsPageClient() {
                     <h2 className="text-xs font-medium text-mist">
                       Latest News
                     </h2>
-                    <span className="font-mono text-[11px] text-mist">
+                    <span className="font-sans text-[11px] text-mist">
                       {rightBriefs.length} briefs
                     </span>
                   </div>
@@ -673,7 +673,7 @@ export function NewsPageClient() {
                           </div>
 
                           <div className="mt-3 flex items-center justify-between gap-3 text-[11.5px]">
-                            <span className="font-mono text-mist">
+                            <span className="font-sans text-mist">
                               {item.shortDate}
                             </span>
                             <span className="text-forest font-medium underline underline-offset-4 decoration-forest/35 group-hover:text-ink group-hover:decoration-ink transition-colors">

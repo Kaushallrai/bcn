@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { DonateDialog } from "./DonateDialog";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -16,8 +17,18 @@ import {
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function Footer() {
+  const [donateOpen, setDonateOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
   const currentYear = new Date().getFullYear();
+
+  const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
 
   useGSAP(
     () => {
@@ -74,7 +85,7 @@ export function Footer() {
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 xl:px-14 pt-24 sm:pt-28 pb-12">
         {/* Top Editorial Masthead Band */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 pb-20 sm:pb-24 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 pb-20 sm:pb-24 items-start">
           <div data-footer-reveal className="lg:col-span-7 space-y-7">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-parchment/70">
               <span className="font-nepali text-base sm:text-lg text-ochre-light">
@@ -89,65 +100,119 @@ export function Footer() {
             </div>
 
             <h2 className="font-display text-4xl sm:text-5xl xl:text-[3.5rem] leading-[1.06] tracking-[-0.015em] [word-spacing:0.16em] text-paper max-w-2xl">
-              Four decades of field science and community stewardship across
-              Nepal.
+              The next chapter belongs to all of us.
             </h2>
 
-            <div className="flex flex-wrap items-center gap-5 pt-3">
+            <p className="text-sm sm:text-base leading-relaxed text-parchment/80 max-w-xl">
+              Join us in saving birds and biodiversity. Your contribution today
+              helps protect Nepal&rsquo;s wildlife for future generations.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
-                href="/donate"
+                href="/get-involved#membership"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-ochre px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-paper transition-colors duration-300 hover:bg-ochre-light hover:text-canopy"
               >
-                Support Conservation
+                ACT — Become a Member
               </Link>
-              <Link
-                href="/contact"
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setDonateOpen(true)}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-parchment/30 px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-parchment transition-colors duration-300 hover:border-parchment hover:bg-parchment hover:text-canopy"
               >
-                Write to Secretariat
-              </Link>
+                Support Conservation
+              </button>
             </div>
+
+            <Link
+              href="/news/chhimeki-chara-neighbourhood-bird-count-nepal"
+              className="group inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] text-parchment/75 border-b border-parchment/35 pb-0.5 hover:text-ochre-light hover:border-ochre-light transition-colors"
+            >
+              <span>Learn about the neighbourhood bird count</span>
+              <ArrowUpRight
+                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
 
           <div
             data-footer-reveal
-            className="lg:col-span-5 lg:text-right flex flex-col lg:items-end gap-6"
+            className="lg:col-span-5 flex flex-col lg:items-end gap-12 lg:pt-10"
           >
-            <Link
-              href="/"
-              aria-label="BirdLife Nepal Home"
-              className="inline-block transition-opacity hover:opacity-90"
-            >
-              <Image
-                src="/images/bcn/brand/logo.png"
-                alt="Bird Conservation Nepal (BCN)"
-                width={1600}
-                height={691}
-                className="h-11 sm:h-12 w-auto object-contain"
-              />
-            </Link>
+            <div className="w-full max-w-md space-y-4 text-left">
+              <p className="font-display text-2xl sm:text-[1.85rem] leading-tight text-paper">
+                Get our work in your inbox
+              </p>
+              <p className="text-sm leading-relaxed text-parchment/70">
+                New publications, survey results and notices from across Nepal
+                &mdash; sent when there is something worth sending.
+              </p>
 
-            <p className="text-sm leading-relaxed text-parchment/75 max-w-sm">
-              {BCN_ORGANIZATION.partnershipNote}, part of a global network of{" "}
-              {BCN_ORGANIZATION.globalNetworkCount} national conservation
-              organisations.
-            </p>
+              {subscribed ? (
+                <p
+                  role="status"
+                  className="pt-2 text-xs font-medium text-ochre-light"
+                >
+                  Thank you &mdash; we&rsquo;ll send updates when there is
+                  something worth sharing.
+                </p>
+              ) : (
+                <form onSubmit={handleSubscribe} className="pt-2 space-y-3">
+                  <label htmlFor="footer-newsletter-email" className="sr-only">
+                    Email address
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      id="footer-newsletter-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.org"
+                      className="min-h-[44px] flex-1 rounded-full border border-parchment/25 bg-transparent px-4 text-sm text-paper placeholder:text-parchment/45 focus:border-ochre-light focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="min-h-[44px] shrink-0 rounded-full bg-ochre px-6 text-xs font-semibold uppercase tracking-[0.16em] text-paper transition-colors hover:bg-ochre-light hover:text-canopy cursor-pointer"
+                    >
+                      Subscribe
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-parchment/50">
+                    We will not share your address. Unsubscribe at any time.
+                  </p>
+                </form>
+              )}
+            </div>
 
-            <div
-              aria-label="Institutional Partners"
-              className="flex items-center gap-7 pt-1"
-            >
+            <div className="w-full max-w-md flex flex-wrap items-center justify-between gap-8">
+              <Link
+                href="/"
+                aria-label="BirdLife Nepal Home"
+                className="inline-block transition-opacity hover:opacity-90"
+              >
+                <Image
+                  src="/images/bcn/brand/logo.png"
+                  alt="Bird Conservation Nepal (BCN)"
+                  width={1600}
+                  height={691}
+                  className="h-14 sm:h-16 w-auto object-contain"
+                />
+              </Link>
+
               {BCN_ORGANIZATION.partners.map((partner) => (
                 <Image
                   key={partner.name}
                   src={partner.src}
                   alt={partner.name}
-                  width={120}
-                  height={44}
+                  width={160}
+                  height={64}
                   className={
                     partner.invertOnDark
-                      ? "h-9 w-auto object-contain brightness-0 invert opacity-85"
-                      : "h-9 w-auto object-contain opacity-90"
+                      ? "h-12 sm:h-14 w-auto object-contain brightness-0 invert opacity-90"
+                      : "h-12 sm:h-14 w-auto object-contain opacity-95"
                   }
                 />
               ))}
@@ -273,15 +338,26 @@ export function Footer() {
             <ul className="space-y-4">
               {FOOTER_PARTICIPATE_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="group inline-flex items-center gap-2 text-sm text-parchment/80 hover:text-paper transition-colors"
-                  >
-                    <span className="relative">
+                  {item.href === "/donate" ? (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => setDonateOpen(true)}
+                      className="cursor-pointer text-sm text-parchment/80 hover:text-paper"
+                    >
                       {item.label}
-                      <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                    </span>
-                  </Link>
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="group inline-flex items-center gap-2 text-sm text-parchment/80 hover:text-paper transition-colors"
+                    >
+                      <span className="relative">
+                        {item.label}
+                        <span className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ochre-light transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                      </span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -357,6 +433,7 @@ export function Footer() {
           </div>
         </div>
       </div>
+      <DonateDialog open={donateOpen} onOpenChange={setDonateOpen} />
     </footer>
   );
 }

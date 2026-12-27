@@ -253,7 +253,7 @@ export function BirdCallPlayer({
         </div>
         <span
           className={cn(
-            "font-mono text-[9.5px] tabular-nums",
+            "font-sans text-[9.5px] tabular-nums",
             isDark ? "text-parchment/65" : "text-mist"
           )}
         >
