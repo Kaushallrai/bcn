@@ -111,7 +111,7 @@ export function ContactPageClient() {
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
               <Phone className="size-4.5 stroke-[1.75]" aria-hidden="true" />
             </span>
-            <div className="text-sm leading-snug space-y-0.5">
+            <div className="max-md:min-w-0 max-md:[overflow-wrap:anywhere] text-sm leading-snug space-y-0.5">
               {BCN_ORGANIZATION.phones.map((phone) => (
                 <a
                   key={phone.display}
@@ -144,7 +144,7 @@ export function ContactPageClient() {
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
               <Mail className="size-4.5 stroke-[1.75]" aria-hidden="true" />
             </span>
-            <div className="text-sm leading-snug space-y-0.5">
+            <div className="max-md:min-w-0 max-md:[overflow-wrap:anywhere] text-sm leading-snug space-y-0.5">
               <a
                 href={`mailto:${BCN_ORGANIZATION.emails.general}`}
                 className="block font-medium text-forest hover:underline underline-offset-4"

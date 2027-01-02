@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BirdPreloader } from "@/components/home/BirdPreloader";
@@ -8,6 +7,15 @@ import Link from "next/link";
 import { UsersRound } from "lucide-react";
 import { DonateAction } from "@/components/home/DonateAction";
 import { FieldNotes } from "@/components/home/FieldNotes";
+
+function ForestImage({ name, className }: { name: string; className?: string }) {
+  return (
+    <picture>
+      <source media="(max-width: 767px)" srcSet={`/images/connection/compact/${name}.webp`} />
+      <img src={`/images/connection/${name}.webp`} alt="" decoding="async" className={className} />
+    </picture>
+  );
+}
 
 export default function HomePage() {
   return (
@@ -30,59 +38,59 @@ export default function HomePage() {
                 <div className="mist" />
                 <canvas className="birds birds-sky" />
                 <div className="plane forest deep-1">
-                  <img src="/images/connection/grove.webp" alt="" decoding="async" />
+                  <ForestImage name="grove" />
                 </div>
                 <div className="plane forest deep-6">
-                  <img src="/images/connection/tree-right.webp" alt="" decoding="async" className="flip" />
+                  <ForestImage name="tree-right" className="flip" />
                 </div>
                 <div className="plane forest deep-2">
-                  <img src="/images/connection/tree-left.webp" alt="" decoding="async" className="flip" />
+                  <ForestImage name="tree-left" className="flip" />
                 </div>
                 <div className="plane forest deep-3">
-                  <img src="/images/connection/tree-right.webp" alt="" decoding="async" />
+                  <ForestImage name="tree-right" />
                 </div>
                 <div className="plane forest deep-4">
-                  <img src="/images/connection/grove.webp" alt="" decoding="async" className="flip" />
+                  <ForestImage name="grove" className="flip" />
                 </div>
                 <div className="plane forest deep-7">
-                  <img src="/images/connection/tree-left.webp" alt="" decoding="async" />
+                  <ForestImage name="tree-left" />
                 </div>
                 <div className="plane forest deep-5">
-                  <img src="/images/connection/tree-left.webp" alt="" decoding="async" />
+                  <ForestImage name="tree-left" />
                 </div>
                 <div className="plane forest far-1">
-                  <img src="/images/connection/tree-left.webp" alt="" decoding="async" />
+                  <ForestImage name="tree-left" />
                 </div>
                 <div className="plane forest far-2">
-                  <img src="/images/connection/grove.webp" alt="" decoding="async" className="flip" />
+                  <ForestImage name="grove" className="flip" />
                 </div>
                 <div className="plane forest far-5">
-                  <img src="/images/connection/grove.webp" alt="" decoding="async" />
+                  <ForestImage name="grove" />
                 </div>
                 <div className="plane forest far-3">
-                  <img src="/images/connection/tree-right.webp" alt="" decoding="async" />
+                  <ForestImage name="tree-right" />
                 </div>
                 <div className="plane forest far-4">
-                  <img src="/images/connection/pine.webp" alt="" decoding="async" className="flip" />
+                  <ForestImage name="pine" className="flip" />
                 </div>
                 <canvas className="birds birds-canopy" />
                 <div className="plane forest mid-left">
-                  <img src="/images/connection/pine.webp" alt="" decoding="async" />
+                  <ForestImage name="pine" />
                 </div>
                 <div className="plane forest mid-right">
-                  <img src="/images/connection/tree-right.webp" alt="" decoding="async" className="flip" />
+                  <ForestImage name="tree-right" className="flip" />
                 </div>
                 <div className="plane forest west">
-                  <img src="/images/connection/left.webp" alt="" decoding="async" />
+                  <ForestImage name="left" />
                 </div>
                 <div className="plane forest east">
-                  <img src="/images/connection/right.webp" alt="" decoding="async" />
+                  <ForestImage name="right" />
                 </div>
                 <div className="plane forest pine">
-                  <img src="/images/connection/pine.webp" alt="" decoding="async" />
+                  <ForestImage name="pine" />
                 </div>
                 <div className="plane forest grove">
-                  <img src="/images/connection/grove.webp" alt="" decoding="async" />
+                  <ForestImage name="grove" />
                 </div>
                 <canvas className="birds birds-front" />
               </div>

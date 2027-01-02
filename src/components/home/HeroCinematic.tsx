@@ -230,7 +230,7 @@ export function HeroCinematic() {
       data-poster
       data-nav-theme="dark"
       aria-label="BirdLife Nepal — Where the wild still belongs."
-      className="relative h-svh min-h-[680px] max-h-[1100px] w-full overflow-hidden bg-canopy text-white select-none"
+      className="relative h-dvh md:h-svh md:min-h-[680px] md:max-h-[1100px] w-full overflow-hidden bg-canopy text-white select-none"
     >
       {/* LAYER 1 (z-0): Full-bleed Danphe & Himalayan Peaks Photograph */}
       <div

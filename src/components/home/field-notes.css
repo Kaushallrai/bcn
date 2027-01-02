@@ -285,13 +285,14 @@ a.project-donate-btn:hover {
 @media (max-width: 767px) {
   .team-intro { grid-template-columns: 1fr; gap: 2rem; }
   .field-team .team-intro h2 { font-size: clamp(3.3rem, 11vw, 5rem); }
-  .team-images { width: 93%; margin-left: 0; grid-template-columns: 1fr 0.65fr; gap: 0; }
-  .team-images figure:last-child { width: auto; margin: 32% 0 0 -18%; padding: .45rem 0 0 .45rem; }
-  .team-images figcaption { font-size: .72rem; }
+  .team-images { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .team-images figure:last-child { width: 100%; margin: 0; padding: 0; }
+  .team-images figure:last-child img { aspect-ratio: auto 16 / 9; }
+  .team-images figcaption { font-size: .8rem; }
   .projects-intro { display: block; }
   .projects-intro p { margin-top: 1.5rem; }
   .project-spread { grid-template-columns: 1fr; gap: 3.5rem; }
-  .project-images { margin-right: 0; }
+  .project-images { width: 100%; margin-right: 0; }
   .project-copy { padding-top: 0; }
 }
 
