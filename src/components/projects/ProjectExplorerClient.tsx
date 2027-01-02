@@ -122,36 +122,33 @@ export function ProjectExplorerClient() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from("[data-projects-animate='header']", {
-          y: -14,
-          opacity: 0,
-          duration: 0.65,
-          clearProps: "transform,opacity",
-        })
-          .from(
-            "[data-projects-animate='metrics']",
-            {
-              x: 20,
-              opacity: 0,
-              duration: 0.7,
-              clearProps: "transform,opacity",
-            },
-            0.16
-          )
-          .from(
-            "[data-projects-animate='controls']",
-            {
-              y: 14,
-              opacity: 0,
-              duration: 0.6,
-              clearProps: "transform,opacity",
-            },
-            0.22
-          );
-      });
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from("[data-projects-animate='header']", {
+        y: -14,
+        opacity: 0,
+        duration: 0.65,
+        clearProps: "transform,opacity",
+      })
+        .from(
+          "[data-projects-animate='metrics']",
+          {
+            x: 20,
+            opacity: 0,
+            duration: 0.7,
+            clearProps: "transform,opacity",
+          },
+          0.16
+        )
+        .from(
+          "[data-projects-animate='controls']",
+          {
+            y: 14,
+            opacity: 0,
+            duration: 0.6,
+            clearProps: "transform,opacity",
+          },
+          0.22
+        );
     },
     { scope: sectionRef }
   );
@@ -289,7 +286,7 @@ export function ProjectExplorerClient() {
         "relative w-full bg-[#F5F2EB] text-[#131A16]",
         viewMode === "map"
           ? "h-svh overflow-hidden"
-          : "pt-[74px] lg:pt-[84px]"
+          : "pt-[104px] sm:pt-[112px] lg:pt-[120px]"
       )}
     >
       {/* Conservation Atlas & Work List Section */}
@@ -300,8 +297,8 @@ export function ProjectExplorerClient() {
         className={cn(
           "relative flex w-full flex-col",
           viewMode === "map"
-            ? "h-full overflow-hidden pt-[74px] lg:pt-[84px]"
-            : "min-h-[calc(100svh-84px)]"
+            ? "h-full overflow-hidden pt-[104px] sm:pt-[112px] lg:pt-[120px]"
+            : "min-h-[calc(100svh-120px)]"
         )}
       >
         {/* Full-Page Continuous Satellite Map Stage (fills behind Navbar & Header in Map Mode) */}

@@ -742,10 +742,35 @@ function drawNaturalPerchedBird(
   ctx.restore();
 }
 
-export function resizeBirdCanvas(canvas: HTMLCanvasElement) {
-  const density = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(window.innerWidth * density);
-  canvas.height = Math.round(window.innerHeight * density);
+const FLYERS_BY_LAYER: Record<BirdLayer, readonly StoryFlyer[]> = {
+  sky: ALL_FLYERS.filter((b) => b.layer === "sky"),
+  canopy: ALL_FLYERS.filter((b) => b.layer === "canopy"),
+  front: ALL_FLYERS.filter((b) => b.layer === "front"),
+};
+
+const SETTLERS_BY_LAYER: Record<BirdLayer, readonly StorySettler[]> = {
+  sky: SETTLERS.filter((b) => b.layer === "sky"),
+  canopy: SETTLERS.filter((b) => b.layer === "canopy"),
+  front: SETTLERS.filter((b) => b.layer === "front"),
+};
+
+const canvasCtxCache = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
+const canvasDirtyState = new WeakMap<HTMLCanvasElement, boolean>();
+const canvasDensityCache = new WeakMap<HTMLCanvasElement, number>();
+
+function getBirdDensity(compact = false): number {
+  return Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2);
+}
+
+export function resizeBirdCanvas(canvas: HTMLCanvasElement, compact = false) {
+  const density = getBirdDensity(compact);
+  const nextW = Math.round(window.innerWidth * density);
+  const nextH = Math.round(window.innerHeight * density);
+  canvasDensityCache.set(canvas, density);
+  if (canvas.width === nextW && canvas.height === nextH) return;
+  canvas.width = nextW;
+  canvas.height = nextH;
+  canvasDirtyState.set(canvas, false);
 }
 
 /**
@@ -757,10 +782,48 @@ export function renderStoryBirdsLayer(
   progress: number,
   timeSec: number,
 ) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  let ctx = canvasCtxCache.get(canvas);
+  if (!ctx) {
+    const acquired = canvas.getContext("2d");
+    if (!acquired) return;
+    canvasCtxCache.set(canvas, acquired);
+    ctx = acquired;
+  }
 
-  const density = Math.min(window.devicePixelRatio || 1, 2);
+  const darknessFade =
+    progress > 0.88 ? Math.max(0, 1 - (progress - 0.88) / 0.1) : 1;
+
+  const flyers = FLYERS_BY_LAYER[layer];
+  const settlers = SETTLERS_BY_LAYER[layer];
+
+  let hasActive = false;
+  if (darknessFade > 0.01) {
+    for (let i = 0; i < flyers.length; i++) {
+      if (progress >= flyers[i].start && progress <= flyers[i].end) {
+        hasActive = true;
+        break;
+      }
+    }
+    if (!hasActive) {
+      for (let i = 0; i < settlers.length; i++) {
+        if (progress >= settlers[i].start) {
+          hasActive = true;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!hasActive) {
+    if (canvasDirtyState.get(canvas)) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvasDirtyState.set(canvas, false);
+    }
+    return;
+  }
+
+  const density = canvasDensityCache.get(canvas) ?? getBirdDensity();
   const w = canvas.width / density;
   const h = canvas.height / density;
 
@@ -768,17 +831,10 @@ export function renderStoryBirdsLayer(
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const darknessFade =
-    progress > 0.88 ? Math.max(0, 1 - (progress - 0.88) / 0.1) : 1;
-  if (darknessFade <= 0.01) {
-    ctx.restore();
-    return;
-  }
-
   const viewportScale = Math.max(0.76, Math.min(1.18, w / 1280));
 
-  for (const b of ALL_FLYERS) {
-    if (b.layer !== layer) continue;
+  for (let i = 0; i < flyers.length; i++) {
+    const b = flyers[i];
     if (progress < b.start || progress > b.end) continue;
 
     const t = (progress - b.start) / (b.end - b.start);
@@ -803,8 +859,8 @@ export function renderStoryBirdsLayer(
     );
   }
 
-  for (const b of SETTLERS) {
-    if (b.layer !== layer) continue;
+  for (let i = 0; i < settlers.length; i++) {
+    const b = settlers[i];
     if (progress < b.start) continue;
 
     if (progress >= b.land) {
@@ -848,4 +904,5 @@ export function renderStoryBirdsLayer(
   }
 
   ctx.restore();
+  canvasDirtyState.set(canvas, true);
 }

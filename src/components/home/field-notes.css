@@ -5,6 +5,12 @@
   background: transparent;
   color: var(--color-canopy);
   --space: clamp(3.5rem, 6vw, 7rem);
+  overflow-x: clip;
+}
+.field-team,
+.field-projects {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1100px;
 }
 .field-notes :is(h2, h3) {
   font: 500 clamp(2.6rem, 4.4vw, 5rem)/1 var(--font-display);
@@ -331,7 +337,6 @@ a.project-donate-btn:hover {
 .section-actions svg, .participate-actions svg { flex: none; }
 .participate .participate-actions :is(a, button) { color: white; border-color: #ffffffa6; background: #0b191266; }
 .participate .participate-actions :is(a, button):hover { background: #ffffff24; border-color: white; }
-@media (prefers-reduced-motion: reduce) { .section-actions .field-link, .participate .participate-actions :is(a, button) { transition: none; } }
 
 @media (max-width: 400px) {
   .section-actions .field-link, .participate .participate-actions :is(a, button) { font-size: .75rem; padding-inline: .4rem; gap: .25rem; }

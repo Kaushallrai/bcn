@@ -21,9 +21,6 @@ let hasPlayedThisLoad = false;
 
 export function isPreloaderActive(): boolean {
   if (typeof window === "undefined" || hasPlayedThisLoad) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return false;
-  }
   return Boolean(document.querySelector("[data-bird-preloader]"));
 }
 
@@ -97,12 +94,7 @@ export function BirdPreloader() {
     () => {
       if (!visible) return;
 
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      if (reducedMotion || hasPlayedThisLoad) {
-        hasPlayedThisLoad = true;
+      if (hasPlayedThisLoad) {
         window.dispatchEvent(new CustomEvent(PRELOADER_REVEAL_EVENT));
         setVisible(false);
         return;

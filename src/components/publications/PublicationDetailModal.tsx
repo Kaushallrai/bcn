@@ -8,7 +8,6 @@ import {
   AnimatePresence,
   motion,
   usePresence,
-  useReducedMotion,
 } from "motion/react";
 import {
   ArrowLeft,
@@ -106,7 +105,6 @@ function MorphingPublicationPanel({
   const [copied, setCopied] = useState(false);
   const [mode, setMode] = useState<"details" | "reader">(initialMode);
   const [isPresent, safeToRemove] = usePresence();
-  const reduceMotion = useReducedMotion();
   const runningRef = useRef<Animation[]>([]);
 
   const readerUrl = publication.viewUrl ?? publication.pdfUrl ?? null;
@@ -140,7 +138,7 @@ function MorphingPublicationPanel({
     if (isPresent) {
       cancelRunning();
 
-      if (reduceMotion || !trigger) {
+      if (!trigger) {
         runningRef.current = [
           panel.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 180,
@@ -187,7 +185,7 @@ function MorphingPublicationPanel({
 
     const done = () => safeToRemove?.();
 
-    if (reduceMotion || !trigger) {
+    if (!trigger) {
       const fade = panel.animate(
         [{ opacity: currentOpacity }, { opacity: 0 }],
         { duration: 150, easing: "ease-out", fill: "forwards" }

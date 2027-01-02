@@ -52,14 +52,11 @@ export function ProjectPopover({
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          cardRef.current,
-          { opacity: 0, x: openLeft ? 12 : -12 },
-          { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }
-        );
-      });
+      gsap.fromTo(
+        cardRef.current,
+        { opacity: 0, x: openLeft ? 12 : -12 },
+        { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }
+      );
     },
     { scope: cardRef, dependencies: [project.id] }
   );

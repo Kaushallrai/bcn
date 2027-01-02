@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -63,17 +63,7 @@ const PAYMENT_OPTIONS: {
 ];
 
 export function ShopPageClient() {
-  const prefersReducedMotion = useReducedMotion();
-  const [isMobile, setIsMobile] = useState(false);
   const [activeCategory, setActiveCategory] = useState<ShopCategory>("All");
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
   const { cart, setCart, bagOpen, setBagOpen } = useCart();
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const [bagPulseKey, setBagPulseKey] = useState(0);
@@ -221,7 +211,7 @@ export function ShopPageClient() {
                         <motion.span
                           layoutId="shop-active-tab"
                           transition={{
-                            duration: prefersReducedMotion ? 0 : 0.24,
+                            duration: 0.24,
                             ease: EASE_OUT_QUART,
                           }}
                           className="absolute inset-x-0 bottom-0 h-[1.5px] bg-forest"
@@ -237,11 +227,7 @@ export function ShopPageClient() {
                 key={bagPulseKey}
                 type="button"
                 onClick={() => setBagOpen(true)}
-                initial={
-                  bagPulseKey > 0 && !prefersReducedMotion
-                    ? { scale: 1.05 }
-                    : false
-                }
+                initial={bagPulseKey > 0 ? { scale: 1.05 } : false}
                 animate={{ scale: 1 }}
                 transition={{ duration: 0.24, ease: EASE_OUT_QUART }}
                 className="inline-flex items-center self-start md:self-auto gap-2.5 px-4 py-2 text-[13px] font-medium text-ink bg-paper border border-ink/14 hover:border-ink/35 active:scale-[0.98] transition-colors duration-200 cursor-pointer"
@@ -334,17 +320,9 @@ export function ShopPageClient() {
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 16, scale: 0.96 }
-              }
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 8, scale: 0.97 }
-              }
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.22, ease: EASE_OUT_QUART }}
               className="pointer-events-auto flex items-center gap-3.5 w-[420px] max-w-full rounded-2xl bg-paper text-ink border border-ink/12 px-4 py-3.5 shadow-lg"
             >

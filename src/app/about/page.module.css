@@ -72,7 +72,7 @@
 }
 .nav {
   position: sticky;
-  top: 65px;
+  top: 68px;
   z-index: 30;
   overflow-x: auto;
   scrollbar-width: none;
@@ -625,7 +625,7 @@
   }
   .coverInner {
     align-items: start;
-    padding-top: 90px;
+    padding-top: 108px;
   }
   .cover h1 {
     font-size: min(15.2vw, 5.5rem);
@@ -688,15 +688,13 @@
     grid-template-columns: 1fr;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .plate img {
-    animation: glide 1.35s cubic-bezier(0.22, 0.75, 0.23, 1);
-  }
-  @keyframes glide {
-    from {
-      transform: translate(10%, 5%) rotate(6deg);
-      opacity: 0.25;
-    }
+.plate img {
+  animation: glide 1.35s cubic-bezier(0.22, 0.75, 0.23, 1);
+}
+@keyframes glide {
+  from {
+    transform: translate(10%, 5%) rotate(6deg);
+    opacity: 0.25;
   }
 }
 .heading {
@@ -748,10 +746,8 @@
 .rail a {
   margin-top: 0.65rem;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .rail {
-    scroll-behavior: smooth;
-  }
+.rail {
+  scroll-behavior: smooth;
 }
 @media (max-width: 767px) {
   .spread {
@@ -866,52 +862,43 @@
     font-size: 0.94rem;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .directoryPanel[data-state="active"] {
-    animation: appear 0.26s ease-out;
-  }
-  @keyframes appear {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  .page :is(button, a) {
-    transition:
-      color 0.2s,
-      background-color 0.2s,
-      border-color 0.2s,
-      opacity 0.2s,
-      transform 0.2s;
-  }
-  .page :is(button:enabled, a):active {
-    transform: scale(0.97);
-  }
-  .wrap a:not(.partnerCard):hover {
-    color: #98501c;
-  }
-  .wrap .landscape a:not(.partnerCard):hover {
-    color: #ffc98c;
-  }
-
-  .partnerLogoBox img {
-    transition: transform 0.25s ease;
-  }
-  .partnerCard:hover img {
-    transform: scale(1.05);
+.directoryPanel[data-state="active"] {
+  animation: appear 0.26s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .page :is(button, a, span) {
-    transition: none;
-  }
-  .partnerCard:hover {
-    transform: none;
-  }
+.page :is(button, a) {
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    opacity 0.2s,
+    transform 0.2s;
+}
+.page :is(button:enabled, a):active {
+  transform: scale(0.97);
+}
+.wrap a:not(.partnerCard):hover {
+  color: #98501c;
+}
+.wrap .landscape a:not(.partnerCard):hover {
+  color: #ffc98c;
+}
+
+.partnerLogoBox img {
+  transition: transform 0.25s ease;
+}
+.partnerCard:hover img {
+  transform: scale(1.05);
 }
 .more {
   display: grid;
   grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
 }
 .more .names {
   overflow: hidden;
@@ -919,11 +906,6 @@
 }
 .more[data-expanded="true"] {
   grid-template-rows: 1fr;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .more {
-    transition: grid-template-rows 0.28s ease;
-  }
 }
 @media (max-width: 767px) and (max-height: 740px) {
   .purpose .wrap {

@@ -12,7 +12,13 @@ function ForestImage({ name, className }: { name: string; className?: string }) 
   return (
     <picture>
       <source media="(max-width: 767px)" srcSet={`/images/connection/compact/${name}.webp`} />
-      <img src={`/images/connection/${name}.webp`} alt="" decoding="async" className={className} />
+      <img
+        src={`/images/connection/${name}.webp`}
+        alt=""
+        decoding="async"
+        fetchPriority="low"
+        className={className}
+      />
     </picture>
   );
 }

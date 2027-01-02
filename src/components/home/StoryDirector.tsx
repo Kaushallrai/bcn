@@ -37,13 +37,16 @@ const planes = [
 ] as const;
 
 // Draw one stationary star field per viewport. Scrubbing changes only its illumination.
-function drawStars(canvas: HTMLCanvasElement) {
+function drawStars(canvas: HTMLCanvasElement, compact = false) {
   const context = canvas.getContext("2d");
   if (!context) return;
-  const density = Math.min(window.devicePixelRatio, 2);
-  canvas.width = Math.round(innerWidth * density);
-  canvas.height = Math.round(innerHeight * density);
-  context.scale(density, density);
+  const density = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2);
+  const nextW = Math.round(innerWidth * density);
+  const nextH = Math.round(innerHeight * density);
+  if (canvas.width === nextW && canvas.height === nextH) return;
+  canvas.width = nextW;
+  canvas.height = nextH;
+  context.setTransform(density, 0, 0, density, 0, 0);
   let seed = 1982;
   function sample() {
     seed = (seed * 16807) % 2147483647;
@@ -77,19 +80,15 @@ export function StoryDirector({ children }: { children: ReactNode }) {
       const media = gsap.matchMedia();
       media.add(
         {
-          animate:
-            "(prefers-reduced-motion: no-preference) and (min-height: 640px)",
+          animate: "all",
           phone: "(max-width: 767px)",
           tablet: "(min-width: 768px) and (max-width: 1023px)",
         },
         ({ conditions }) => {
-          if (!conditions?.animate) return;
-          const landscapeTravel = conditions.phone
-            ? 150
-            : conditions.tablet
-              ? 180
-              : 210;
-          const travelPerBeat = (conditions.phone ? 560 : 680) / 12.05;
+          const isPhone = Boolean(conditions?.phone);
+          const isTablet = Boolean(conditions?.tablet);
+          const landscapeTravel = isPhone ? 150 : isTablet ? 180 : 210;
+          const travelPerBeat = (isPhone ? 560 : 680) / 12.05;
           const readingTravel = travelPerBeat * 6.0;
           const reel = root.current!;
           gsap.set(reel, {
@@ -105,12 +104,12 @@ export function StoryDirector({ children }: { children: ReactNode }) {
           const clearingCanvas =
             reel.querySelector<HTMLCanvasElement>(".clearing-canvas");
           const clearingGrid = clearingCanvas
-            ? createClearingGridRenderer(clearingCanvas, !!conditions.phone)
+            ? createClearingGridRenderer(clearingCanvas, isPhone)
             : null;
-          drawStars(stars);
-          if (birdsSky) resizeBirdCanvas(birdsSky);
-          if (birdsCanopy) resizeBirdCanvas(birdsCanopy);
-          if (birdsFront) resizeBirdCanvas(birdsFront);
+          drawStars(stars, isPhone);
+          if (birdsSky) resizeBirdCanvas(birdsSky, isPhone);
+          if (birdsCanopy) resizeBirdCanvas(birdsCanopy, isPhone);
+          if (birdsFront) resizeBirdCanvas(birdsFront, isPhone);
           const film = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
@@ -119,10 +118,10 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               end: "bottom bottom",
               scrub: 1,
               onRefresh: () => {
-                drawStars(stars);
-                if (birdsSky) resizeBirdCanvas(birdsSky);
-                if (birdsCanopy) resizeBirdCanvas(birdsCanopy);
-                if (birdsFront) resizeBirdCanvas(birdsFront);
+                drawStars(stars, isPhone);
+                if (birdsSky) resizeBirdCanvas(birdsSky, isPhone);
+                if (birdsCanopy) resizeBirdCanvas(birdsCanopy, isPhone);
+                if (birdsFront) resizeBirdCanvas(birdsFront, isPhone);
                 clearingGrid?.resize();
               },
               invalidateOnRefresh: true,
@@ -136,7 +135,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               y: isSkyOrPeak ? 0 : () => innerHeight * 1.2,
             });
           }
-          if (conditions.phone) {
+          if (isPhone) {
             gsap.set(".summits, .mist", { yPercent: 40 });
           }
           // Cue positions are percentages of the landscape journey.
@@ -190,7 +189,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               ".sun",
               { y: () => innerHeight * 1.12 },
               {
-                y: () => conditions.phone ? innerHeight * 0.45 : 0,
+                y: () => isPhone ? innerHeight * 0.45 : 0,
                 duration: 28,
                 ease: "power2.out",
               },
@@ -228,7 +227,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
             )
             .to(".sub-2", { autoAlpha: 0, duration: 2.5, ease: "none" }, 52);
           // The first trees reach the frame after their offscreen approach.
-          if (conditions.phone) {
+          if (isPhone) {
             const forestRise = { duration: 20, ease: "power1.inOut" };
             landscape
               .to(".summits, .mist", { ...forestRise, yPercent: 0 }, 55)
@@ -454,9 +453,8 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               }
             },
           });
-          // Canvas-backed uniform 5x5 rectangular grid zoom-out: zero DOM texture explosion, zero flickering
+          // Canvas-backed uniform 11x11 rectangular grid zoom-out: zero DOM texture explosion, zero flickering
           const clearingZoom = { value: 11.05 };
-          clearingGrid?.render(clearingZoom.value);
           gsap.set(
             [
               ".clearing-words-1",
@@ -526,21 +524,21 @@ export function StoryDirector({ children }: { children: ReactNode }) {
               { autoAlpha: 1, duration: 0.2, ease: "none" },
               4.91,
             )
-            // Switch scroll hint to dark ink on the white hope section, then fade out after reveal completes
+            // Switch scroll hint to dark ink on the white transition and fade out before hope-note appears
             .to(
               ".story-scroll-hint",
               {
                 color: "#0b1912",
                 filter: "none",
-                duration: 0.45,
+                duration: 0.3,
                 ease: "none",
               },
-              4.15,
+              4.1,
             )
             .to(
               ".story-scroll-hint",
-              { autoAlpha: 0, duration: 0.25, ease: "none" },
-              5.05,
+              { autoAlpha: 0, duration: 0.24, ease: "none" },
+              4.42,
             )
             // Brief hold at 100% opacity before the hope section scrolls up into FieldNotes
             .to({}, { duration: 0.35 }, 5.07);
@@ -549,14 +547,27 @@ export function StoryDirector({ children }: { children: ReactNode }) {
             .add(landscape.duration(landscapeTravel), 0)
             .add(reading.duration(readingTravel), landscapeTravel);
 
+          // Defer fetching the 25 unique clearing mosaic tiles until after initial hero/preloader settles
+          // or as soon as the user scrolls halfway through the landscape story.
+          const idleTimer = window.setTimeout(() => {
+            clearingGrid?.prefetch();
+          }, 3200);
+
           let birdsCleared = true;
           const tickBirds = (time: number) => {
+            if (document.hidden) return;
             if (!birdsSky && !birdsCanopy && !birdsFront) return;
             const p = landscape.progress();
-            if (p <= 0.05 || p >= 0.99) {
+            if (p >= 0.45) {
+              clearingGrid?.prefetch();
+            }
+            if (!film.scrollTrigger?.isActive || p <= 0.05 || p >= 0.99) {
               if (!birdsCleared) {
                 for (const c of [birdsSky, birdsCanopy, birdsFront]) {
-                  c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+                  if (!c) continue;
+                  const bctx = c.getContext("2d");
+                  bctx?.setTransform(1, 0, 0, 1, 0, 0);
+                  bctx?.clearRect(0, 0, c.width, c.height);
                 }
                 birdsCleared = true;
               }
@@ -571,6 +582,7 @@ export function StoryDirector({ children }: { children: ReactNode }) {
           gsap.ticker.add(tickBirds);
 
           return () => {
+            window.clearTimeout(idleTimer);
             gsap.ticker.remove(tickBirds);
             unlockScroll();
             typewriterTl.kill();

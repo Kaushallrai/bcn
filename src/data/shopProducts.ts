@@ -221,6 +221,13 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
   },
 ];
 
+export function formatNprDigits(amount: number): string {
+  const rounded = Math.round(amount);
+  const sign = rounded < 0 ? "-" : "";
+  const digits = String(Math.abs(rounded));
+  return `${sign}${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+}
+
 export function formatNpr(amount: number): string {
-  return `NPR ${amount.toLocaleString("en-NP")}`;
+  return `NPR ${formatNprDigits(amount)}`;
 }

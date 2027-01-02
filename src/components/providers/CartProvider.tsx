@@ -14,7 +14,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -79,7 +79,6 @@ const PAYMENT_OPTIONS: {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const prefersReducedMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(false);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
@@ -111,19 +110,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!checkoutDialogOpen) {
-      setDialogContentHeight("auto");
-      return;
-    }
     const el = stepContentRef.current;
-    if (!el) return;
+    if (!checkoutDialogOpen || !el) return;
 
     const updateHeight = () => setDialogContentHeight(el.offsetHeight);
-    updateHeight();
+    const rafId = window.requestAnimationFrame(updateHeight);
 
     const observer = new ResizeObserver(updateHeight);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [checkoutDialogOpen, checkoutStep]);
 
   const totalItems = useMemo(
@@ -186,11 +184,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const checkoutSlideVariants = {
-    enter: (dir: 1 | -1) =>
-      prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: dir * 24 },
+    enter: (dir: 1 | -1) => ({ opacity: 0, x: dir * 24 }),
     center: { opacity: 1, x: 0 },
-    exit: (dir: 1 | -1) =>
-      prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: dir * -24 },
+    exit: (dir: 1 | -1) => ({ opacity: 0, x: dir * -24 }),
   };
 
   const value = useMemo<CartContextValue>(
@@ -242,48 +238,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.22 }}
+              transition={{ duration: 0.22 }}
               className="fixed inset-0 bg-canopy/45 cursor-pointer"
             />
             <motion.aside
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : isMobile
-                    ? { y: "100%" }
-                    : { x: "calc(100% + 24px)" }
-              }
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : isMobile
-                    ? { y: 0 }
-                    : { x: 0 }
-              }
+              initial={isMobile ? { y: "100%" } : { x: "calc(100% + 24px)" }}
+              animate={isMobile ? { y: 0 } : { x: 0 }}
               exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : isMobile
-                    ? {
-                        y: "100%",
-                        transition: {
-                          duration: 0.22,
-                          ease: [0.32, 0.72, 0, 1],
-                        },
-                      }
-                    : {
-                        x: "calc(100% + 24px)",
-                        transition: {
-                          duration: 0.22,
-                          ease: [0.32, 0.72, 0, 1],
-                        },
-                      }
+                isMobile
+                  ? {
+                      y: "100%",
+                      transition: {
+                        duration: 0.22,
+                        ease: [0.32, 0.72, 0, 1],
+                      },
+                    }
+                  : {
+                      x: "calc(100% + 24px)",
+                      transition: {
+                        duration: 0.22,
+                        ease: [0.32, 0.72, 0, 1],
+                      },
+                    }
               }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0.12 }
-                  : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }
-              }
+              transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
               className={cn(
                 "relative z-10 flex flex-col overflow-hidden bg-paper text-ink border border-ink/12 shadow-xl",
                 isMobile
@@ -348,17 +326,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
                       {cart.map((line) => (
                         <motion.li
                           key={line.key}
-                          initial={
-                            prefersReducedMotion
-                              ? { opacity: 1 }
-                              : { opacity: 0, y: 8 }
-                          }
+                          initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          exit={
-                            prefersReducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, x: 18 }
-                          }
+                          exit={{ opacity: 0, x: 18 }}
                           transition={{ duration: 0.2, ease: EASE_OUT_QUART }}
                           className="p-3.5 rounded-2xl bg-parchment/50 border border-ink/8 flex gap-3.5"
                         >
@@ -477,7 +447,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
           <motion.div
             animate={
-              prefersReducedMotion || dialogContentHeight === "auto"
+              dialogContentHeight === "auto"
                 ? undefined
                 : { height: dialogContentHeight }
             }

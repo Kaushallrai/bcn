@@ -28,6 +28,13 @@
   height: 100dvh;
   overflow: hidden;
   isolation: isolate;
+  contain: layout style paint;
+}
+.reel[data-playing] :is(.plane, .mist, .sun) {
+  will-change: transform;
+}
+.reel[data-playing] :is(.stars, .horizon, .ash, .paper) {
+  will-change: opacity;
 }
 .reel .frame {
   position: relative;
@@ -564,7 +571,7 @@
 .reel .burn {
   background-image: var(--fire);
 }
-@media (scripting: enabled) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) {
   .reel :is(.clearing, .burn):not([data-ready="true"]) {
     background-image: none;
   }
@@ -612,19 +619,33 @@
   }
 }
 
-.reel .paper .turn { position: relative; display: grid; justify-items: center; gap: 1.4rem; width: min(100%, 28rem); }
+.reel .paper .turn { position: relative; display: grid; justify-items: center; gap: 1.4rem; width: min(100%, 28rem); padding-inline: 1rem; }
 .reel .paper .hope-note {
   position: absolute;
   bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%);
   width: min(100%, 1440px);
-  padding-inline: 1.5rem;
+  padding-inline: 1.25rem;
   margin: 0;
   text-align: left;
-  font: 400 clamp(0.88rem, 1.15vw, 0.98rem) / 1.55 var(--font-sans);
+  font: 400 clamp(0.8rem, 1.15vw, 0.98rem) / 1.5 var(--font-sans);
   color: rgba(11, 25, 18, 0.68);
   text-wrap: pretty;
+}
+@media (max-height: 500px) {
+  .reel .paper .turn {
+    gap: 0.85rem;
+    padding-bottom: 3.5rem;
+  }
+  .reel .paper .turn h2 {
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+  }
+  .reel .paper .hope-note {
+    bottom: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
 }
 .reel .story-scroll-hint {
   position: absolute;
@@ -704,9 +725,6 @@
   70% { transform: translateY(10px); opacity: 0.15; }
   100% { transform: translateY(0); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .reel .story-scroll-wheel { animation: none; }
-}
 @media (min-width: 640px) {
   .reel .paper .hope-note {
     bottom: 5rem;
@@ -744,7 +762,6 @@
 }
 .reel .hope-actions :is(a, button):hover, .hero-support-actions :is(a, button):hover { background: #153827e6; border-color: white; }
 .hero-support-actions { flex-basis: 100%; }
-@media (prefers-reduced-motion: reduce) { .reel .hope-actions :is(a, button), .hero-support-actions :is(a, button) { transition: none; } }
 
 @media (max-width: 400px) {
   .reel .hope-actions :is(a, button), .hero-support-actions :is(a, button) { font-size: .75rem; padding-inline: .4rem; }
@@ -826,11 +843,6 @@
   100% {
     transform: translate(680px, -24px) scaleY(1);
     opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hope-section .hope-bird {
-    animation: none;
   }
 }
 .hope-section .hope-turn {

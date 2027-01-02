@@ -190,14 +190,11 @@ export function NepalMap({
   // Subtle initial map entrance (keeps map immediately visible for fast LCP)
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-nepal-map-stage]", {
-          scale: 0.985,
-          duration: 0.35,
-          ease: "power2.out",
-          clearProps: "transform",
-        });
+      gsap.from("[data-nepal-map-stage]", {
+        scale: 0.985,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "transform",
       });
     },
     { scope: containerRef }
@@ -206,19 +203,16 @@ export function NepalMap({
   // Staggered marker transition on year or filter change
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          "[data-map-marker]",
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: 0.38,
-            stagger: Math.min(0.035, 0.45 / Math.max(records.length, 1)),
-            ease: "power2.out",
-          }
-        );
-      });
+      gsap.fromTo(
+        "[data-map-marker]",
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 0.38,
+          stagger: Math.min(0.035, 0.45 / Math.max(records.length, 1)),
+          ease: "power2.out",
+        }
+      );
     },
     { scope: containerRef, dependencies: [selectionLabel, records.length] }
   );

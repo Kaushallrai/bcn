@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  compress: true,
   async redirects() {
     return Object.entries({
       Advisor: "advisors",
@@ -14,10 +16,13 @@ const nextConfig: NextConfig = {
     }));
   },
   experimental: {
-    optimizePackageImports: ["lucide-react", "motion", "radix-ui"],
+    optimizePackageImports: ["lucide-react", "motion", "radix-ui", "gsap"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31536000,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
+  
     remotePatterns: [
       {
         protocol: "https",

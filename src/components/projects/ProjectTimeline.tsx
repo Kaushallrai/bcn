@@ -107,7 +107,7 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
       {/* Desktop Left Vertical Rail */}
       <aside
         aria-label="Conservation project timeline"
-        className="hidden md:flex absolute left-0 top-[92px] bottom-[32px] w-[142px] lg:w-[162px] z-30 select-none"
+        className="hidden md:flex absolute left-0 top-[132px] bottom-[20px] w-[132px] lg:w-[156px] z-30 select-none overflow-hidden"
       >
         <div
           ref={desktopListRef}
@@ -116,7 +116,7 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
           role="listbox"
           aria-label="Filter projects by year"
           tabIndex={0}
-          className="flex-1 overflow-y-auto py-8 px-4 space-y-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] focus-visible:outline-none"
+          className="flex-1 overflow-y-auto py-4 px-3 space-y-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_bottom,transparent,black_8%,black_92%,transparent)] focus-visible:outline-none"
         >
           {ORDERED_ITEMS.map((item, idx) => {
             const isSelected = item === selected;
@@ -131,14 +131,14 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
                 aria-selected={isSelected}
                 onClick={() => onSelect(item)}
                 className={cn(
-                  "flex w-full items-center justify-center py-1 transition-all duration-200 font-display tabular-nums leading-none",
+                  "flex w-full items-center justify-center py-0.5 lg:py-1 transition-all duration-200 font-display tabular-nums leading-none",
                   isSelected
-                    ? "text-[36px] font-semibold text-forest"
+                    ? "text-[30px] lg:text-[34px] font-semibold text-forest"
                     : distance === 1
-                      ? "text-[24px] font-medium text-[#171A1C] hover:text-forest"
+                      ? "text-[21px] lg:text-[23px] font-medium text-[#171A1C] hover:text-forest"
                       : distance === 2
-                        ? "text-[20px] font-medium text-[#3D454B] hover:text-[#171A1C]"
-                        : "text-[18px] font-normal text-[#4E575E] hover:text-[#171A1C]"
+                        ? "text-[18px] lg:text-[20px] font-medium text-[#3D454B] hover:text-[#171A1C]"
+                        : "text-[16px] lg:text-[18px] font-normal text-[#4E575E] hover:text-[#171A1C]"
                 )}
               >
                 {item === "all" ? "All" : item}
@@ -150,7 +150,7 @@ export function ProjectTimeline({ selected, onSelect }: ProjectTimelineProps) {
         {/* Hairline vertical scroll indicator */}
         <div
           aria-hidden="true"
-          className="relative my-8 w-px bg-black/12 shrink-0"
+          className="relative my-4 w-px bg-black/12 shrink-0"
         >
           <span
             className="absolute -left-[2.5px] h-7 w-[6px] rounded-full bg-forest transition-all duration-200"

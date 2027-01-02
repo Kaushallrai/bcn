@@ -54,31 +54,28 @@ export function GetInvolvedClient() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-gi-hero]", {
-          y: 18,
+      gsap.from("[data-gi-hero]", {
+        y: 18,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.07,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+
+      const scrollItems = gsap.utils.toArray<HTMLElement>("[data-gi-reveal]");
+      scrollItems.forEach((item) => {
+        gsap.from(item, {
+          y: 20,
           opacity: 0,
-          duration: 0.7,
-          stagger: 0.07,
+          duration: 0.65,
           ease: "power3.out",
           clearProps: "transform,opacity",
-        });
-
-        const scrollItems = gsap.utils.toArray<HTMLElement>("[data-gi-reveal]");
-        scrollItems.forEach((item) => {
-          gsap.from(item, {
-            y: 20,
-            opacity: 0,
-            duration: 0.65,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: item,
-              start: "top 90%",
-              once: true,
-            },
-          });
+          scrollTrigger: {
+            trigger: item,
+            start: "top 90%",
+            once: true,
+          },
         });
       });
     },

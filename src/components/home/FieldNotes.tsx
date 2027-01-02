@@ -137,7 +137,7 @@ export function FieldNotes() {
                   alt={project.alt}
                   width={project.width}
                   height={project.height}
-                  quality={95}
+                  quality={82}
                   sizes="(max-width: 767px) 92vw, (max-width: 1440px) 48vw, 720px"
                 />
                 <Image src={`/images/story/${project.secondImage}`} alt={project.secondAlt} width={470} height={300} sizes="(max-width: 767px) 40vw, 22vw" />

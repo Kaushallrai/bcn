@@ -22,9 +22,7 @@ const chapters = {
 const INITIAL_VISIBLE_PEOPLE = 12;
 
 function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "instant"
-    : "smooth";
+  return "smooth";
 }
 
 function getScrolledStickyOffset(): number {
@@ -342,9 +340,7 @@ export function Timeline({
       if (!section) return;
       const media = gsap.matchMedia();
 
-      media.add(
-        "(prefers-reduced-motion: no-preference) and (min-height: 600px)",
-        () => {
+      media.add("all", () => {
           list.scrollLeft = 0;
           list.classList.add(styles.pinned);
           const steps = years.length - 1;

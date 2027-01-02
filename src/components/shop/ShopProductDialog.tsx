@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,7 +22,11 @@ import {
   MorphingDialogTrigger,
   useMorphingDialog,
 } from "@/components/ui/morphing-dialog";
-import { formatNpr, type ShopProduct } from "@/data/shopProducts";
+import {
+  formatNpr,
+  formatNprDigits,
+  type ShopProduct,
+} from "@/data/shopProducts";
 import { BCN_ORGANIZATION } from "@/data/organization";
 import { cn } from "@/lib/utils";
 
@@ -34,12 +38,6 @@ const EASE_OUT_QUART = [0.22, 1, 0.36, 1] as const;
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 function OdometerDigit({ digit }: { digit: number }) {
-  const prefersReducedMotion = useReducedMotion();
-
-  if (prefersReducedMotion) {
-    return <span className="inline-block tabular-nums">{digit}</span>;
-  }
-
   return (
     <span className="relative inline-block h-[1.15em] w-[0.62em] overflow-hidden align-bottom leading-[1.15em]">
       <span
@@ -66,7 +64,7 @@ export function RollingNumber({
   value: number;
   className?: string;
 }) {
-  const digitsStr = value.toLocaleString("en-NP");
+  const digitsStr = formatNprDigits(value);
 
   return (
     <span
@@ -98,7 +96,7 @@ export function RollingNpr({
   amount: number;
   className?: string;
 }) {
-  const digitsStr = amount.toLocaleString("en-NP");
+  const digitsStr = formatNprDigits(amount);
 
   return (
     <span
@@ -164,7 +162,6 @@ function ProductDialogBody({
   onAddToCart: (product: ShopProduct, size?: string, quantity?: number) => void;
 }) {
   const { setIsOpen } = useMorphingDialog();
-  const prefersReducedMotion = useReducedMotion();
 
   const [step, setStep] = useState<DialogStep>("details");
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -208,15 +205,9 @@ function ProductDialogBody({
   };
 
   const slideVariants = {
-    enter: (dir: number) =>
-      prefersReducedMotion
-        ? { opacity: 0 }
-        : { opacity: 0, x: dir > 0 ? 20 : -20 },
+    enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 20 : -20 }),
     center: { opacity: 1, x: 0 },
-    exit: (dir: number) =>
-      prefersReducedMotion
-        ? { opacity: 0 }
-        : { opacity: 0, x: dir > 0 ? -20 : 20 },
+    exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -20 : 20 }),
   };
 
   return (
@@ -710,8 +701,6 @@ export function ShopProductCard({
   isRecentlyAdded,
   onAddToCart,
 }: ShopProductCardProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   const handlePredecode = () => {
     if (typeof window === "undefined") return;
     const img = new window.Image();
@@ -776,11 +765,7 @@ export function ShopProductCard({
             {isRecentlyAdded ? (
               <motion.span
                 key="added"
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.8 }
-                }
+                initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ duration: 0.18 }}
@@ -792,11 +777,7 @@ export function ShopProductCard({
             ) : (
               <motion.span
                 key="add"
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.85 }
-                }
+                initial={{ opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ duration: 0.16 }}

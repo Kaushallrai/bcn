@@ -60,40 +60,37 @@ export function BirdExplorerClient() {
 
   const filterMenuRef = useRef<HTMLDivElement>(null);
 
-  // Orchestrated GSAP entrance choreography (respects prefers-reduced-motion)
+  // Orchestrated GSAP entrance choreography
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from("[data-birds-animate='header']", {
-          y: -14,
-          opacity: 0,
-          duration: 0.65,
-          clearProps: "transform,opacity",
-        })
-          .from(
-            "[data-birds-animate='metrics']",
-            {
-              x: 20,
-              opacity: 0,
-              duration: 0.7,
-              clearProps: "transform,opacity",
-            },
-            0.16
-          )
-          .from(
-            "[data-birds-animate='controls']",
-            {
-              y: 14,
-              opacity: 0,
-              duration: 0.6,
-              stagger: 0.08,
-              clearProps: "transform,opacity",
-            },
-            0.22
-          );
-      });
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from("[data-birds-animate='header']", {
+        y: -14,
+        opacity: 0,
+        duration: 0.65,
+        clearProps: "transform,opacity",
+      })
+        .from(
+          "[data-birds-animate='metrics']",
+          {
+            x: 20,
+            opacity: 0,
+            duration: 0.7,
+            clearProps: "transform,opacity",
+          },
+          0.16
+        )
+        .from(
+          "[data-birds-animate='controls']",
+          {
+            y: 14,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.08,
+            clearProps: "transform,opacity",
+          },
+          0.22
+        );
     },
     { scope: pageRef }
   );
@@ -206,7 +203,7 @@ export function BirdExplorerClient() {
   return (
     <main
       ref={pageRef}
-      className="relative flex min-h-svh md:h-svh w-full flex-col bg-gradient-to-br from-[#FCF9F4] via-[#F5EFE6] to-[#E6F2F6] text-[#171A1C] pt-[74px] lg:pt-[84px] md:overflow-hidden"
+      className="relative flex min-h-svh md:h-svh w-full flex-col bg-gradient-to-br from-[#FCF9F4] via-[#F5EFE6] to-[#E6F2F6] text-[#171A1C] pt-[104px] sm:pt-[112px] lg:pt-[120px] md:overflow-hidden"
     >
       {/* Bright Painterly Himalayan Sunrise & Sky Ambient Gradient Washes */}
       <div

@@ -81,143 +81,134 @@ export function NewsPageClient() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-        tl.from("[data-news-utility]", {
-          y: -10,
-          opacity: 0,
-          duration: 0.55,
-          clearProps: "transform,opacity",
-        })
-          .from(
-            "[data-news-rule]",
-            {
-              scaleX: 0,
-              transformOrigin: "center center",
-              duration: 0.85,
-              stagger: 0.08,
-              ease: "power3.inOut",
-              clearProps: "transform",
-            },
-            0.05
-          )
-          .from(
-            "[data-news-word]",
-            {
-              yPercent: 108,
-              duration: 0.9,
-              stagger: 0.09,
-              ease: "power4.out",
-              clearProps: "transform",
-            },
-            0.14
-          )
-          .from(
-            "[data-news-col-head]",
-            {
-              y: 12,
-              opacity: 0,
-              duration: 0.55,
-              stagger: 0.07,
-              clearProps: "transform,opacity",
-            },
-            0.34
-          )
-          .from(
-            "[data-news-lead-frame]",
-            {
-              clipPath: "inset(8% 0% 0% 0%)",
-              opacity: 0,
-              duration: 0.9,
-              ease: "power3.out",
-              clearProps: "clipPath,opacity",
-            },
-            0.38
-          )
-          .from(
-            "[data-news-lead-img]",
-            {
-              scale: 1.08,
-              duration: 1.15,
-              ease: "power2.out",
-              clearProps: "transform",
-            },
-            0.38
-          )
-          .from(
-            "[data-news-above-fold]",
-            {
-              y: 22,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.08,
-              clearProps: "transform,opacity",
-            },
-            0.42
-          );
-
-        // Scroll-triggered reveals for lower newspaper stories
-        const scrollItems = gsap.utils.toArray<HTMLElement>(
-          "[data-news-scroll-item]"
-        );
-        scrollItems.forEach((item) => {
-          gsap.from(item, {
-            y: 26,
+      tl.from("[data-news-utility]", {
+        y: -10,
+        opacity: 0,
+        duration: 0.55,
+        clearProps: "transform,opacity",
+      })
+        .from(
+          "[data-news-rule]",
+          {
+            scaleX: 0,
+            transformOrigin: "center center",
+            duration: 0.85,
+            stagger: 0.08,
+            ease: "power3.inOut",
+            clearProps: "transform",
+          },
+          0.05
+        )
+        .from(
+          "[data-news-word]",
+          {
+            yPercent: 108,
+            duration: 0.9,
+            stagger: 0.09,
+            ease: "power4.out",
+            clearProps: "transform",
+          },
+          0.14
+        )
+        .from(
+          "[data-news-col-head]",
+          {
+            y: 12,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.07,
+            clearProps: "transform,opacity",
+          },
+          0.34
+        )
+        .from(
+          "[data-news-lead-frame]",
+          {
+            clipPath: "inset(8% 0% 0% 0%)",
+            opacity: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "clipPath,opacity",
+          },
+          0.38
+        )
+        .from(
+          "[data-news-lead-img]",
+          {
+            scale: 1.08,
+            duration: 1.15,
+            ease: "power2.out",
+            clearProps: "transform",
+          },
+          0.38
+        )
+        .from(
+          "[data-news-above-fold]",
+          {
+            y: 22,
             opacity: 0,
             duration: 0.72,
-            ease: "power3.out",
+            stagger: 0.08,
             clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: item,
-              start: "top 88%",
-              once: true,
-            },
-          });
-        });
+          },
+          0.42
+        );
 
-        // Ticker strip rule & entrance
-        gsap.from("[data-news-ticker-band]", {
-          y: 18,
+      // Scroll-triggered reveals for lower newspaper stories
+      const scrollItems = gsap.utils.toArray<HTMLElement>(
+        "[data-news-scroll-item]"
+      );
+      scrollItems.forEach((item) => {
+        gsap.from(item, {
+          y: 26,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.72,
           ease: "power3.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
-            trigger: "[data-news-ticker-band]",
-            start: "top 92%",
+            trigger: item,
+            start: "top 88%",
             once: true,
           },
         });
       });
 
-      // Subtle desktop-only scrub parallax on the lead visual photograph
-      mm.add(
-        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const leadParallax = containerRef.current?.querySelector(
-            "[data-news-parallax]"
-          );
-          if (leadParallax) {
-            gsap.fromTo(
-              leadParallax,
-              { yPercent: -4 },
-              {
-                yPercent: 4,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: "[data-news-lead-frame]",
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              }
-            );
-          }
-        }
+      // Ticker strip rule & entrance
+      gsap.from("[data-news-ticker-band]", {
+        y: 18,
+        opacity: 0,
+        duration: 0.65,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: "[data-news-ticker-band]",
+          start: "top 92%",
+          once: true,
+        },
+      });
+
+      // Subtle scrub parallax on the lead visual photograph
+      const leadParallax = containerRef.current?.querySelector(
+        "[data-news-parallax]"
       );
+      if (leadParallax) {
+        gsap.fromTo(
+          leadParallax,
+          { yPercent: -4 },
+          {
+            yPercent: 4,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "[data-news-lead-frame]",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+      }
     },
     { scope: containerRef }
   );

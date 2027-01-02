@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -87,12 +87,17 @@ export function MembershipApplicationDialog({
   onOpenChange,
   initialTierId,
 }: MembershipApplicationDialogProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   const [step, setStep] = useState<ApplicationStep>("about");
   const [direction, setDirection] = useState<1 | -1>(1);
 
-  const [tierId, setTierId] = useState<MembershipTierId>(initialTierId);
+  const [tierState, setTierState] = useState<{
+    source: MembershipTierId;
+    selected: MembershipTierId;
+  }>({ source: initialTierId, selected: initialTierId });
+  const tierId =
+    tierState.source === initialTierId ? tierState.selected : initialTierId;
+  const setTierId = (next: MembershipTierId) =>
+    setTierState({ source: initialTierId, selected: next });
   const [title, setTitle] = useState("");
   const [fullName, setFullName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
@@ -106,12 +111,6 @@ export function MembershipApplicationDialog({
   const [newsletterDelivery, setNewsletterDelivery] =
     useState<NewsletterDeliveryId>("email");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("qr");
-
-  useEffect(() => {
-    if (open) {
-      setTierId(initialTierId);
-    }
-  }, [open, initialTierId]);
 
   const activeTier =
     MEMBERSHIP_TIERS.find((t) => t.id === tierId) ?? MEMBERSHIP_TIERS[1];
@@ -161,10 +160,10 @@ export function MembershipApplicationDialog({
               <motion.form
                 key="about"
                 custom={direction}
-                variants={prefersReducedMotion ? undefined : SLIDE_VARIANTS}
-                initial={prefersReducedMotion ? undefined : "enter"}
+                variants={SLIDE_VARIANTS}
+                initial="enter"
                 animate="center"
-                exit={prefersReducedMotion ? undefined : "exit"}
+                exit="exit"
                 transition={{ duration: 0.22, ease: EASE_OUT_QUART }}
                 onSubmit={handleAboutContinue}
                 className="flex h-full flex-col justify-between"
@@ -352,10 +351,10 @@ export function MembershipApplicationDialog({
               <motion.form
                 key="reach"
                 custom={direction}
-                variants={prefersReducedMotion ? undefined : SLIDE_VARIANTS}
-                initial={prefersReducedMotion ? undefined : "enter"}
+                variants={SLIDE_VARIANTS}
+                initial="enter"
                 animate="center"
-                exit={prefersReducedMotion ? undefined : "exit"}
+                exit="exit"
                 transition={{ duration: 0.22, ease: EASE_OUT_QUART }}
                 onSubmit={handleSubmitApplication}
                 className="flex h-full flex-col justify-between"
@@ -558,78 +557,70 @@ export function MembershipApplicationDialog({
               <motion.div
                 key="confirmed"
                 custom={direction}
-                variants={prefersReducedMotion ? undefined : SLIDE_VARIANTS}
-                initial={prefersReducedMotion ? undefined : "enter"}
+                variants={SLIDE_VARIANTS}
+                initial="enter"
                 animate="center"
-                exit={prefersReducedMotion ? undefined : "exit"}
+                exit="exit"
                 transition={{ duration: 0.22, ease: EASE_OUT_QUART }}
                 className="flex h-full flex-col justify-between"
               >
                 <div className="flex flex-1 flex-col items-center justify-center text-center gap-5">
                   {/* Full-Dialog Celebration Burst */}
                   <div className="relative flex items-center justify-center">
-                    {!prefersReducedMotion && (
-                      <>
-                        <motion.span
-                          aria-hidden="true"
-                          initial={{ scale: 0.6, opacity: 0.7 }}
-                          animate={{ scale: 3.4, opacity: 0 }}
-                          transition={{ duration: 1.05, ease: EASE_OUT_QUART }}
-                          className="pointer-events-none absolute size-16 rounded-full border-2 border-forest/45"
-                        />
-                        <motion.span
-                          aria-hidden="true"
-                          initial={{ scale: 0.6, opacity: 0.65 }}
-                          animate={{ scale: 4.5, opacity: 0 }}
-                          transition={{
-                            duration: 1.25,
-                            delay: 0.12,
-                            ease: EASE_OUT_QUART,
-                          }}
-                          className="pointer-events-none absolute size-16 rounded-full border border-ochre/40"
-                        />
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ scale: 0.6, opacity: 0.7 }}
+                      animate={{ scale: 3.4, opacity: 0 }}
+                      transition={{ duration: 1.05, ease: EASE_OUT_QUART }}
+                      className="pointer-events-none absolute size-16 rounded-full border-2 border-forest/45"
+                    />
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ scale: 0.6, opacity: 0.65 }}
+                      animate={{ scale: 4.5, opacity: 0 }}
+                      transition={{
+                        duration: 1.25,
+                        delay: 0.12,
+                        ease: EASE_OUT_QUART,
+                      }}
+                      className="pointer-events-none absolute size-16 rounded-full border border-ochre/40"
+                    />
 
-                        {CELEBRATION_PARTICLES.map((p, idx) => (
-                          <motion.span
-                            key={idx}
-                            aria-hidden="true"
-                            initial={{
-                              x: 0,
-                              y: 0,
-                              scale: 0,
-                              opacity: 1,
-                              rotate: 0,
-                            }}
-                            animate={{
-                              x: p.x,
-                              y: p.y + 32,
-                              scale: [0, 1.35, 1, 0.7],
-                              opacity: [1, 1, 0.9, 0],
-                              rotate: p.rotate,
-                            }}
-                            transition={{
-                              duration: 1.35,
-                              delay: p.delay,
-                              ease: EASE_OUT_QUART,
-                            }}
-                            style={{
-                              width: p.w,
-                              height: p.h,
-                              backgroundColor: p.color,
-                              borderRadius: p.w === p.h ? "9999px" : "2px",
-                            }}
-                            className="pointer-events-none absolute z-20"
-                          />
-                        ))}
-                      </>
-                    )}
+                    {CELEBRATION_PARTICLES.map((p, idx) => (
+                      <motion.span
+                        key={idx}
+                        aria-hidden="true"
+                        initial={{
+                          x: 0,
+                          y: 0,
+                          scale: 0,
+                          opacity: 1,
+                          rotate: 0,
+                        }}
+                        animate={{
+                          x: p.x,
+                          y: p.y + 32,
+                          scale: [0, 1.35, 1, 0.7],
+                          opacity: [1, 1, 0.9, 0],
+                          rotate: p.rotate,
+                        }}
+                        transition={{
+                          duration: 1.35,
+                          delay: p.delay,
+                          ease: EASE_OUT_QUART,
+                        }}
+                        style={{
+                          width: p.w,
+                          height: p.h,
+                          backgroundColor: p.color,
+                          borderRadius: p.w === p.h ? "9999px" : "2px",
+                        }}
+                        className="pointer-events-none absolute z-20"
+                      />
+                    ))}
 
                     <motion.div
-                      initial={
-                        prefersReducedMotion
-                          ? undefined
-                          : { scale: 0.4, opacity: 0 }
-                      }
+                      initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{
                         type: "spring",

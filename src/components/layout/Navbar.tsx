@@ -65,32 +65,34 @@ export function Navbar({
       document.querySelectorAll<HTMLElement>("[data-nav-theme]")
     );
     let rafId: number | null = null;
+    let lastScrolled: boolean | null = null;
+    let lastTone: "dark" | "light" | null | undefined = undefined;
 
     const evaluateNavState = () => {
       rafId = null;
-      setScrolled(window.scrollY > 48);
-
-      if (progressBarRef.current) {
-        const doc = document.documentElement;
-        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      const nextScrolled = window.scrollY > 48;
+      if (nextScrolled !== lastScrolled) {
+        lastScrolled = nextScrolled;
+        setScrolled(nextScrolled);
       }
 
       if (sections.length === 0) return;
       const probeY = 44;
       let matchedTheme: "dark" | "light" | null = null;
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
+      for (let i = 0; i < sections.length; i++) {
+        const rect = sections[i].getBoundingClientRect();
         if (rect.top <= probeY && rect.bottom > probeY) {
-          const theme = section.getAttribute("data-nav-theme");
+          const theme = sections[i].getAttribute("data-nav-theme");
           if (theme === "dark" || theme === "light") {
             matchedTheme = theme;
           }
           break;
         }
       }
-      setObservedTone(matchedTheme);
+      if (matchedTheme !== lastTone) {
+        lastTone = matchedTheme;
+        setObservedTone(matchedTheme);
+      }
     };
 
     const scheduleEvaluate = () => {

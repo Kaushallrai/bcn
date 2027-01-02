@@ -59,17 +59,13 @@ export function EditorialPageHero({
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-page-hero-fade]", {
-          y: 12,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.06,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
+      gsap.from("[data-page-hero-fade]", {
+        y: 12,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.06,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
       });
     },
     { scope: sectionRef }

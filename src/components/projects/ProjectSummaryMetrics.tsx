@@ -41,31 +41,19 @@ export function ProjectSummaryMetrics({
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.to(countRef.current, {
-          programme: programmeCount,
-          speciesRecovery: speciesRecoveryCount,
-          milestone: milestoneCount,
-          duration: 0.45,
-          ease: "power2.out",
-          onUpdate: () => {
-            setDisplayCounts({
-              programme: Math.round(countRef.current.programme),
-              speciesRecovery: Math.round(countRef.current.speciesRecovery),
-              milestone: Math.round(countRef.current.milestone),
-            });
-          },
-        });
-      });
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        countRef.current = {
-          programme: programmeCount,
-          speciesRecovery: speciesRecoveryCount,
-          milestone: milestoneCount,
-        };
-        setDisplayCounts(countRef.current);
+      gsap.to(countRef.current, {
+        programme: programmeCount,
+        speciesRecovery: speciesRecoveryCount,
+        milestone: milestoneCount,
+        duration: 0.45,
+        ease: "power2.out",
+        onUpdate: () => {
+          setDisplayCounts({
+            programme: Math.round(countRef.current.programme),
+            speciesRecovery: Math.round(countRef.current.speciesRecovery),
+            milestone: Math.round(countRef.current.milestone),
+          });
+        },
       });
     },
     {

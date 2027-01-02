@@ -60,16 +60,13 @@ export function ProjectListView({
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-project-row]", {
-          y: 16,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.045,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
+      gsap.from("[data-project-row]", {
+        y: 16,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.045,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
       });
     },
     { scope: listContainerRef, dependencies: [filterSignature] }

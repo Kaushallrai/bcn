@@ -168,14 +168,11 @@ export function ProjectNepalMap({
   // Subtle initial map entrance (keeps map immediately visible for fast LCP)
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-nepal-map-stage]", {
-          scale: 0.985,
-          duration: 0.35,
-          ease: "power2.out",
-          clearProps: "transform",
-        });
+      gsap.from("[data-nepal-map-stage]", {
+        scale: 0.985,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "transform",
       });
     },
     { scope: containerRef }
@@ -184,19 +181,16 @@ export function ProjectNepalMap({
   // Staggered marker transition when timeline or filters change
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          "[data-map-marker]",
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: 0.38,
-            stagger: Math.min(0.04, 0.45 / Math.max(projects.length, 1)),
-            ease: "power2.out",
-          }
-        );
-      });
+      gsap.fromTo(
+        "[data-map-marker]",
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 0.38,
+          stagger: Math.min(0.04, 0.45 / Math.max(projects.length, 1)),
+          ease: "power2.out",
+        }
+      );
     },
     { scope: containerRef, dependencies: [selectionLabel, projects.length] }
   );

@@ -19,36 +19,32 @@ export function ContactPageClient() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
+      gsap.from("[data-contact-strip]", {
+        y: 18,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: "[data-contact-strip-wrap]",
+          start: "top 90%",
+          once: true,
+        },
+      });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-contact-strip]", {
-          y: 18,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: "[data-contact-strip-wrap]",
-            start: "top 90%",
-            once: true,
-          },
-        });
-
-        gsap.from("[data-contact-reveal]", {
-          y: 26,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: "[data-contact-main]",
-            start: "top 84%",
-            once: true,
-          },
-        });
+      gsap.from("[data-contact-reveal]", {
+        y: 26,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: "[data-contact-main]",
+          start: "top 84%",
+          once: true,
+        },
       });
     },
     { scope: containerRef }
@@ -84,17 +80,17 @@ export function ContactPageClient() {
       <section
         data-contact-strip-wrap
         aria-label="Direct contact details"
-        className="bg-parchment-deep text-ink border-b border-border"
+        className="bg-parchment-deep text-ink border-b border-border overflow-x-clip"
       >
-        <div className="mx-auto max-w-[1360px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-border">
+        <div className="mx-auto max-w-[1360px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-border">
           <div
             data-contact-strip
-            className="flex items-center gap-4 px-6 sm:px-8 py-6 sm:py-7"
+            className="min-w-0 bg-parchment-deep flex items-center gap-4 px-5 sm:px-7 py-6 sm:py-7"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
               <MapPin className="size-4.5 stroke-[1.75]" aria-hidden="true" />
             </span>
-            <div className="text-sm leading-snug">
+            <div className="min-w-0 [overflow-wrap:anywhere] text-sm leading-snug">
               <p className="font-medium text-ink">
                 {BCN_ORGANIZATION.address.street}
               </p>
@@ -106,12 +102,12 @@ export function ContactPageClient() {
 
           <div
             data-contact-strip
-            className="flex items-center gap-4 px-6 sm:px-8 py-6 sm:py-7"
+            className="min-w-0 bg-parchment-deep flex items-center gap-4 px-5 sm:px-7 py-6 sm:py-7"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
               <Phone className="size-4.5 stroke-[1.75]" aria-hidden="true" />
             </span>
-            <div className="max-md:min-w-0 max-md:[overflow-wrap:anywhere] text-sm leading-snug space-y-0.5">
+            <div className="min-w-0 [overflow-wrap:anywhere] text-sm leading-snug space-y-0.5">
               {BCN_ORGANIZATION.phones.map((phone) => (
                 <a
                   key={phone.display}
@@ -126,12 +122,12 @@ export function ContactPageClient() {
 
           <div
             data-contact-strip
-            className="flex items-center gap-4 px-6 sm:px-8 py-6 sm:py-7"
+            className="min-w-0 bg-parchment-deep flex items-center gap-4 px-5 sm:px-7 py-6 sm:py-7"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
               <Printer className="size-4.5 stroke-[1.75]" aria-hidden="true" />
             </span>
-            <div className="text-sm leading-snug">
+            <div className="min-w-0 [overflow-wrap:anywhere] text-sm leading-snug">
               <p className="font-medium text-ink">{BCN_ORGANIZATION.fax}</p>
               <p className="text-mist">Fax · Kathmandu</p>
             </div>
@@ -139,12 +135,12 @@ export function ContactPageClient() {
 
           <div
             data-contact-strip
-            className="flex items-center gap-4 px-6 sm:px-8 py-6 sm:py-7"
+            className="min-w-0 bg-parchment-deep flex items-center gap-4 px-5 sm:px-7 py-6 sm:py-7"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
               <Mail className="size-4.5 stroke-[1.75]" aria-hidden="true" />
             </span>
-            <div className="max-md:min-w-0 max-md:[overflow-wrap:anywhere] text-sm leading-snug space-y-0.5">
+            <div className="min-w-0 [overflow-wrap:anywhere] text-sm leading-snug space-y-0.5">
               <a
                 href={`mailto:${BCN_ORGANIZATION.emails.general}`}
                 className="block font-medium text-forest hover:underline underline-offset-4"

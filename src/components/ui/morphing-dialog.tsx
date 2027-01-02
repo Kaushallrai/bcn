@@ -15,7 +15,6 @@ import {
   AnimatePresence,
   MotionConfig,
   usePresence,
-  useReducedMotion,
   type Transition,
   type Variant,
 } from "motion/react";
@@ -251,7 +250,6 @@ function MorphingDialogContent({
   });
 
   const [isPresent, safeToRemove] = usePresence();
-  const reduceMotion = useReducedMotion();
   const runningRef = useRef<Animation[]>([]);
 
   useLayoutEffect(() => {
@@ -267,7 +265,7 @@ function MorphingDialogContent({
     if (isPresent) {
       cancelRunning();
 
-      if (reduceMotion || !trigger) {
+      if (!trigger) {
         runningRef.current = [
           panel.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 180,
@@ -318,7 +316,7 @@ function MorphingDialogContent({
 
     const done = () => safeToRemove?.();
 
-    if (reduceMotion || !trigger) {
+    if (!trigger) {
       const fade = panel.animate(
         [{ opacity: currentOpacity }, { opacity: 0 }],
         { duration: 150, easing: "ease-out", fill: "forwards" }

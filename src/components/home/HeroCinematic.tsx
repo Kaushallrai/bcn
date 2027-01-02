@@ -40,25 +40,41 @@ export function HeroCinematic() {
     const el = stickyPartnersRef.current;
     if (!el) return;
     let rafId: number | null = null;
+    let reelEl: HTMLElement | null = document.querySelector<HTMLElement>(".reel");
+    let paperEl: HTMLElement | null = document.querySelector<HTMLElement>(".reel .paper");
+    let lastVisible: boolean | null = null;
+    let lastOnLight: boolean | null = null;
 
     const update = () => {
       rafId = null;
-      const reel = document.querySelector<HTMLElement>(".reel");
-      if (!reel) return;
-      const rect = reel.getBoundingClientRect();
+      if (!reelEl || !reelEl.isConnected) {
+        reelEl = document.querySelector<HTMLElement>(".reel");
+      }
+      if (!reelEl) return;
+      const rect = reelEl.getBoundingClientRect();
       // Keep sticky logos visible only while the StoryDirector reel fills the bottom viewport
       // (fades out before "Across Nepal, people are..." enters)
       const visible = rect.bottom > window.innerHeight * 0.98;
-      el.style.opacity = visible ? "1" : "0";
-      el.style.pointerEvents = visible ? "auto" : "none";
+      if (visible !== lastVisible) {
+        lastVisible = visible;
+        el.style.opacity = visible ? "1" : "0";
+        el.style.pointerEvents = visible ? "auto" : "none";
+      }
+
+      if (!visible) return;
 
       // Switch sticky logos to black when the white `.paper` hope section is visible
-      const paper = document.querySelector<HTMLElement>(".reel .paper");
-      const paperOpacity = paper
-        ? Number.parseFloat(getComputedStyle(paper).opacity || "0")
+      if (!paperEl || !paperEl.isConnected) {
+        paperEl = document.querySelector<HTMLElement>(".reel .paper");
+      }
+      const paperOpacity = paperEl
+        ? Number.parseFloat(paperEl.style.opacity || getComputedStyle(paperEl).opacity || "0")
         : 0;
       const onLight = paperOpacity > 0.5;
-      el.style.filter = onLight ? "brightness(0)" : "none";
+      if (onLight !== lastOnLight) {
+        lastOnLight = onLight;
+        el.style.filter = onLight ? "brightness(0)" : "none";
+      }
     };
 
     const schedule = () => {
@@ -78,148 +94,138 @@ export function HeroCinematic() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
+      const waitingForPreloader = isPreloaderActive();
+      const tl = gsap.timeline({
+        paused: waitingForPreloader,
+        defaults: { ease: "power4.out" },
+      });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const waitingForPreloader = isPreloaderActive();
-        const tl = gsap.timeline({
-          paused: waitingForPreloader,
-          defaults: { ease: "power4.out" },
-        });
+      if (waitingForPreloader) {
+        // Gentle depth momentum as the center bird zooms into the hero photo
+        tl.fromTo(
+          [bgLayerRef.current, fgLayerRef.current],
+          { scale: 1.08 },
+          { scale: 1, duration: 1.35, ease: "power3.out" },
+          0,
+        );
+      } else {
+        tl.fromTo(
+          curtainRef.current,
+          { opacity: 0.72 },
+          { opacity: 0, duration: 1.35, ease: "power2.out" },
+          0,
+        );
+      }
 
-        if (waitingForPreloader) {
-          // Gentle depth momentum as the center bird zooms into the hero photo
-          tl.fromTo(
-            [bgLayerRef.current, fgLayerRef.current],
-            { scale: 1.08 },
-            { scale: 1, duration: 1.35, ease: "power3.out" },
-            0,
-          );
-        } else {
-          tl.fromTo(
-            curtainRef.current,
-            { opacity: 0.72 },
-            { opacity: 0, duration: 1.35, ease: "power2.out" },
-            0,
-          );
-        }
-
-        tl.from(
-          "[data-hero-eyebrow]",
+      tl.from(
+        "[data-hero-eyebrow]",
+        {
+          y: 16,
+          opacity: 0,
+          duration: 1.0,
+          ease: "power3.out",
+        },
+        waitingForPreloader ? 0.15 : 0.2,
+      )
+        .from(
+          "[data-hero-line]",
           {
-            y: 16,
+            yPercent: 108,
             opacity: 0,
-            duration: 1.0,
+            duration: 1.2,
+            stagger: 0.14,
+            ease: "power4.out",
+          },
+          waitingForPreloader ? 0.25 : 0.3,
+        )
+        .from(
+          "[data-hero-hud]",
+          {
+            y: 20,
+            opacity: 0,
+            duration: 0.9,
+            stagger: 0.1,
             ease: "power3.out",
           },
-          waitingForPreloader ? 0.15 : 0.2,
-        )
-          .from(
-            "[data-hero-line]",
-            {
-              yPercent: 108,
-              opacity: 0,
-              duration: 1.2,
-              stagger: 0.14,
-              ease: "power4.out",
-            },
-            waitingForPreloader ? 0.25 : 0.3,
-          )
-          .from(
-            "[data-hero-hud]",
-            {
-              y: 20,
-              opacity: 0,
-              duration: 0.9,
-              stagger: 0.1,
-              ease: "power3.out",
-            },
-            waitingForPreloader ? 0.55 : 0.7,
-          );
+          waitingForPreloader ? 0.55 : 0.7,
+        );
 
-        let fallbackTimer: number | undefined;
-        const onPreloaderReveal = () => {
-          tl.play();
-          if (fallbackTimer !== undefined) {
-            window.clearTimeout(fallbackTimer);
-          }
-        };
-
-        if (waitingForPreloader) {
-          window.addEventListener(PRELOADER_REVEAL_EVENT, onPreloaderReveal, {
-            once: true,
-          });
-          fallbackTimer = window.setTimeout(onPreloaderReveal, 3800);
+      let fallbackTimer: number | undefined;
+      const onPreloaderReveal = () => {
+        tl.play();
+        if (fallbackTimer !== undefined) {
+          window.clearTimeout(fallbackTimer);
         }
+      };
 
-        // Scroll-linked multi-plane parallax (photo drifts deeper while title stays lifted)
-        gsap.to([bgLayerRef.current, fgLayerRef.current], {
-          yPercent: 10,
+      if (waitingForPreloader) {
+        window.addEventListener(PRELOADER_REVEAL_EVENT, onPreloaderReveal, {
+          once: true,
+        });
+        fallbackTimer = window.setTimeout(onPreloaderReveal, 3800);
+      }
+
+      // Scroll-linked multi-plane parallax (photo drifts deeper while title stays lifted)
+      gsap.to([bgLayerRef.current, fgLayerRef.current], {
+        yPercent: 10,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+        },
+      });
+
+      gsap.to(
+        [solidTitleRef.current, invertedTitleRef.current, "[data-controls]"],
+        {
+          yPercent: -6,
+          opacity: 0.15,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 1,
+            scrub: 0.9,
           },
+        },
+      );
+
+      // Subtle pointer camera drift — typography stays anchored while Danphe glides
+      let cleanupPointer: (() => void) | undefined;
+      if (window.matchMedia("(pointer: fine)").matches) {
+        const photoTargets = [bgLayerRef.current, fgLayerRef.current];
+        const movePhotoX = gsap.quickTo(photoTargets, "x", {
+          duration: 1.0,
+          ease: "power3.out",
+        });
+        const movePhotoY = gsap.quickTo(photoTargets, "y", {
+          duration: 1.0,
+          ease: "power3.out",
         });
 
-        gsap.to(
-          [solidTitleRef.current, invertedTitleRef.current, "[data-controls]"],
-          {
-            yPercent: -6,
-            opacity: 0.15,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.9,
-            },
-          },
-        );
-
-        // Subtle pointer camera drift — typography stays anchored while Danphe glides
-        if (window.matchMedia("(pointer: fine)").matches) {
-          const photoTargets = [bgLayerRef.current, fgLayerRef.current];
-          const movePhotoX = gsap.quickTo(photoTargets, "x", {
-            duration: 1.0,
-            ease: "power3.out",
-          });
-          const movePhotoY = gsap.quickTo(photoTargets, "y", {
-            duration: 1.0,
-            ease: "power3.out",
-          });
-
-          const onPointerMove = (e: PointerEvent) => {
-            const dx = (e.clientX / window.innerWidth - 0.5) * -14;
-            const dy = (e.clientY / window.innerHeight - 0.5) * -8;
-            movePhotoX(dx);
-            movePhotoY(dy);
-          };
-
-          const sectionEl = sectionRef.current;
-          sectionEl?.addEventListener("pointermove", onPointerMove);
-
-          return () => {
-            sectionEl?.removeEventListener("pointermove", onPointerMove);
-            window.removeEventListener(
-              PRELOADER_REVEAL_EVENT,
-              onPreloaderReveal,
-            );
-            if (fallbackTimer !== undefined) {
-              window.clearTimeout(fallbackTimer);
-            }
-          };
-        }
-
-        return () => {
-          window.removeEventListener(PRELOADER_REVEAL_EVENT, onPreloaderReveal);
-          if (fallbackTimer !== undefined) {
-            window.clearTimeout(fallbackTimer);
-          }
+        const onPointerMove = (e: PointerEvent) => {
+          const dx = (e.clientX / window.innerWidth - 0.5) * -14;
+          const dy = (e.clientY / window.innerHeight - 0.5) * -8;
+          movePhotoX(dx);
+          movePhotoY(dy);
         };
-      });
+
+        const sectionEl = sectionRef.current;
+        sectionEl?.addEventListener("pointermove", onPointerMove);
+        cleanupPointer = () => {
+          sectionEl?.removeEventListener("pointermove", onPointerMove);
+        };
+      }
+
+      return () => {
+        cleanupPointer?.();
+        window.removeEventListener(PRELOADER_REVEAL_EVENT, onPreloaderReveal);
+        if (fallbackTimer !== undefined) {
+          window.clearTimeout(fallbackTimer);
+        }
+      };
     },
     { scope: sectionRef },
   );
@@ -242,7 +248,7 @@ export function HeroCinematic() {
           alt="Himalayan Monal (Danphe) perched on a mossy alpine ridge before sunlit Himalayan peaks in Nepal"
           fill
           priority
-          quality={94}
+          quality={85}
           sizes="100vw"
           className="object-cover object-[70%_center] md:object-[54%_center]"
         />
@@ -302,7 +308,7 @@ export function HeroCinematic() {
           alt=""
           fill
           priority
-          quality={95}
+          quality={85}
           sizes="100vw"
           className="object-cover object-[70%_center] md:object-[54%_center]"
         />
@@ -344,11 +350,11 @@ export function HeroCinematic() {
       {/* LAYER 5 (z-40): Clean, High-Contrast Documentary Bottom Bar */}
       <div
         data-controls
-        className="absolute inset-x-0 bottom-0 z-40 mx-auto max-w-[1440px] px-6 sm:px-8 xl:px-12 pb-6 sm:pb-20 lg:pb-24"
+        className="absolute inset-x-0 bottom-0 z-40 mx-auto max-w-[1440px] px-5 sm:px-8 xl:px-12 pb-6 sm:pb-12 lg:pb-20 xl:pb-24"
       >
-        <div className="grid grid-cols-1 md:grid-cols-[1.2fr_auto_1fr] items-end gap-7 md:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_auto_1fr] items-end gap-5 sm:gap-6 lg:gap-5 xl:gap-8">
           {/* Bottom Left: Partner Identity + Merged Neighbourhood Bird Count & Conservation Description */}
-          <div data-hero-hud className="max-w-sm space-y-2">
+          <div data-hero-hud className="max-w-md lg:max-w-sm space-y-2">
             <p className="relative text-[10px] sm:text-[13px] font-semibold uppercase tracking-[0.18em] [word-spacing:0.22em] text-white/80">
               <span
                 className="hidden sm:block absolute -left-7 top-1/2 -translate-y-1/2 h-px w-5 bg-white/60"
@@ -356,7 +362,7 @@ export function HeroCinematic() {
               />
               <span>BirdLife International Partner in Nepal</span>
             </p>
-            <p className="text-sm sm:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+            <p className="text-sm sm:text-[16px] xl:text-[17px] leading-relaxed [word-spacing:0.16em] text-white font-normal [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
               Join Nepal’s neighbourhood bird count. Help us learn which birds
               live alongside you.
             </p>
@@ -365,18 +371,18 @@ export function HeroCinematic() {
           {/* Bottom Centre: Equal-Width Ghost Rounded Button + Link with Arrow Icon */}
           <div
             data-hero-hud
-            className="flex flex-wrap items-center justify-start md:justify-center gap-1 sm:gap-5"
+            className="flex flex-wrap items-center justify-start lg:justify-center gap-2 sm:gap-4 xl:gap-5"
           >
             <Link
               href="/news/chhimeki-chara-neighbourhood-bird-count-nepal"
-              className="inline-flex min-w-[205px] items-center justify-center rounded-full border border-white/75 bg-transparent px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white hover:border-white hover:text-canopy"
+              className="inline-flex min-w-[175px] xl:min-w-[205px] items-center justify-center rounded-full border border-white/75 bg-transparent px-6 xl:px-7 py-3 xl:py-3.5 text-xs font-semibold uppercase tracking-[0.16em] xl:tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white hover:border-white hover:text-canopy"
             >
               About the count
             </Link>
 
             <Link
               href="/birds"
-              className="group inline-flex min-w-[205px] items-center justify-center gap-2 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/92 hover:text-white transition-colors"
+              className="group inline-flex min-w-[175px] xl:min-w-[205px] items-center justify-center gap-2 py-3 xl:py-3.5 text-xs font-semibold uppercase tracking-[0.16em] xl:tracking-[0.18em] text-white/92 hover:text-white transition-colors"
             >
               <span className="relative">
                 Explore Nepal&apos;s Birds
@@ -387,7 +393,7 @@ export function HeroCinematic() {
           </div>
 
           {/* Spacer to preserve 3-column grid alignment while partner logos float sticky */}
-          <div className="hidden md:block" aria-hidden="true" />
+          <div className="hidden lg:block" aria-hidden="true" />
         </div>
       </div>
 
@@ -402,10 +408,10 @@ export function HeroCinematic() {
       <div
         ref={stickyPartnersRef}
         aria-label="Conservation Partners"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 hidden md:block transition-[opacity,filter] duration-500 ease-out"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 hidden lg:block transition-[opacity,filter] duration-500 ease-out"
       >
-        <div className="mx-auto max-w-[1440px] px-6 sm:px-8 xl:px-12 pb-6 sm:pb-20 lg:pb-24 flex justify-end">
-          <div className="flex items-center gap-8 pointer-events-auto">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 xl:px-12 pb-6 sm:pb-12 lg:pb-20 xl:pb-24 flex justify-end">
+          <div className="flex items-center gap-5 xl:gap-8 pointer-events-auto">
             {PARTNER_LOGOS.map((partner) => (
               <Image
                 key={partner.name}

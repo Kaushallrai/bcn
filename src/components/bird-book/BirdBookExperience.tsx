@@ -111,15 +111,12 @@ export function BirdBookExperience() {
   // Single unified, GPU-composited entrance (all elements settle together as one frame)
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-bird-stage]", {
-          scale: 0.97,
-          opacity: 0,
-          duration: 0.6,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
+      gsap.from("[data-bird-stage]", {
+        scale: 0.97,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
       });
     },
     { scope: sectionRef }
@@ -234,14 +231,11 @@ export function BirdBookExperience() {
       setIsMapOpen(false);
       clearFlipTimers();
 
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const isDesktop =
         typeof window !== "undefined" &&
         window.matchMedia("(min-width: 1024px)").matches;
 
-      if (prefersReduced || !isDesktop) {
+      if (!isDesktop) {
         flipQueueRef.current = [];
         currentIndexRef.current = targetIndex;
         flipStateRef.current = null;
@@ -424,7 +418,7 @@ export function BirdBookExperience() {
       data-lenis-prevent
       data-nav-theme="light"
       aria-label="Birds of Nepal Illustrated Monograph"
-      className="relative min-h-svh lg:h-svh w-full overflow-x-hidden lg:overflow-hidden pt-[78px] pb-20 lg:pb-6 px-3 sm:px-5 lg:px-7 flex flex-col"
+      className="relative min-h-svh lg:h-svh w-full overflow-x-hidden lg:overflow-hidden pt-[104px] sm:pt-[112px] lg:pt-[120px] pb-20 lg:pb-6 px-3 sm:px-5 lg:px-7 flex flex-col"
       style={{
         backgroundColor: "#E8E2D6",
         backgroundImage:
@@ -437,11 +431,11 @@ export function BirdBookExperience() {
         className="mx-auto w-full max-w-[1444px] flex-1 min-h-0 flex flex-col"
       >
       {/* EDITORIAL HEADER ABOVE THE BOOK & LIST (no border line) */}
-      <header className="relative z-30 w-full flex items-end justify-between gap-6 xl:gap-8 pb-3 shrink-0">
+      <header className="relative z-30 w-full flex items-center justify-between gap-2 sm:gap-6 xl:gap-8 pb-4 sm:pb-5 shrink-0">
         {/* Left: Monograph Heading + Folio aligned above the Book */}
-        <div className="flex-1 min-w-0 max-w-[1140px] flex items-end justify-between gap-4">
-          <div className="flex items-baseline gap-3 min-w-0">
-            <h2 className="font-display text-[22px] sm:text-[26px] font-medium uppercase leading-none tracking-[0.04em] text-ink truncate">
+        <div className="flex-1 min-w-0 max-w-[1140px] flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-baseline gap-2 sm:gap-3 min-w-0">
+            <h2 className="font-display text-[17px] min-[375px]:text-[20px] sm:text-[26px] font-medium uppercase leading-none tracking-[0.03em] sm:tracking-[0.04em] text-ink whitespace-nowrap">
               Birds of Nepal
             </h2>
             <span className="hidden sm:inline font-nepali text-[14px] text-ochre shrink-0">
@@ -451,23 +445,23 @@ export function BirdBookExperience() {
 
           <div
             key={activeBird.number}
-            className="flex items-baseline gap-2.5 shrink-0 animate-[sheet-overlay-in_240ms_ease-out]"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 animate-[sheet-overlay-in_240ms_ease-out]"
           >
-            <span className="hidden md:inline font-display italic text-[14.5px] text-ink/75 truncate max-w-[240px]">
+            <span className="hidden md:inline font-display italic text-[14.5px] leading-none text-ink/75 truncate max-w-[240px]">
               {activeBird.commonName}
             </span>
             <span
               aria-hidden="true"
               className="hidden md:inline-block h-2.5 w-px bg-ink/15"
             />
-            <span className="font-sans text-[10px] tracking-[0.18em] text-ink/60 tabular-nums">
-              {String(activeBird.number).padStart(2, "0")} / {TOTAL_BOOK_SPECIES}
+            <span className="font-sans text-[10px] leading-none tracking-[0.12em] sm:tracking-[0.18em] text-ink/60 tabular-nums whitespace-nowrap">
+              {String(activeBird.number).padStart(2, "0")}/{TOTAL_BOOK_SPECIES}
             </span>
           </div>
         </div>
 
         {/* Right: Minimal Arrow Controls + Architectural Index Button aligned above the Scrollable List */}
-        <div className="flex items-center justify-end gap-2 shrink-0 xl:w-[272px] pb-1">
+        <div className="flex items-center justify-end gap-2 shrink-0 xl:w-[272px]">
           <div className="hidden lg:flex items-center gap-1.5">
             <button
               type="button"

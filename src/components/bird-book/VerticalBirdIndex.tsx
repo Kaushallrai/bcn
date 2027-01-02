@@ -45,14 +45,6 @@ function VerticalBirdIndexInner({
       return;
     }
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) {
-      container.scrollTop = targetTop;
-      return;
-    }
-
     gsap.to(container, {
       scrollTop: targetTop,
       duration: fastSync ? 0.11 : 0.34,

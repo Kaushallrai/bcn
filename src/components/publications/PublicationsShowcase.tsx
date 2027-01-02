@@ -269,11 +269,31 @@ export function PublicationsShowcase() {
     [count]
   );
 
+  const rafIdRef = useRef<number>(0);
+
+  const scheduleCarouselRaf = useCallback(() => {
+    if (rafIdRef.current !== 0) return;
+    const tick = () => {
+      const diff = targetOffsetRef.current - currentOffsetRef.current;
+      if (Math.abs(diff) > 0.0004) {
+        currentOffsetRef.current += diff * 0.095;
+        applyBookTransforms(currentOffsetRef.current);
+        rafIdRef.current = window.requestAnimationFrame(tick);
+      } else {
+        currentOffsetRef.current = targetOffsetRef.current;
+        applyBookTransforms(currentOffsetRef.current);
+        rafIdRef.current = 0;
+      }
+    };
+    rafIdRef.current = window.requestAnimationFrame(tick);
+  }, [applyBookTransforms]);
+
   const jumpToPublication = useCallback(
     (pubIndex: number) => {
       targetOffsetRef.current = Math.max(0, Math.min(count - 1, pubIndex));
+      scheduleCarouselRaf();
     },
-    [count]
+    [count, scheduleCarouselRaf]
   );
 
   useEffect(() => {
@@ -308,65 +328,54 @@ export function PublicationsShowcase() {
     };
   }, [isDesktop, isNewsletters]);
 
-  // Orchestrated GSAP entrance for masthead + visible ascending books (respects prefers-reduced-motion)
+  // Orchestrated GSAP entrance for masthead + visible ascending books
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-        tl.from("[data-pub-reveal]", {
-          y: 18,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.07,
-          clearProps: "transform,opacity",
-        });
-
-        // Animate only the initially visible books in clean left-to-right staircase order (slots 0..4)
-        const visibleEntranceOrder = [3, 2, 1, 0, count - 1]
-          .map((idx) =>
-            bookElsRef.current[idx]?.querySelector("[data-pub-book-enter]")
-          )
-          .filter((el): el is Element => Boolean(el));
-
-        if (visibleEntranceOrder.length > 0) {
-          tl.from(
-            visibleEntranceOrder,
-            {
-              y: 96,
-              opacity: 0,
-              duration: 0.88,
-              stagger: 0.075,
-              ease: "power4.out",
-              clearProps: "transform,opacity",
-            },
-            0.14
-          );
-        }
+      tl.from("[data-pub-reveal]", {
+        y: 18,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.07,
+        clearProps: "transform,opacity",
       });
+
+      // Animate only the initially visible books in clean left-to-right staircase order (slots 0..4)
+      const visibleEntranceOrder = [3, 2, 1, 0, count - 1]
+        .map((idx) =>
+          bookElsRef.current[idx]?.querySelector("[data-pub-book-enter]")
+        )
+        .filter((el): el is Element => Boolean(el));
+
+      if (visibleEntranceOrder.length > 0) {
+        tl.from(
+          visibleEntranceOrder,
+          {
+            y: 96,
+            opacity: 0,
+            duration: 0.88,
+            stagger: 0.075,
+            ease: "power4.out",
+            clearProps: "transform,opacity",
+          },
+          0.14
+        );
+      }
     },
     { scope: containerRef }
   );
 
-  // Zero-rerender 60/120fps GPU transform loop
+  // On-demand GPU transform loop (0% idle CPU when settled)
   useEffect(() => {
     if (!isDesktop || isNewsletters) return;
-    let rafId = 0;
-
     applyBookTransforms(currentOffsetRef.current);
-
-    const tick = () => {
-      const diff = targetOffsetRef.current - currentOffsetRef.current;
-      if (Math.abs(diff) > 0.0002) {
-        currentOffsetRef.current += diff * 0.095;
-        applyBookTransforms(currentOffsetRef.current);
+    return () => {
+      if (rafIdRef.current !== 0) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = 0;
       }
-      rafId = window.requestAnimationFrame(tick);
     };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
   }, [isDesktop, isNewsletters, applyBookTransforms]);
 
   // Wheel scroll: scrolling DOWN (deltaY > 0) glides books LEFT -> RIGHT while growing in scale
@@ -401,11 +410,12 @@ export function PublicationsShowcase() {
         0,
         Math.min(count - 1, targetOffsetRef.current + normalized / 380)
       );
+      scheduleCarouselRaf();
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [isDesktop, isNewsletters, count]);
+  }, [isDesktop, isNewsletters, count, scheduleCarouselRaf]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -420,15 +430,17 @@ export function PublicationsShowcase() {
       if (event.key === "ArrowRight") {
         event.preventDefault();
         targetOffsetRef.current = Math.min(count - 1, targetOffsetRef.current + 1);
+        scheduleCarouselRaf();
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         targetOffsetRef.current = Math.max(0, targetOffsetRef.current - 1);
+        scheduleCarouselRaf();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isDesktop, isIndexOpen, isNewsletters, count]);
+  }, [isDesktop, isIndexOpen, isNewsletters, count, scheduleCarouselRaf]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -451,6 +463,7 @@ export function PublicationsShowcase() {
       0,
       Math.min(count - 1, dragStartOffsetRef.current + dx / 240)
     );
+    scheduleCarouselRaf();
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -512,7 +525,7 @@ export function PublicationsShowcase() {
           )}
         >
           {/* Upper Architectural Editorial Header Band */}
-          <header className="relative z-20 mx-auto w-full max-w-[1560px] px-10 pt-[104px] xl:px-14 xl:pt-[112px]">
+          <header className="relative z-20 mx-auto w-full max-w-[1560px] px-10 pt-[116px] xl:px-14 xl:pt-[124px]">
             <div className="flex items-start justify-between gap-8 border-b border-ink/10 pb-5">
               {/* Left: Calm BCN Editorial Title */}
               <div>

@@ -302,14 +302,6 @@ export function PdfCanvasReader({ url, title }: PdfCanvasReaderProps) {
       thumb.offsetTop - sidebar.clientHeight / 2 + thumb.offsetHeight / 2
     );
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) {
-      sidebar.scrollTop = targetTop;
-      return;
-    }
-
     gsap.to(sidebar, {
       scrollTop: targetTop,
       duration: 0.35,

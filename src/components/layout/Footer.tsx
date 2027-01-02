@@ -32,47 +32,40 @@ export function Footer() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: "top 88%",
-            once: true,
-          },
-        });
-
-        tl.from("[data-footer-rule]", {
-          scaleX: 0,
-          transformOrigin: "left center",
-          duration: 1.05,
-          stagger: 0.12,
-          ease: "power3.out",
-        }).from(
-          "[data-footer-reveal]",
-          {
-            y: 22,
-            opacity: 0,
-            duration: 0.85,
-            stagger: 0.07,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-          },
-          0.12
-        );
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top 88%",
+          once: true,
+        },
       });
+
+      tl.from("[data-footer-rule]", {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 1.05,
+        stagger: 0.12,
+        ease: "power3.out",
+      }).from(
+        "[data-footer-reveal]",
+        {
+          y: 22,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.07,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+        0.12
+      );
     },
     { scope: footerRef }
   );
 
   const handleBackToTop = () => {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     window.scrollTo({
       top: 0,
-      behavior: prefersReduced ? "auto" : "smooth",
+      behavior: "smooth",
     });
   };
 

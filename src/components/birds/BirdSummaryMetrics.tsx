@@ -43,31 +43,19 @@ export function BirdSummaryMetrics({
   // Smooth GSAP animated number transition whenever year or filters change
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.to(countRef.current, {
-          seen: seenCount,
-          conservation: conservationCount,
-          extinct: extinctCount,
-          duration: 0.48,
-          ease: "power2.out",
-          onUpdate: () => {
-            setDisplayCounts({
-              seen: Math.round(countRef.current.seen),
-              conservation: Math.round(countRef.current.conservation),
-              extinct: Math.round(countRef.current.extinct),
-            });
-          },
-        });
-      });
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        countRef.current = {
-          seen: seenCount,
-          conservation: conservationCount,
-          extinct: extinctCount,
-        };
-        setDisplayCounts(countRef.current);
+      gsap.to(countRef.current, {
+        seen: seenCount,
+        conservation: conservationCount,
+        extinct: extinctCount,
+        duration: 0.48,
+        ease: "power2.out",
+        onUpdate: () => {
+          setDisplayCounts({
+            seen: Math.round(countRef.current.seen),
+            conservation: Math.round(countRef.current.conservation),
+            extinct: Math.round(countRef.current.extinct),
+          });
+        },
       });
     },
     {
